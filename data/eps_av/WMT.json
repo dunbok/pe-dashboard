@@ -1,6 +1,6 @@
 {
  "symbol": "WMT",
- "fetched": "2026-11-19",
+ "fetched": "2026-12-01",
  "quarters": [
   {
    "end": "1996-04-30",
@@ -855,6 +855,13 @@
    "time": "pre-market",
    "eps": 0.81,
    "est": 0.73
+  },
+  {
+   "end": "2026-10-31",
+   "reported": "2026-11-19",
+   "time": "pre-market",
+   "eps": 0.65,
+   "est": 0.64
   }
  ]
 }

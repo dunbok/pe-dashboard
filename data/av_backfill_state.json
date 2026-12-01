@@ -1,7 +1,7 @@
 {
  "calls": {
-  "count": 1,
-  "date": "2026-11-27"
+  "count": 3,
+  "date": "2026-12-01"
  },
  "tickers": {
   "AAPL": {
@@ -325,7 +325,7 @@
    "status": "ok"
   },
   "NVO": {
-   "fetched": "2026-11-24",
+   "fetched": "2026-12-01",
    "last_reported": "2026-11-04",
    "status": "ok"
   },
@@ -400,7 +400,7 @@
    "status": "ok"
   },
   "STM": {
-   "fetched": "2026-11-24",
+   "fetched": "2026-12-01",
    "last_reported": "2026-10-29",
    "status": "ok"
   },
@@ -475,8 +475,8 @@
    "status": "ok"
   },
   "WMT": {
-   "fetched": "2026-11-19",
-   "last_reported": "2026-08-20",
+   "fetched": "2026-12-01",
+   "last_reported": "2026-11-19",
    "status": "ok"
   }
  }
