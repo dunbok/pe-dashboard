@@ -1,7 +1,7 @@
 {
  "calls": {
-  "count": 7,
-  "date": "2026-12-03"
+  "count": 4,
+  "date": "2026-12-04"
  },
  "tickers": {
   "AAPL": {
@@ -38,6 +38,11 @@
    "fetched": "2026-11-17",
    "last_reported": "2026-11-03",
    "status": "ok"
+  },
+  "ANT": {
+   "fetched": "2026-12-04",
+   "last_reported": null,
+   "status": "no_data"
   },
   "APH": {
    "fetched": "2026-11-25",
@@ -395,7 +400,7 @@
    "status": "ok"
   },
   "SPCX": {
-   "fetched": "2026-11-16",
+   "fetched": "2026-12-04",
    "last_reported": "2026-10-20",
    "status": "ok"
   },
@@ -415,7 +420,7 @@
    "status": "ok"
   },
   "TSLA": {
-   "fetched": "2026-11-18",
+   "fetched": "2026-12-04",
    "last_reported": "2026-10-21",
    "status": "ok"
   },
@@ -445,7 +450,7 @@
    "status": "ok"
   },
   "UMC": {
-   "fetched": "2026-11-17",
+   "fetched": "2026-12-04",
    "last_reported": "2026-10-28",
    "status": "ok"
   },
