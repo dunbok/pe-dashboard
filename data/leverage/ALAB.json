@@ -1,5 +1,5 @@
 {
- "schema": 5,
+ "schema": 6,
  "net_debt": -1378243000,
  "ebitda_ttm": 412622000,
  "net_debt_ebitda": -3.34,
@@ -14,7 +14,10 @@
  "fcf_note": null,
  "payout_ratio": null,
  "payout_note": "no dividends paid",
+ "f_score": 6,
+ "f_signals": 9,
+ "f_note": null,
  "ticker": "ALAB",
  "latest_filing": "2026-11-04",
- "fetched": "2026-12-07T20:20:36+00:00"
+ "fetched": "2026-12-07T21:05:13+00:00"
 }

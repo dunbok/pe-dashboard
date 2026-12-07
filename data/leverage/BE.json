@@ -1,5 +1,5 @@
 {
- "schema": 5,
+ "schema": 6,
  "net_debt": -10253000,
  "ebitda_ttm": null,
  "net_debt_ebitda": null,
@@ -14,7 +14,10 @@
  "fcf_note": null,
  "payout_ratio": null,
  "payout_note": "net income <= 0; payout n/m",
+ "f_score": null,
+ "f_signals": 0,
+ "f_note": "F-score: data stale",
  "ticker": "BE",
  "latest_filing": "2026-10-22",
- "fetched": "2026-12-07T20:20:45+00:00"
+ "fetched": "2026-12-07T21:05:18+00:00"
 }

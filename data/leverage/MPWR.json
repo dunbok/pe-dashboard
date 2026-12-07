@@ -1,5 +1,5 @@
 {
- "schema": 5,
+ "schema": 6,
  "net_debt": -1091234000,
  "ebitda_ttm": 1167912000,
  "net_debt_ebitda": -0.93,
@@ -14,7 +14,10 @@
  "fcf_note": null,
  "payout_ratio": 39.5,
  "payout_note": null,
+ "f_score": 7,
+ "f_signals": 9,
+ "f_note": null,
  "ticker": "MPWR",
  "latest_filing": "2026-11-03",
- "fetched": "2026-12-07T20:20:34+00:00"
+ "fetched": "2026-12-07T21:05:11+00:00"
 }

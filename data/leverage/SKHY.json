@@ -1,5 +1,5 @@
 {
- "schema": 5,
+ "schema": 6,
  "net_debt": null,
  "ebitda_ttm": null,
  "net_debt_ebitda": null,
@@ -14,7 +14,10 @@
  "fcf_note": null,
  "payout_ratio": null,
  "payout_note": null,
+ "f_score": null,
+ "f_signals": 0,
+ "f_note": null,
  "ticker": "SKHY",
  "latest_filing": "2026-12-01",
- "fetched": "2026-12-07T20:20:26+00:00"
+ "fetched": "2026-12-07T21:05:06+00:00"
 }

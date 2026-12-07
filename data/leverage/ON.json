@@ -1,5 +1,5 @@
 {
- "schema": 5,
+ "schema": 6,
  "net_debt": 137000000,
  "ebitda_ttm": 1561500000,
  "net_debt_ebitda": 0.09,
@@ -14,7 +14,10 @@
  "fcf_note": null,
  "payout_ratio": null,
  "payout_note": "no dividends paid",
+ "f_score": 4,
+ "f_signals": 9,
+ "f_note": null,
  "ticker": "ON",
  "latest_filing": "2026-11-12",
- "fetched": "2026-12-07T20:20:34+00:00"
+ "fetched": "2026-12-07T21:05:11+00:00"
 }

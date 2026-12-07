@@ -1,5 +1,5 @@
 {
- "schema": 5,
+ "schema": 6,
  "net_debt": 66661000000,
  "ebitda_ttm": 183719000000,
  "net_debt_ebitda": 0.36,
@@ -14,7 +14,10 @@
  "fcf_note": null,
  "payout_ratio": null,
  "payout_note": "no dividends paid",
+ "f_score": 6,
+ "f_signals": 9,
+ "f_note": null,
  "ticker": "AMZN",
  "latest_filing": "2026-12-04",
- "fetched": "2026-12-07T20:20:47+00:00"
+ "fetched": "2026-12-07T21:05:19+00:00"
 }

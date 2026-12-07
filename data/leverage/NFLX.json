@@ -1,5 +1,5 @@
 {
- "schema": 5,
+ "schema": 6,
  "net_debt": 6909441000,
  "ebitda_ttm": 15957058000,
  "net_debt_ebitda": 0.43,
@@ -14,7 +14,10 @@
  "fcf_note": null,
  "payout_ratio": null,
  "payout_note": "no dividends paid",
+ "f_score": 7,
+ "f_signals": 9,
+ "f_note": null,
  "ticker": "NFLX",
  "latest_filing": "2026-10-21",
- "fetched": "2026-12-07T20:20:50+00:00"
+ "fetched": "2026-12-07T21:05:21+00:00"
 }

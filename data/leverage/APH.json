@@ -1,5 +1,5 @@
 {
- "schema": 5,
+ "schema": 6,
  "net_debt": 11868700000,
  "ebitda_ttm": 10583900000,
  "net_debt_ebitda": 1.12,
@@ -14,7 +14,10 @@
  "fcf_note": null,
  "payout_ratio": 18.9,
  "payout_note": null,
+ "f_score": 6,
+ "f_signals": 9,
+ "f_note": null,
  "ticker": "APH",
  "latest_filing": "2026-11-24",
- "fetched": "2026-12-07T20:20:30+00:00"
+ "fetched": "2026-12-07T21:05:08+00:00"
 }

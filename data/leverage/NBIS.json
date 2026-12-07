@@ -1,5 +1,5 @@
 {
- "schema": 5,
+ "schema": 6,
  "net_debt": null,
  "ebitda_ttm": null,
  "net_debt_ebitda": null,
@@ -14,7 +14,10 @@
  "fcf_note": "no operating cash flow data",
  "payout_ratio": null,
  "payout_note": "no dividends paid",
+ "f_score": null,
+ "f_signals": 0,
+ "f_note": "F-score: <2 fiscal years",
  "ticker": "NBIS",
  "latest_filing": "2026-11-12",
- "fetched": "2026-12-07T20:20:48+00:00"
+ "fetched": "2026-12-07T21:05:19+00:00"
 }

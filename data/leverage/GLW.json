@@ -1,5 +1,5 @@
 {
- "schema": 5,
+ "schema": 6,
  "net_debt": 5663000000,
  "ebitda_ttm": null,
  "net_debt_ebitda": null,
@@ -14,7 +14,10 @@
  "fcf_note": null,
  "payout_ratio": 26.5,
  "payout_note": null,
+ "f_score": 7,
+ "f_signals": 9,
+ "f_note": null,
  "ticker": "GLW",
  "latest_filing": "2026-12-02",
- "fetched": "2026-12-07T20:20:28+00:00"
+ "fetched": "2026-12-07T21:05:07+00:00"
 }

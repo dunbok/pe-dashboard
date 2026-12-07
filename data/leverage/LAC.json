@@ -1,5 +1,5 @@
 {
- "schema": 5,
+ "schema": 6,
  "net_debt": -961604000,
  "ebitda_ttm": null,
  "net_debt_ebitda": null,
@@ -14,7 +14,10 @@
  "fcf_note": null,
  "payout_ratio": null,
  "payout_note": "no dividends paid",
+ "f_score": null,
+ "f_signals": 7,
+ "f_note": "F-score: only 7 of 9 signals available",
  "ticker": "LAC",
  "latest_filing": "2026-11-16",
- "fetched": "2026-12-07T20:21:01+00:00"
+ "fetched": "2026-12-07T21:05:27+00:00"
 }

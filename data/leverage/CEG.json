@@ -1,5 +1,5 @@
 {
- "schema": 5,
+ "schema": 6,
  "net_debt": 18777000000,
  "ebitda_ttm": 8265000000,
  "net_debt_ebitda": 2.27,
@@ -14,7 +14,10 @@
  "fcf_note": null,
  "payout_ratio": 15.9,
  "payout_note": null,
+ "f_score": 6,
+ "f_signals": 8,
+ "f_note": "F-score out of 8 (one signal unavailable)",
  "ticker": "CEG",
  "latest_filing": "2026-11-09",
- "fetched": "2026-12-07T20:20:45+00:00"
+ "fetched": "2026-12-07T21:05:17+00:00"
 }

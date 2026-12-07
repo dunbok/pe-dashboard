@@ -1,5 +1,5 @@
 {
- "schema": 5,
+ "schema": 6,
  "net_debt": 21820000000,
  "ebitda_ttm": 15677000000,
  "net_debt_ebitda": 1.39,
@@ -14,7 +14,10 @@
  "fcf_note": null,
  "payout_ratio": 45.2,
  "payout_note": null,
+ "f_score": 7,
+ "f_signals": 8,
+ "f_note": "F-score out of 8 (one signal unavailable)",
  "ticker": "RTX",
  "latest_filing": "2026-10-20",
- "fetched": "2026-12-07T20:20:53+00:00"
+ "fetched": "2026-12-07T21:05:22+00:00"
 }

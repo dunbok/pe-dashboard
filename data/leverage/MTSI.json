@@ -1,5 +1,5 @@
 {
- "schema": 5,
+ "schema": 6,
  "net_debt": -451664000,
  "ebitda_ttm": 368079000,
  "net_debt_ebitda": -1.23,
@@ -14,7 +14,10 @@
  "fcf_note": null,
  "payout_ratio": 0.2,
  "payout_note": null,
+ "f_score": 7,
+ "f_signals": 9,
+ "f_note": null,
  "ticker": "MTSI",
  "latest_filing": "2026-11-12",
- "fetched": "2026-12-07T20:20:29+00:00"
+ "fetched": "2026-12-07T21:05:08+00:00"
 }

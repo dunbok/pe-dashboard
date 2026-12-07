@@ -1,5 +1,5 @@
 {
- "schema": 5,
+ "schema": 6,
  "net_debt": -4620063000,
  "ebitda_ttm": null,
  "net_debt_ebitda": null,
@@ -14,7 +14,10 @@
  "fcf_note": null,
  "payout_ratio": null,
  "payout_note": "no dividends paid",
+ "f_score": 4,
+ "f_signals": 9,
+ "f_note": null,
  "ticker": "CRWD",
  "latest_filing": "2026-11-23",
- "fetched": "2026-12-07T20:20:49+00:00"
+ "fetched": "2026-12-07T21:05:20+00:00"
 }

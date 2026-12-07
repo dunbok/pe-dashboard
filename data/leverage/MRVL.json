@@ -1,5 +1,5 @@
 {
- "schema": 5,
+ "schema": 6,
  "net_debt": 1042700000,
  "ebitda_ttm": 2152300000,
  "net_debt_ebitda": 0.48,
@@ -14,7 +14,10 @@
  "fcf_note": null,
  "payout_ratio": 14.8,
  "payout_note": null,
+ "f_score": 7,
+ "f_signals": 9,
+ "f_note": null,
  "ticker": "MRVL",
  "latest_filing": "2026-12-01",
- "fetched": "2026-12-07T20:20:36+00:00"
+ "fetched": "2026-12-07T21:05:13+00:00"
 }

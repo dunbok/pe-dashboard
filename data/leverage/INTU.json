@@ -1,5 +1,5 @@
 {
- "schema": 5,
+ "schema": 6,
  "net_debt": 2880000000,
  "ebitda_ttm": null,
  "net_debt_ebitda": null,
@@ -14,7 +14,10 @@
  "fcf_note": null,
  "payout_ratio": 28.7,
  "payout_note": null,
+ "f_score": 7,
+ "f_signals": 8,
+ "f_note": "F-score out of 8 (one signal unavailable)",
  "ticker": "INTU",
  "latest_filing": "2026-11-19",
- "fetched": "2026-12-07T20:20:48+00:00"
+ "fetched": "2026-12-07T21:05:20+00:00"
 }
