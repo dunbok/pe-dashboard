@@ -186,6 +186,7 @@ const COLS = [
   { k: "sbc_pct_rev", label: "SBC % rev", type: "pct" },
   { k: "fcf_yield", label: "FCF yield %", type: "pct" },
   { k: "roic", label: "ROIC %", type: "pct" },
+  { k: "altman_z", label: "Altman Z", type: "lev" },
   { k: "payout_ratio", label: "Payout ratio %", type: "pct" },
   { k: "f_score", label: "F-score (0-9)", type: "int" },
 ];
@@ -333,6 +334,7 @@ function buildRow(r) {
       else if (c.k === "payout_ratio") { if (num(v)) td.style.background = v > 100 ? "rgba(var(--red),.35)" : v > 0 && v <= 60 ? "rgba(var(--green),.30)" : ""; }
       else if (c.k === "roic") { if (num(v)) td.style.background = v >= 12 ? "rgba(var(--green),.30)" : v < 6 ? "rgba(var(--red),.35)" : ""; }
       else if (c.k === "sbc_pct_rev") { if (num(v)) td.style.background = v >= 10 ? "rgba(var(--red),.35)" : v <= 2 ? "rgba(var(--green),.30)" : ""; }
+      else if (c.k === "altman_z") { if (num(v)) td.style.background = v < 1.8 ? "rgba(var(--red),.35)" : v > 3 ? "rgba(var(--green),.30)" : ""; }
       else if (c.k === "f_score") { if (num(v)) td.style.background = v >= 7 ? "rgba(var(--green),.30)" : v <= 3 ? "rgba(var(--red),.35)" : ""; }
       else if (c.type === "pct") td.style.background = pctColor(v);
       else if (c.k === "net_debt_ebitda" && num(v)) td.style.background = v > 4 ? "rgba(var(--red),.35)" : v < 2 ? "rgba(var(--green),.30)" : "";

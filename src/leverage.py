@@ -16,7 +16,7 @@ from . import edgar
 from .config import DATA
 
 LEVERAGE_DIR = DATA / "leverage"
-SCHEMA = 6
+SCHEMA = 7
 FORMS = {"10-K", "10-Q", "10-K/A", "10-Q/A"}
 
 
@@ -301,11 +301,43 @@ def piotroski(gaap: dict) -> tuple[int | None, int, str | None]:
     return sum(have), len(have), note
 
 
+RET_EARN = ["RetainedEarningsAccumulatedDeficit"]
+LIABS = ["Liabilities"]
+
+
+def altman_parts(gaap: dict) -> tuple[float | None, float | None, str | None]:
+    """Altman Z (original) minus the market-cap term: returns (partial, total_liabilities, note).
+
+    Z = 1.2 WC/TA + 1.4 RE/TA + 3.3 EBIT/TA + 0.6 MktCap/TL + 1.0 Sales/TA. The pipeline adds the
+    0.6 MktCap/TL term (Yahoo market cap).
+    """
+    ta = _latest_instant(gaap, ASSETS)
+    if ta is None or ta[0] <= 0:
+        return None, None, "no total assets"
+    end = ta[1]
+    if _days(end, date.today().isoformat()) > 600:
+        return None, None, "balance sheet stale"
+    ca, cl = _instant_at(gaap, CUR_ASSETS, end), _instant_at(gaap, CUR_LIAB, end)
+    re_ = _instant_at(gaap, RET_EARN, end)
+    tl = _instant_at(gaap, LIABS, end)
+    if tl is None:
+        eq = _instant_at(gaap, EQUITY, end)
+        tl = ta[0] - eq if eq is not None else None
+    ebit = _ttm(gaap, EBIT, end)
+    revs = [(c, _last_end(gaap, c)) for c in REVENUE if _last_end(gaap, c)]
+    rev = _ttm(gaap, [max(revs, key=lambda x: x[1])[0]], end) if revs else None
+    if None in (ca, cl, re_, tl, ebit, rev) or tl <= 0:
+        return None, None, "Altman inputs missing"
+    t = ta[0]
+    z = 1.2 * (ca - cl) / t + 1.4 * re_ / t + 3.3 * ebit[0] / t + 1.0 * rev[0] / t
+    return round(z, 4), round(tl), None
+
+
 def compute(facts_json: dict) -> dict:
     gaap = facts_json.get("facts", {}).get("us-gaap", {})
     out = {"schema": SCHEMA, "net_debt": None, "ebitda_ttm": None, "net_debt_ebitda": None,
            "interest_cover": None, "balance_date": None, "note": None,
-           "shares_chg_3y": None, "shares_note": None, "sbc_pct_rev": None, "sbc_note": None, "fcf_ttm": None, "fcf_note": None, "roic": None, "roic_note": None,
+           "shares_chg_3y": None, "shares_note": None, "sbc_pct_rev": None, "sbc_note": None, "fcf_ttm": None, "fcf_note": None, "roic": None, "roic_note": None, "z_partial": None, "z_liabs": None, "z_note": None,
            "payout_ratio": None, "payout_note": None, "f_score": None, "f_signals": 0, "f_note": None}
     if not gaap:
         out["note"] = "no US-GAAP data"
@@ -316,6 +348,7 @@ def compute(facts_json: dict) -> dict:
     out["fcf_ttm"], out["fcf_note"] = fcf_ttm(gaap)
     out["payout_ratio"], out["payout_note"] = payout_ratio(gaap)
     out["f_score"], out["f_signals"], out["f_note"] = piotroski(gaap)
+    out["z_partial"], out["z_liabs"], out["z_note"] = altman_parts(gaap)
 
     # --- debt (latest balance sheet) ---
     tot = _latest_instant(gaap, DEBT_TOTAL)
