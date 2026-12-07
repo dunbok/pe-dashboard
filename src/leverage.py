@@ -16,7 +16,7 @@ from . import edgar
 from .config import DATA
 
 LEVERAGE_DIR = DATA / "leverage"
-SCHEMA = 2
+SCHEMA = 3
 FORMS = {"10-K", "10-Q", "10-K/A", "10-Q/A"}
 
 
@@ -141,16 +141,49 @@ def share_change(gaap: dict) -> tuple[float | None, str | None]:
     return None, "no share data"
 
 
+SBC = ["ShareBasedCompensation", "AllocatedShareBasedCompensationExpense"]
+REVENUE = ["Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax",
+           "RevenueFromContractWithCustomerIncludingAssessedTax", "SalesRevenueNet"]
+
+
+def _last_end(gaap: dict, c: str) -> str:
+    return max((r["end"] for r in _facts(gaap, c, False)), default="")
+
+
+def sbc_pct_rev(gaap: dict) -> tuple[float | None, str | None]:
+    """Stock-based compensation as % of revenue, trailing twelve months (cash-flow add-back / revenue).
+
+    Revenue concept: whichever tag has the most recent period (companies switch tags over the years).
+    """
+    sbc = next((v for v in (_ttm(gaap, [c]) for c in SBC) if v is not None), None)
+    if sbc is None:
+        return None, "no SBC data"
+    revs = [(c, _last_end(gaap, c)) for c in REVENUE if _last_end(gaap, c)]
+    if not revs:
+        return None, "no revenue data"
+    best = max(e for _, e in revs)
+    rev = _ttm(gaap, [next(c for c, e in revs if e == best)])
+    if rev is None or rev[0] <= 0:
+        return None, "no revenue data"
+    if _days(best, date.today().isoformat()) > 600:
+        return None, "SBC data stale"
+    pct = sbc[0] / rev[0] * 100
+    if pct < 0 or pct > 100:
+        return None, f"SBC {pct:.0f}% of revenue looks wrong; hidden"
+    return round(pct, 1), None
+
+
 def compute(facts_json: dict) -> dict:
     gaap = facts_json.get("facts", {}).get("us-gaap", {})
     out = {"schema": SCHEMA, "net_debt": None, "ebitda_ttm": None, "net_debt_ebitda": None,
            "interest_cover": None, "balance_date": None, "note": None,
-           "shares_chg_3y": None, "shares_note": None}
+           "shares_chg_3y": None, "shares_note": None, "sbc_pct_rev": None, "sbc_note": None}
     if not gaap:
         out["note"] = "no US-GAAP data"
         return out
 
     out["shares_chg_3y"], out["shares_note"] = share_change(gaap)
+    out["sbc_pct_rev"], out["sbc_note"] = sbc_pct_rev(gaap)
 
     # --- debt (latest balance sheet) ---
     tot = _latest_instant(gaap, DEBT_TOTAL)
