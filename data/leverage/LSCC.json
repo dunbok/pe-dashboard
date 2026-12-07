@@ -1,5 +1,5 @@
 {
- "schema": 2,
+ "schema": 3,
  "net_debt": 740803000,
  "ebitda_ttm": 106531000,
  "net_debt_ebitda": 6.95,
@@ -8,7 +8,9 @@
  "note": null,
  "shares_chg_3y": -1.7,
  "shares_note": null,
+ "sbc_pct_rev": 19.6,
+ "sbc_note": null,
  "ticker": "LSCC",
  "latest_filing": "2026-11-03",
- "fetched": "2026-11-22T07:25:20+00:00"
+ "fetched": "2026-12-07T20:11:28+00:00"
 }

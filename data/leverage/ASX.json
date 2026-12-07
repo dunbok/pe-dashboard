@@ -1,5 +1,5 @@
 {
- "schema": 2,
+ "schema": 3,
  "net_debt": null,
  "ebitda_ttm": null,
  "net_debt_ebitda": null,
@@ -8,7 +8,9 @@
  "note": "no US-GAAP data",
  "shares_chg_3y": null,
  "shares_note": null,
+ "sbc_pct_rev": null,
+ "sbc_note": null,
  "ticker": "ASX",
  "latest_filing": "2026-11-10",
- "fetched": "2026-11-22T07:25:27+00:00"
+ "fetched": "2026-12-07T20:11:34+00:00"
 }

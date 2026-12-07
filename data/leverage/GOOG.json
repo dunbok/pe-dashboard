@@ -1,5 +1,5 @@
 {
- "schema": 2,
+ "schema": 3,
  "net_debt": -138980000000,
  "ebitda_ttm": null,
  "net_debt_ebitda": null,
@@ -8,7 +8,9 @@
  "note": "EBITDA inputs missing",
  "shares_chg_3y": -7.1,
  "shares_note": null,
+ "sbc_pct_rev": 6.5,
+ "sbc_note": null,
  "ticker": "GOOG",
  "latest_filing": "2026-11-24",
- "fetched": "2026-11-25T22:38:23+00:00"
+ "fetched": "2026-12-07T20:11:38+00:00"
 }

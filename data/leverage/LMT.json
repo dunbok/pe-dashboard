@@ -1,5 +1,5 @@
 {
- "schema": 2,
+ "schema": 3,
  "net_debt": 14538000000,
  "ebitda_ttm": 11003000000,
  "net_debt_ebitda": 1.32,
@@ -8,7 +8,9 @@
  "note": null,
  "shares_chg_3y": -11.8,
  "shares_note": null,
+ "sbc_pct_rev": 0.5,
+ "sbc_note": null,
  "ticker": "LMT",
  "latest_filing": "2026-10-22",
- "fetched": "2026-11-22T07:25:38+00:00"
+ "fetched": "2026-12-07T20:11:44+00:00"
 }

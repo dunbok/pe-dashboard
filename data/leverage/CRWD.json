@@ -1,5 +1,5 @@
 {
- "schema": 2,
+ "schema": 3,
  "net_debt": -4620063000,
  "ebitda_ttm": null,
  "net_debt_ebitda": null,
@@ -8,7 +8,9 @@
  "note": "EBITDA inputs missing",
  "shares_chg_3y": 7.5,
  "shares_note": null,
+ "sbc_pct_rev": 23.0,
+ "sbc_note": null,
  "ticker": "CRWD",
  "latest_filing": "2026-11-23",
- "fetched": "2026-11-24T01:00:51+00:00"
+ "fetched": "2026-12-07T20:11:41+00:00"
 }

@@ -1,5 +1,5 @@
 {
- "schema": 2,
+ "schema": 3,
  "net_debt": -4606666000,
  "ebitda_ttm": -171319000,
  "net_debt_ebitda": null,
@@ -8,7 +8,9 @@
  "note": "negative EBITDA",
  "shares_chg_3y": 13.8,
  "shares_note": null,
+ "sbc_pct_rev": 9.5,
+ "sbc_note": null,
  "ticker": "RKLB",
  "latest_filing": "2026-11-09",
- "fetched": "2026-11-22T07:25:39+00:00"
+ "fetched": "2026-12-07T20:11:43+00:00"
 }

@@ -1,5 +1,5 @@
 {
- "schema": 2,
+ "schema": 3,
  "net_debt": -15139000000,
  "ebitda_ttm": 14359000000,
  "net_debt_ebitda": -1.05,
@@ -8,7 +8,9 @@
  "note": null,
  "shares_chg_3y": -0.0,
  "shares_note": null,
+ "sbc_pct_rev": 0.3,
+ "sbc_note": null,
  "ticker": "COST",
  "latest_filing": "2026-11-10",
- "fetched": "2026-11-22T07:25:45+00:00"
+ "fetched": "2026-12-07T20:11:50+00:00"
 }

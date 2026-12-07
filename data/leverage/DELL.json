@@ -1,5 +1,5 @@
 {
- "schema": 2,
+ "schema": 3,
  "net_debt": 22897000000,
  "ebitda_ttm": 17293000000,
  "net_debt_ebitda": 1.32,
@@ -8,7 +8,9 @@
  "note": null,
  "shares_chg_3y": -9.2,
  "shares_note": null,
+ "sbc_pct_rev": 0.5,
+ "sbc_note": null,
  "ticker": "DELL",
  "latest_filing": "2026-11-24",
- "fetched": "2026-11-25T22:38:23+00:00"
+ "fetched": "2026-12-07T20:11:35+00:00"
 }

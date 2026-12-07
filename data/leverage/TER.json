@@ -1,5 +1,5 @@
 {
- "schema": 2,
+ "schema": 3,
  "net_debt": null,
  "ebitda_ttm": null,
  "net_debt_ebitda": null,
@@ -8,7 +8,9 @@
  "note": "debt not tagged in latest filing",
  "shares_chg_3y": -5.9,
  "shares_note": null,
+ "sbc_pct_rev": 1.6,
+ "sbc_note": null,
  "ticker": "TER",
  "latest_filing": "2026-10-30",
- "fetched": "2026-11-22T07:25:16+00:00"
+ "fetched": "2026-12-07T20:11:22+00:00"
 }

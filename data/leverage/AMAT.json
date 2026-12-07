@@ -1,5 +1,5 @@
 {
- "schema": 2,
+ "schema": 3,
  "net_debt": -2789000000,
  "ebitda_ttm": 9585000000,
  "net_debt_ebitda": -0.29,
@@ -8,7 +8,9 @@
  "note": null,
  "shares_chg_3y": -7.9,
  "shares_note": null,
+ "sbc_pct_rev": 2.3,
+ "sbc_note": null,
  "ticker": "AMAT",
  "latest_filing": "2026-11-12",
- "fetched": "2026-11-22T07:25:15+00:00"
+ "fetched": "2026-12-07T20:11:20+00:00"
 }

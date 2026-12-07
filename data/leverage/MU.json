@@ -1,5 +1,5 @@
 {
- "schema": 2,
+ "schema": 3,
  "net_debt": -40642000000,
  "ebitda_ttm": 108843000000,
  "net_debt_ebitda": -0.37,
@@ -8,7 +8,9 @@
  "note": null,
  "shares_chg_3y": 4.6,
  "shares_note": null,
+ "sbc_pct_rev": 1.0,
+ "sbc_note": null,
  "ticker": "MU",
  "latest_filing": "2026-11-05",
- "fetched": "2026-11-22T07:25:13+00:00"
+ "fetched": "2026-12-07T20:11:19+00:00"
 }

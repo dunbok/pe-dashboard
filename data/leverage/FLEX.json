@@ -1,5 +1,5 @@
 {
- "schema": 2,
+ "schema": 3,
  "net_debt": 2130000000,
  "ebitda_ttm": 2000413000,
  "net_debt_ebitda": 1.06,
@@ -8,7 +8,9 @@
  "note": "EBITDA on last fiscal year",
  "shares_chg_3y": -18.2,
  "shares_note": null,
+ "sbc_pct_rev": 0.5,
+ "sbc_note": null,
  "ticker": "FLEX",
  "latest_filing": "2026-11-17",
- "fetched": "2026-11-22T07:25:29+00:00"
+ "fetched": "2026-12-07T20:11:35+00:00"
 }

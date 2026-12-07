@@ -1,5 +1,5 @@
 {
- "schema": 2,
+ "schema": 3,
  "net_debt": -1378243000,
  "ebitda_ttm": 412622000,
  "net_debt_ebitda": -3.34,
@@ -8,7 +8,9 @@
  "note": null,
  "shares_chg_3y": null,
  "shares_note": "share change +425% looks like a split/merger; hidden",
+ "sbc_pct_rev": 15.2,
+ "sbc_note": null,
  "ticker": "ALAB",
  "latest_filing": "2026-11-04",
- "fetched": "2026-11-22T07:25:26+00:00"
+ "fetched": "2026-12-07T20:11:32+00:00"
 }

@@ -1,5 +1,5 @@
 {
- "schema": 2,
+ "schema": 3,
  "net_debt": 38627000000,
  "ebitda_ttm": 13507000000,
  "net_debt_ebitda": 2.86,
@@ -8,7 +8,9 @@
  "note": null,
  "shares_chg_3y": -3.4,
  "shares_note": null,
+ "sbc_pct_rev": 0.7,
+ "sbc_note": null,
  "ticker": "MCD",
  "latest_filing": "2026-11-17",
- "fetched": "2026-11-22T07:25:44+00:00"
+ "fetched": "2026-12-07T20:11:48+00:00"
 }

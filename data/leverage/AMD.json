@@ -1,5 +1,5 @@
 {
- "schema": 2,
+ "schema": 3,
  "net_debt": -8697000000,
  "ebitda_ttm": 8272000000,
  "net_debt_ebitda": -1.05,
@@ -8,7 +8,9 @@
  "note": "EBITDA on last fiscal year",
  "shares_chg_3y": 4.1,
  "shares_note": null,
+ "sbc_pct_rev": 4.4,
+ "sbc_note": null,
  "ticker": "AMD",
  "latest_filing": "2026-11-20",
- "fetched": "2026-11-22T07:25:25+00:00"
+ "fetched": "2026-12-07T20:11:32+00:00"
 }

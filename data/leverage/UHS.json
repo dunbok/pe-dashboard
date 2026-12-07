@@ -1,5 +1,5 @@
 {
- "schema": 2,
+ "schema": 3,
  "net_debt": 5531251000,
  "ebitda_ttm": 2403309000,
  "net_debt_ebitda": 2.3,
@@ -8,7 +8,9 @@
  "note": null,
  "shares_chg_3y": -12.7,
  "shares_note": null,
+ "sbc_pct_rev": 0.5,
+ "sbc_note": null,
  "ticker": "UHS",
  "latest_filing": "2026-11-24",
- "fetched": "2026-11-25T22:38:25+00:00"
+ "fetched": "2026-12-07T20:11:47+00:00"
 }

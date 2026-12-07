@@ -1,5 +1,5 @@
 {
- "schema": 2,
+ "schema": 3,
  "net_debt": -88000000,
  "ebitda_ttm": 1642000000,
  "net_debt_ebitda": -0.05,
@@ -8,7 +8,9 @@
  "note": null,
  "shares_chg_3y": -4.9,
  "shares_note": null,
+ "sbc_pct_rev": 3.3,
+ "sbc_note": null,
  "ticker": "KEYS",
  "latest_filing": "2026-11-23",
- "fetched": "2026-11-24T01:00:49+00:00"
+ "fetched": "2026-12-07T20:11:34+00:00"
 }
