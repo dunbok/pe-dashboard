@@ -114,6 +114,11 @@ CAPEX = ["PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireProduct
 DIVIDENDS = ["PaymentsOfDividendsCommonStock", "PaymentsOfDividends", "PaymentsOfOrdinaryDividends"]
 NET_INCOME = ["NetIncomeLoss", "ProfitLoss"]
 
+EQUITY = ["StockholdersEquity", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"]
+TAX = ["IncomeTaxExpenseBenefit"]
+PRETAX = ["IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
+          "IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments"]
+
 SHARES = ["WeightedAverageNumberOfDilutedSharesOutstanding", "WeightedAverageNumberOfSharesOutstandingBasic"]
 
 
@@ -300,7 +305,7 @@ def compute(facts_json: dict) -> dict:
     gaap = facts_json.get("facts", {}).get("us-gaap", {})
     out = {"schema": SCHEMA, "net_debt": None, "ebitda_ttm": None, "net_debt_ebitda": None,
            "interest_cover": None, "balance_date": None, "note": None,
-           "shares_chg_3y": None, "shares_note": None, "sbc_pct_rev": None, "sbc_note": None, "fcf_ttm": None, "fcf_note": None,
+           "shares_chg_3y": None, "shares_note": None, "sbc_pct_rev": None, "sbc_note": None, "fcf_ttm": None, "fcf_note": None, "roic": None, "roic_note": None,
            "payout_ratio": None, "payout_note": None, "f_score": None, "f_signals": 0, "f_note": None}
     if not gaap:
         out["note"] = "no US-GAAP data"
@@ -358,6 +363,24 @@ def compute(facts_json: dict) -> dict:
             out["note"] = "negative EBITDA"
     else:
         out["note"] = "EBITDA inputs missing"
+    # --- ROIC = EBIT x (1 - tax rate) / (net debt + equity) ---
+    eq = _instant_at(gaap, EQUITY, end)
+    if ebit is not None and eq is not None:
+        tax, pre = _ttm(gaap, TAX, end), _ttm(gaap, PRETAX, end)
+        rate = 0.21
+        if tax is not None and pre is not None and pre[0] > 0:
+            rate = min(max(tax[0] / pre[0], 0.0), 0.35)
+        invested = net_debt + eq
+        if invested > 0:
+            roic = ebit[0] * (1 - rate) / invested * 100
+            if -100 < roic < 200:
+                out["roic"] = round(roic, 1)
+            else:
+                out["roic_note"] = "ROIC out of range; hidden"
+        else:
+            out["roic_note"] = "invested capital <= 0"
+    else:
+        out["roic_note"] = "no equity/EBIT data"
     intr = _ttm(gaap, INTEREST, end)
     if ebit is not None and intr is not None and intr[0] > 0:
         out["interest_cover"] = round(ebit[0] / intr[0], 1)

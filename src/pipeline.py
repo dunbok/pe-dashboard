@@ -301,6 +301,7 @@ def finalize(preps: list[Prep], live: dict[str, tuple[float, str]]) -> list[dict
             "shares_chg_3y": _f((p.lev or {}).get("shares_chg_3y")),
             "sbc_pct_rev": _f((p.lev or {}).get("sbc_pct_rev")),
             "fcf_yield": _fcf_yield(p),
+            "roic": _f((p.lev or {}).get("roic")),
             "payout_ratio": _f((p.lev or {}).get("payout_ratio")),
             "f_score": (p.lev or {}).get("f_score"),
             "lev_src": lev_src,
