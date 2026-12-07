@@ -1,5 +1,5 @@
 {
- "schema": 3,
+ "schema": 5,
  "net_debt": null,
  "ebitda_ttm": null,
  "net_debt_ebitda": null,
@@ -10,7 +10,11 @@
  "shares_note": null,
  "sbc_pct_rev": 4.3,
  "sbc_note": null,
+ "fcf_ttm": 5223549000,
+ "fcf_note": null,
+ "payout_ratio": null,
+ "payout_note": "no dividends paid",
  "ticker": "ANET",
  "latest_filing": "2026-11-04",
- "fetched": "2026-12-07T20:11:33+00:00"
+ "fetched": "2026-12-07T20:20:38+00:00"
 }

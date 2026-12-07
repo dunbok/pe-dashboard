@@ -1,5 +1,5 @@
 {
- "schema": 3,
+ "schema": 5,
  "net_debt": -51994000000,
  "ebitda_ttm": null,
  "net_debt_ebitda": null,
@@ -10,7 +10,11 @@
  "shares_note": "no share data",
  "sbc_pct_rev": null,
  "sbc_note": "no SBC data",
+ "fcf_ttm": null,
+ "fcf_note": "no operating cash flow data",
+ "payout_ratio": null,
+ "payout_note": "no dividends paid",
  "ticker": "SPCX",
  "latest_filing": "2026-12-07",
- "fetched": "2026-12-07T20:11:44+00:00"
+ "fetched": "2026-12-07T20:20:53+00:00"
 }

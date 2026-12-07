@@ -1,5 +1,5 @@
 {
- "schema": 3,
+ "schema": 5,
  "net_debt": 10923000000,
  "ebitda_ttm": 201266000000,
  "net_debt_ebitda": 0.05,
@@ -10,7 +10,11 @@
  "shares_note": null,
  "sbc_pct_rev": 2.4,
  "sbc_note": null,
+ "fcf_ttm": 134221265000,
+ "fcf_note": null,
+ "payout_ratio": 3.5,
+ "payout_note": null,
  "ticker": "NVDA",
  "latest_filing": "2026-11-23",
- "fetched": "2026-12-07T20:11:32+00:00"
+ "fetched": "2026-12-07T20:20:36+00:00"
 }

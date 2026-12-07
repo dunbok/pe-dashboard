@@ -1,5 +1,5 @@
 {
- "schema": 3,
+ "schema": 5,
  "net_debt": -3169800000,
  "ebitda_ttm": 1689600000,
  "net_debt_ebitda": -1.88,
@@ -10,7 +10,11 @@
  "shares_note": null,
  "sbc_pct_rev": 0.5,
  "sbc_note": null,
+ "fcf_ttm": 545400000,
+ "fcf_note": null,
+ "payout_ratio": null,
+ "payout_note": "no dividends paid",
  "ticker": "CLS",
  "latest_filing": "2026-10-30",
- "fetched": "2026-12-07T20:11:36+00:00"
+ "fetched": "2026-12-07T20:20:42+00:00"
 }

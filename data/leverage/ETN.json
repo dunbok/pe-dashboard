@@ -1,5 +1,5 @@
 {
- "schema": 3,
+ "schema": 5,
  "net_debt": 17694000000,
  "ebitda_ttm": 5065000000,
  "net_debt_ebitda": 3.49,
@@ -10,7 +10,11 @@
  "shares_note": null,
  "sbc_pct_rev": 0.0,
  "sbc_note": null,
+ "fcf_ttm": 3795000000,
+ "fcf_note": null,
+ "payout_ratio": 43.3,
+ "payout_note": null,
  "ticker": "ETN",
  "latest_filing": "2026-11-03",
- "fetched": "2026-12-07T20:11:37+00:00"
+ "fetched": "2026-12-07T20:20:44+00:00"
 }

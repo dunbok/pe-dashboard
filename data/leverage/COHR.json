@@ -1,5 +1,5 @@
 {
- "schema": 3,
+ "schema": 5,
  "net_debt": 2247669000,
  "ebitda_ttm": 618016000,
  "net_debt_ebitda": 3.64,
@@ -10,7 +10,11 @@
  "shares_note": "share change +42% looks like a split/merger; hidden",
  "sbc_pct_rev": 2.7,
  "sbc_note": null,
+ "fcf_ttm": -1833632000,
+ "fcf_note": null,
+ "payout_ratio": null,
+ "payout_note": "no dividends paid",
  "ticker": "COHR",
  "latest_filing": "2026-11-20",
- "fetched": "2026-12-07T20:11:24+00:00"
+ "fetched": "2026-12-07T20:20:29+00:00"
 }

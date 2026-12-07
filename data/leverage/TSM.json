@@ -1,5 +1,5 @@
 {
- "schema": 3,
+ "schema": 5,
  "net_debt": null,
  "ebitda_ttm": null,
  "net_debt_ebitda": null,
@@ -10,7 +10,11 @@
  "shares_note": null,
  "sbc_pct_rev": null,
  "sbc_note": null,
+ "fcf_ttm": null,
+ "fcf_note": null,
+ "payout_ratio": null,
+ "payout_note": null,
  "ticker": "TSM",
  "latest_filing": "2026-11-25",
- "fetched": "2026-12-07T20:11:19+00:00"
+ "fetched": "2026-12-07T20:20:26+00:00"
 }

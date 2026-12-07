@@ -1,5 +1,5 @@
 {
- "schema": 3,
+ "schema": 5,
  "net_debt": 6909441000,
  "ebitda_ttm": 15957058000,
  "net_debt_ebitda": 0.43,
@@ -10,7 +10,11 @@
  "shares_note": "share change +863% looks like a split/merger; hidden",
  "sbc_pct_rev": 1.1,
  "sbc_note": null,
+ "fcf_ttm": 11375063000,
+ "fcf_note": null,
+ "payout_ratio": null,
+ "payout_note": "no dividends paid",
  "ticker": "NFLX",
  "latest_filing": "2026-10-21",
- "fetched": "2026-12-07T20:11:41+00:00"
+ "fetched": "2026-12-07T20:20:50+00:00"
 }

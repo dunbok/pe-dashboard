@@ -1,5 +1,5 @@
 {
- "schema": 3,
+ "schema": 5,
  "net_debt": -88000000,
  "ebitda_ttm": 1642000000,
  "net_debt_ebitda": -0.05,
@@ -10,7 +10,11 @@
  "shares_note": null,
  "sbc_pct_rev": 3.3,
  "sbc_note": null,
+ "fcf_ttm": 1469000000,
+ "fcf_note": null,
+ "payout_ratio": null,
+ "payout_note": "no dividends paid",
  "ticker": "KEYS",
  "latest_filing": "2026-11-23",
- "fetched": "2026-12-07T20:11:34+00:00"
+ "fetched": "2026-12-07T20:20:39+00:00"
 }

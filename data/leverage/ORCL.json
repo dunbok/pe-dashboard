@@ -1,5 +1,5 @@
 {
- "schema": 3,
+ "schema": 5,
  "net_debt": 97647000000,
  "ebitda_ttm": null,
  "net_debt_ebitda": null,
@@ -10,7 +10,11 @@
  "shares_note": null,
  "sbc_pct_rev": 6.7,
  "sbc_note": null,
+ "fcf_ttm": -28720000000,
+ "fcf_note": null,
+ "payout_ratio": 31.4,
+ "payout_note": null,
  "ticker": "ORCL",
  "latest_filing": "2026-11-20",
- "fetched": "2026-12-07T20:11:39+00:00"
+ "fetched": "2026-12-07T20:20:48+00:00"
 }

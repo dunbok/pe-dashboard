@@ -1,5 +1,5 @@
 {
- "schema": 3,
+ "schema": 5,
  "net_debt": 599842000,
  "ebitda_ttm": null,
  "net_debt_ebitda": null,
@@ -10,7 +10,11 @@
  "shares_note": null,
  "sbc_pct_rev": 3.5,
  "sbc_note": null,
+ "fcf_ttm": 814362000,
+ "fcf_note": null,
+ "payout_ratio": null,
+ "payout_note": "no dividends paid",
  "ticker": "CIEN",
  "latest_filing": "2026-11-16",
- "fetched": "2026-12-07T20:11:34+00:00"
+ "fetched": "2026-12-07T20:20:38+00:00"
 }

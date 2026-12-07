@@ -1,5 +1,5 @@
 {
- "schema": 3,
+ "schema": 5,
  "net_debt": null,
  "ebitda_ttm": null,
  "net_debt_ebitda": null,
@@ -10,7 +10,11 @@
  "shares_note": null,
  "sbc_pct_rev": 0.6,
  "sbc_note": null,
+ "fcf_ttm": 17115000000,
+ "fcf_note": null,
+ "payout_ratio": 4.6,
+ "payout_note": null,
  "ticker": "GEV",
  "latest_filing": "2026-10-28",
- "fetched": "2026-12-07T20:11:37+00:00"
+ "fetched": "2026-12-07T20:20:44+00:00"
 }

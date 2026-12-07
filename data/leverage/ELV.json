@@ -1,5 +1,5 @@
 {
- "schema": 3,
+ "schema": 5,
  "net_debt": -4938000000,
  "ebitda_ttm": 6916000000,
  "net_debt_ebitda": -0.71,
@@ -10,7 +10,11 @@
  "shares_note": null,
  "sbc_pct_rev": 0.1,
  "sbc_note": null,
+ "fcf_ttm": 6514000000,
+ "fcf_note": null,
+ "payout_ratio": 29.2,
+ "payout_note": null,
  "ticker": "ELV",
  "latest_filing": "2026-11-10",
- "fetched": "2026-12-07T20:11:47+00:00"
+ "fetched": "2026-12-07T20:20:56+00:00"
 }

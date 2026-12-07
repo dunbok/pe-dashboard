@@ -1,5 +1,5 @@
 {
- "schema": 3,
+ "schema": 5,
  "net_debt": 23123000000,
  "ebitda_ttm": 7768000000,
  "net_debt_ebitda": 2.98,
@@ -10,7 +10,11 @@
  "shares_note": null,
  "sbc_pct_rev": 0.7,
  "sbc_note": null,
+ "fcf_ttm": 3756000000,
+ "fcf_note": null,
+ "payout_ratio": 48.0,
+ "payout_note": null,
  "ticker": "WM",
  "latest_filing": "2026-10-28",
- "fetched": "2026-12-07T20:11:50+00:00"
+ "fetched": "2026-12-07T20:21:00+00:00"
 }

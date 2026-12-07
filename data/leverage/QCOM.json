@@ -1,5 +1,5 @@
 {
- "schema": 3,
+ "schema": 5,
  "net_debt": 4939000000,
  "ebitda_ttm": 10288000000,
  "net_debt_ebitda": 0.48,
@@ -10,7 +10,11 @@
  "shares_note": null,
  "sbc_pct_rev": 8.0,
  "sbc_note": null,
+ "fcf_ttm": 8651000000,
+ "fcf_note": null,
+ "payout_ratio": 16.3,
+ "payout_note": null,
  "ticker": "QCOM",
  "latest_filing": "2026-11-24",
- "fetched": "2026-12-07T20:11:32+00:00"
+ "fetched": "2026-12-07T20:20:35+00:00"
 }

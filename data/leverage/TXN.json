@@ -1,5 +1,5 @@
 {
- "schema": 3,
+ "schema": 5,
  "net_debt": 5413000000,
  "ebitda_ttm": null,
  "net_debt_ebitda": null,
@@ -10,7 +10,11 @@
  "shares_note": null,
  "sbc_pct_rev": 2.0,
  "sbc_note": null,
+ "fcf_ttm": 7318000000,
+ "fcf_note": null,
+ "payout_ratio": 72.7,
+ "payout_note": null,
  "ticker": "TXN",
  "latest_filing": "2026-11-09",
- "fetched": "2026-12-07T20:11:29+00:00"
+ "fetched": "2026-12-07T20:20:33+00:00"
 }

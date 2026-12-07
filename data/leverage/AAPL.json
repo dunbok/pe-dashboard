@@ -1,5 +1,5 @@
 {
- "schema": 3,
+ "schema": 5,
  "net_debt": 21392000000,
  "ebitda_ttm": 171486000000,
  "net_debt_ebitda": 0.12,
@@ -10,7 +10,11 @@
  "shares_note": null,
  "sbc_pct_rev": 2.9,
  "sbc_note": null,
+ "fcf_ttm": 136056000000,
+ "fcf_note": null,
+ "payout_ratio": 9.6,
+ "payout_note": null,
  "ticker": "AAPL",
  "latest_filing": "2026-11-09",
- "fetched": "2026-12-07T20:11:41+00:00"
+ "fetched": "2026-12-07T20:20:51+00:00"
 }

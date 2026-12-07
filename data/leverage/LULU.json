@@ -1,5 +1,5 @@
 {
- "schema": 3,
+ "schema": 5,
  "net_debt": -881320000,
  "ebitda_ttm": 828320000,
  "net_debt_ebitda": -1.06,
@@ -10,7 +10,11 @@
  "shares_note": null,
  "sbc_pct_rev": 0.8,
  "sbc_note": null,
+ "fcf_ttm": 1354336000,
+ "fcf_note": null,
+ "payout_ratio": null,
+ "payout_note": "no dividends paid",
  "ticker": "LULU",
  "latest_filing": "2026-10-22",
- "fetched": "2026-12-07T20:11:50+00:00"
+ "fetched": "2026-12-07T20:21:00+00:00"
 }

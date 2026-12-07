@@ -1,5 +1,5 @@
 {
- "schema": 3,
+ "schema": 5,
  "net_debt": -37491000000,
  "ebitda_ttm": 4498100000,
  "net_debt_ebitda": -8.33,
@@ -10,7 +10,11 @@
  "shares_note": null,
  "sbc_pct_rev": 4.2,
  "sbc_note": null,
+ "fcf_ttm": 3303000000,
+ "fcf_note": null,
+ "payout_ratio": null,
+ "payout_note": "no dividends paid",
  "ticker": "TSLA",
  "latest_filing": "2026-12-07",
- "fetched": "2026-12-07T20:11:43+00:00"
+ "fetched": "2026-12-07T20:20:51+00:00"
 }
