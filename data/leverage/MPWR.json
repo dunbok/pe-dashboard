@@ -1,5 +1,5 @@
 {
- "schema": 6,
+ "schema": 7,
  "net_debt": -1091234000,
  "ebitda_ttm": 1167912000,
  "net_debt_ebitda": -0.93,
@@ -12,6 +12,11 @@
  "sbc_note": null,
  "fcf_ttm": 609362000,
  "fcf_note": null,
+ "roic": 32.5,
+ "roic_note": null,
+ "z_partial": 2.9325,
+ "z_liabs": 938841000,
+ "z_note": null,
  "payout_ratio": 39.5,
  "payout_note": null,
  "f_score": 7,
@@ -19,5 +24,5 @@
  "f_note": null,
  "ticker": "MPWR",
  "latest_filing": "2026-11-03",
- "fetched": "2026-12-07T21:05:11+00:00"
+ "fetched": "2026-12-07T21:17:18+00:00"
 }

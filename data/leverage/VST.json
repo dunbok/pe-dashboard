@@ -1,5 +1,5 @@
 {
- "schema": 6,
+ "schema": 7,
  "net_debt": 18403000000,
  "ebitda_ttm": 6335000000,
  "net_debt_ebitda": 2.9,
@@ -12,6 +12,11 @@
  "sbc_note": null,
  "fcf_ttm": 2607000000,
  "fcf_note": null,
+ "roic": 13.5,
+ "roic_note": null,
+ "z_partial": 0.8808,
+ "z_liabs": 38566000000,
+ "z_note": null,
  "payout_ratio": 11.4,
  "payout_note": null,
  "f_score": 5,
@@ -19,5 +24,5 @@
  "f_note": "F-score out of 8 (one signal unavailable)",
  "ticker": "VST",
  "latest_filing": "2026-11-16",
- "fetched": "2026-12-07T21:05:17+00:00"
+ "fetched": "2026-12-07T21:17:26+00:00"
 }

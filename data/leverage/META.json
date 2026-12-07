@@ -1,5 +1,5 @@
 {
- "schema": 6,
+ "schema": 7,
  "net_debt": 1220000000,
  "ebitda_ttm": 104300000000,
  "net_debt_ebitda": 0.01,
@@ -12,6 +12,11 @@
  "sbc_note": null,
  "fcf_ttm": 28649000000,
  "fcf_note": null,
+ "roic": 27.7,
+ "roic_note": null,
+ "z_partial": 1.6776,
+ "z_liabs": 206450000000,
+ "z_note": null,
  "payout_ratio": 7.2,
  "payout_note": null,
  "f_score": 5,
@@ -19,5 +24,5 @@
  "f_note": null,
  "ticker": "META",
  "latest_filing": "2026-11-23",
- "fetched": "2026-12-07T21:05:18+00:00"
+ "fetched": "2026-12-07T21:17:26+00:00"
 }

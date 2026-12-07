@@ -1,5 +1,5 @@
 {
- "schema": 6,
+ "schema": 7,
  "net_debt": -15139000000,
  "ebitda_ttm": 14359000000,
  "net_debt_ebitda": -1.05,
@@ -12,6 +12,11 @@
  "sbc_note": null,
  "fcf_ttm": 9382000000,
  "fcf_note": null,
+ "roic": 42.6,
+ "roic_note": null,
+ "z_partial": 4.3225,
+ "z_liabs": 53242000000,
+ "z_note": null,
  "payout_ratio": 26.6,
  "payout_note": null,
  "f_score": 6,
@@ -19,5 +24,5 @@
  "f_note": null,
  "ticker": "COST",
  "latest_filing": "2026-11-10",
- "fetched": "2026-12-07T21:05:26+00:00"
+ "fetched": "2026-12-07T21:17:34+00:00"
 }

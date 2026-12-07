@@ -1,5 +1,5 @@
 {
- "schema": 6,
+ "schema": 7,
  "net_debt": 22897000000,
  "ebitda_ttm": 17293000000,
  "net_debt_ebitda": 1.32,
@@ -12,6 +12,11 @@
  "sbc_note": null,
  "fcf_ttm": 8560000000,
  "fcf_note": null,
+ "roic": 54.7,
+ "roic_note": null,
+ "z_partial": 1.6369,
+ "z_liabs": 128820000000,
+ "z_note": null,
  "payout_ratio": 13.8,
  "payout_note": null,
  "f_score": 7,
@@ -19,5 +24,5 @@
  "f_note": null,
  "ticker": "DELL",
  "latest_filing": "2026-11-24",
- "fetched": "2026-12-07T21:05:15+00:00"
+ "fetched": "2026-12-07T21:17:23+00:00"
 }

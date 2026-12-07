@@ -1,5 +1,5 @@
 {
- "schema": 6,
+ "schema": 7,
  "net_debt": 38627000000,
  "ebitda_ttm": 13507000000,
  "net_debt_ebitda": 2.86,
@@ -12,6 +12,11 @@
  "sbc_note": null,
  "fcf_ttm": 7491000000,
  "fcf_note": null,
+ "roic": 26.9,
+ "roic_note": null,
+ "z_partial": 2.8739,
+ "z_liabs": 61000000000,
+ "z_note": null,
  "payout_ratio": 58.7,
  "payout_note": null,
  "f_score": 5,
@@ -19,5 +24,5 @@
  "f_note": "F-score out of 8 (one signal unavailable)",
  "ticker": "MCD",
  "latest_filing": "2026-11-17",
- "fetched": "2026-12-07T21:05:25+00:00"
+ "fetched": "2026-12-07T21:17:33+00:00"
 }

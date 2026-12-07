@@ -1,5 +1,5 @@
 {
- "schema": 6,
+ "schema": 7,
  "net_debt": 5060200000,
  "ebitda_ttm": 1828300000,
  "net_debt_ebitda": 2.77,
@@ -12,6 +12,11 @@
  "sbc_note": null,
  "fcf_ttm": 1455400000,
  "fcf_note": null,
+ "roic": 8.7,
+ "roic_note": null,
+ "z_partial": 1.2474,
+ "z_liabs": 8019600000,
+ "z_note": null,
  "payout_ratio": 117.8,
  "payout_note": null,
  "f_score": 6,
@@ -19,5 +24,5 @@
  "f_note": null,
  "ticker": "MCHP",
  "latest_filing": "2026-11-05",
- "fetched": "2026-12-07T21:05:09+00:00"
+ "fetched": "2026-12-07T21:17:17+00:00"
 }

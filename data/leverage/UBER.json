@@ -1,5 +1,5 @@
 {
- "schema": 6,
+ "schema": 7,
  "net_debt": 5596000000,
  "ebitda_ttm": 7803000000,
  "net_debt_ebitda": 0.72,
@@ -12,6 +12,11 @@
  "sbc_note": null,
  "fcf_ttm": 10421000000,
  "fcf_note": null,
+ "roic": 15.8,
+ "roic_note": null,
+ "z_partial": 1.0334,
+ "z_liabs": 42104000000,
+ "z_note": null,
  "payout_ratio": null,
  "payout_note": "no dividends paid",
  "f_score": 5,
@@ -19,5 +24,5 @@
  "f_note": "F-score out of 8 (one signal unavailable)",
  "ticker": "UBER",
  "latest_filing": "2026-11-04",
- "fetched": "2026-12-07T21:05:21+00:00"
+ "fetched": "2026-12-07T21:17:28+00:00"
 }

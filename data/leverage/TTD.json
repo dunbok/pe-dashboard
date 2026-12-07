@@ -1,5 +1,5 @@
 {
- "schema": 6,
+ "schema": 7,
  "net_debt": -1649668000,
  "ebitda_ttm": 644174000,
  "net_debt_ebitda": -2.56,
@@ -12,6 +12,11 @@
  "sbc_note": null,
  "fcf_ttm": 862189000,
  "fcf_note": null,
+ "roic": 32.0,
+ "roic_note": null,
+ "z_partial": 1.0611,
+ "z_liabs": 3245141000,
+ "z_note": null,
  "payout_ratio": null,
  "payout_note": "no dividends paid",
  "f_score": 7,
@@ -19,5 +24,5 @@
  "f_note": null,
  "ticker": "TTD",
  "latest_filing": "2026-11-09",
- "fetched": "2026-12-07T21:05:20+00:00"
+ "fetched": "2026-12-07T21:17:28+00:00"
 }

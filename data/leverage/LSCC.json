@@ -1,5 +1,5 @@
 {
- "schema": 6,
+ "schema": 7,
  "net_debt": 740803000,
  "ebitda_ttm": 106531000,
  "net_debt_ebitda": 6.95,
@@ -12,6 +12,11 @@
  "sbc_note": null,
  "fcf_ttm": 242604000,
  "fcf_note": null,
+ "roic": 2.6,
+ "roic_note": null,
+ "z_partial": 0.6547,
+ "z_liabs": 1192332000,
+ "z_note": null,
  "payout_ratio": null,
  "payout_note": "no dividends paid",
  "f_score": 6,
@@ -19,5 +24,5 @@
  "f_note": null,
  "ticker": "LSCC",
  "latest_filing": "2026-11-03",
- "fetched": "2026-12-07T21:05:09+00:00"
+ "fetched": "2026-12-07T21:17:17+00:00"
 }

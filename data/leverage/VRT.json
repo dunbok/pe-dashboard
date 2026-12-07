@@ -1,5 +1,5 @@
 {
- "schema": 6,
+ "schema": 7,
  "net_debt": -584400000,
  "ebitda_ttm": 3061400000,
  "net_debt_ebitda": -0.19,
@@ -12,6 +12,11 @@
  "sbc_note": null,
  "fcf_ttm": 3147200000,
  "fcf_note": null,
+ "roic": 43.1,
+ "roic_note": null,
+ "z_partial": 1.6276,
+ "z_liabs": 12672500000,
+ "z_note": null,
  "payout_ratio": 4.6,
  "payout_note": null,
  "f_score": 5,
@@ -19,5 +24,5 @@
  "f_note": null,
  "ticker": "VRT",
  "latest_filing": "2026-11-13",
- "fetched": "2026-12-07T21:05:16+00:00"
+ "fetched": "2026-12-07T21:17:25+00:00"
 }

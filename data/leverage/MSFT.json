@@ -1,5 +1,5 @@
 {
- "schema": 6,
+ "schema": 7,
  "net_debt": -29028000000,
  "ebitda_ttm": null,
  "net_debt_ebitda": null,
@@ -12,6 +12,11 @@
  "sbc_note": null,
  "fcf_ttm": 59957000000,
  "fcf_note": null,
+ "roic": 29.7,
+ "roic_note": null,
+ "z_partial": 1.8254,
+ "z_liabs": 308894000000,
+ "z_note": null,
  "payout_ratio": 19.0,
  "payout_note": null,
  "f_score": 6,
@@ -19,5 +24,5 @@
  "f_note": null,
  "ticker": "MSFT",
  "latest_filing": "2026-11-05",
- "fetched": "2026-12-07T21:05:18+00:00"
+ "fetched": "2026-12-07T21:17:26+00:00"
 }

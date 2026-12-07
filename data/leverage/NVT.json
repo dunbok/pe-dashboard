@@ -1,5 +1,5 @@
 {
- "schema": 6,
+ "schema": 7,
  "net_debt": null,
  "ebitda_ttm": null,
  "net_debt_ebitda": null,
@@ -12,6 +12,11 @@
  "sbc_note": null,
  "fcf_ttm": 642600000,
  "fcf_note": null,
+ "roic": null,
+ "roic_note": null,
+ "z_partial": 1.6632,
+ "z_liabs": 3990200000,
+ "z_note": null,
  "payout_ratio": 19.8,
  "payout_note": null,
  "f_score": 6,
@@ -19,5 +24,5 @@
  "f_note": null,
  "ticker": "NVT",
  "latest_filing": "2026-10-30",
- "fetched": "2026-12-07T21:05:16+00:00"
+ "fetched": "2026-12-07T21:17:25+00:00"
 }

@@ -1,5 +1,5 @@
 {
- "schema": 6,
+ "schema": 7,
  "net_debt": 97647000000,
  "ebitda_ttm": null,
  "net_debt_ebitda": null,
@@ -12,6 +12,11 @@
  "sbc_note": null,
  "fcf_ttm": -28720000000,
  "fcf_note": null,
+ "roic": 11.9,
+ "roic_note": null,
+ "z_partial": 0.5146,
+ "z_liabs": 236487000000,
+ "z_note": null,
  "payout_ratio": 31.4,
  "payout_note": null,
  "f_score": 5,
@@ -19,5 +24,5 @@
  "f_note": "F-score out of 8 (one signal unavailable)",
  "ticker": "ORCL",
  "latest_filing": "2026-11-20",
- "fetched": "2026-12-07T21:05:19+00:00"
+ "fetched": "2026-12-07T21:17:27+00:00"
 }

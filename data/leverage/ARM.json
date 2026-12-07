@@ -1,5 +1,5 @@
 {
- "schema": 6,
+ "schema": 7,
  "net_debt": null,
  "ebitda_ttm": null,
  "net_debt_ebitda": null,
@@ -12,6 +12,11 @@
  "sbc_note": "no SBC data",
  "fcf_ttm": null,
  "fcf_note": "no operating cash flow data",
+ "roic": null,
+ "roic_note": null,
+ "z_partial": null,
+ "z_liabs": null,
+ "z_note": "no total assets",
  "payout_ratio": null,
  "payout_note": "no dividends paid",
  "f_score": null,
@@ -19,5 +24,5 @@
  "f_note": "F-score: <2 fiscal years",
  "ticker": "ARM",
  "latest_filing": "2026-11-23",
- "fetched": "2026-12-07T21:05:13+00:00"
+ "fetched": "2026-12-07T21:17:21+00:00"
 }

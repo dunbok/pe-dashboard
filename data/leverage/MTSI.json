@@ -1,5 +1,5 @@
 {
- "schema": 6,
+ "schema": 7,
  "net_debt": -451664000,
  "ebitda_ttm": 368079000,
  "net_debt_ebitda": -1.23,
@@ -12,6 +12,11 @@
  "sbc_note": null,
  "fcf_ttm": 292666000,
  "fcf_note": null,
+ "roic": 21.1,
+ "roic_note": null,
+ "z_partial": 1.4775,
+ "z_liabs": 626184000,
+ "z_note": null,
  "payout_ratio": 0.2,
  "payout_note": null,
  "f_score": 7,
@@ -19,5 +24,5 @@
  "f_note": null,
  "ticker": "MTSI",
  "latest_filing": "2026-11-12",
- "fetched": "2026-12-07T21:05:08+00:00"
+ "fetched": "2026-12-07T21:17:15+00:00"
 }
