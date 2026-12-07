@@ -16,7 +16,7 @@ from . import edgar
 from .config import DATA
 
 LEVERAGE_DIR = DATA / "leverage"
-SCHEMA = 3
+SCHEMA = 5
 FORMS = {"10-K", "10-Q", "10-K/A", "10-Q/A"}
 
 
@@ -108,6 +108,12 @@ DA = ["DepreciationDepletionAndAmortization", "DepreciationAndAmortization",
 INTEREST = ["InterestExpense", "InterestExpenseDebt", "InterestExpenseNonoperating", "InterestAndDebtExpense"]
 
 
+OCF = ["NetCashProvidedByUsedInOperatingActivities", "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations"]
+CAPEX = ["PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireProductiveAssets", "PaymentsForCapitalImprovements"]
+
+DIVIDENDS = ["PaymentsOfDividendsCommonStock", "PaymentsOfDividends", "PaymentsOfOrdinaryDividends"]
+NET_INCOME = ["NetIncomeLoss", "ProfitLoss"]
+
 SHARES = ["WeightedAverageNumberOfDilutedSharesOutstanding", "WeightedAverageNumberOfSharesOutstandingBasic"]
 
 
@@ -173,17 +179,45 @@ def sbc_pct_rev(gaap: dict) -> tuple[float | None, str | None]:
     return round(pct, 1), None
 
 
+def fcf_ttm(gaap: dict) -> tuple[float | None, str | None]:
+    """Free cash flow, trailing twelve months: operating cash flow minus capex (USD)."""
+    ocf = _ttm(gaap, OCF)
+    if ocf is None:
+        return None, "no operating cash flow data"
+    cap = _ttm(gaap, CAPEX)
+    capex = cap[0] if cap is not None else 0.0   # no capex tagged: treat as zero
+    if _days(_last_end(gaap, next((c for c in OCF if _facts(gaap, c, False)), OCF[0])), date.today().isoformat()) > 600:
+        return None, "cash flow data stale"
+    return round(ocf[0] - capex), (None if cap is not None else "capex not tagged; FCF = OCF")
+
+
+def payout_ratio(gaap: dict) -> tuple[float | None, str | None]:
+    """Dividend payout ratio %, trailing twelve months: cash dividends paid / net income."""
+    div = _ttm(gaap, DIVIDENDS)
+    if div is None or div[0] <= 0:
+        return None, "no dividends paid"
+    ni = _ttm(gaap, NET_INCOME)
+    if ni is None:
+        return None, "no net income data"
+    if ni[0] <= 0:
+        return None, "net income <= 0; payout n/m"
+    return round(div[0] / ni[0] * 100, 1), None
+
+
 def compute(facts_json: dict) -> dict:
     gaap = facts_json.get("facts", {}).get("us-gaap", {})
     out = {"schema": SCHEMA, "net_debt": None, "ebitda_ttm": None, "net_debt_ebitda": None,
            "interest_cover": None, "balance_date": None, "note": None,
-           "shares_chg_3y": None, "shares_note": None, "sbc_pct_rev": None, "sbc_note": None}
+           "shares_chg_3y": None, "shares_note": None, "sbc_pct_rev": None, "sbc_note": None, "fcf_ttm": None, "fcf_note": None,
+           "payout_ratio": None, "payout_note": None}
     if not gaap:
         out["note"] = "no US-GAAP data"
         return out
 
     out["shares_chg_3y"], out["shares_note"] = share_change(gaap)
     out["sbc_pct_rev"], out["sbc_note"] = sbc_pct_rev(gaap)
+    out["fcf_ttm"], out["fcf_note"] = fcf_ttm(gaap)
+    out["payout_ratio"], out["payout_note"] = payout_ratio(gaap)
 
     # --- debt (latest balance sheet) ---
     tot = _latest_instant(gaap, DEBT_TOTAL)

@@ -105,6 +105,7 @@ button.on { border-color: var(--accent); color: var(--accent); }
   </ul>
 </section>
 
+<div id="stale" hidden style="margin:8px 16px;padding:8px 12px;border:1px solid rgba(var(--red),.6);border-radius:6px;font-size:13px;font-weight:600"></div>
 <details id="health" hidden style="margin:8px 16px;padding:8px 12px;border:1px solid rgba(var(--red),.6);border-radius:6px;font-size:13px"><summary></summary><ul></ul></details>
 
 <div class="controls">
@@ -183,6 +184,8 @@ const COLS = [
   { k: "interest_cover", label: "Interest cover (x)", type: "cover" },
   { k: "shares_chg_3y", label: "Shares 3y %", type: "pct" },
   { k: "sbc_pct_rev", label: "SBC % rev", type: "pct" },
+  { k: "fcf_yield", label: "FCF yield %", type: "pct" },
+  { k: "payout_ratio", label: "Payout ratio %", type: "pct" },
 ];
 // % difference of current P/E from its own median (negative = cheaper than usual)
 const pctVs = (cur, med) => (typeof cur === "number" && typeof med === "number" && med > 0)
@@ -324,6 +327,8 @@ function buildRow(r) {
       if (c.k === "name") td.classList.add("name");
       if (c.est) td.classList.add("est");
       if (c.k === "shares_chg_3y") { if (num(v)) td.style.background = v <= -2 ? "rgba(var(--green),.30)" : v >= 5 ? "rgba(var(--red),.35)" : ""; }
+      else if (c.k === "fcf_yield") { if (num(v)) td.style.background = v >= 5 ? "rgba(var(--green),.30)" : v < 0 ? "rgba(var(--red),.35)" : ""; }
+      else if (c.k === "payout_ratio") { if (num(v)) td.style.background = v > 100 ? "rgba(var(--red),.35)" : v > 0 && v <= 60 ? "rgba(var(--green),.30)" : ""; }
       else if (c.k === "sbc_pct_rev") { if (num(v)) td.style.background = v >= 10 ? "rgba(var(--red),.35)" : v <= 2 ? "rgba(var(--green),.30)" : ""; }
       else if (c.type === "pct") td.style.background = pctColor(v);
       else if (c.k === "net_debt_ebitda" && num(v)) td.style.background = v > 4 ? "rgba(var(--red),.35)" : v < 2 ? "rgba(var(--green),.30)" : "";
@@ -452,6 +457,19 @@ async function boot() {
   { const w = DATA.warnings || [], h = $("#health");
     if (w.length) { h.hidden = false; h.querySelector("summary").textContent = "Data check: " + w.length + " item" + (w.length > 1 ? "s" : "") + " to review";
       w.forEach((t) => { const li = document.createElement("li"); li.textContent = t; h.querySelector("ul").appendChild(li); }); } }
+  // Stale-data banner: data date older than the last NYSE trading day before today (ET). Holiday list is approximate.
+  try {
+    const HOL = ["2026-12-25", "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2027-05-31", "2027-06-18", "2027-07-05", "2027-09-06", "2027-11-25", "2027-12-24"];
+    const iso = (d) => d.toISOString().slice(0, 10);
+    const etToday = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date());
+    const d = new Date(etToday + "T12:00:00Z");
+    do { d.setUTCDate(d.getUTCDate() - 1); } while (d.getUTCDay() === 0 || d.getUTCDay() === 6 || HOL.includes(iso(d)));
+    const expected = iso(d);
+    if (DATA.date && DATA.date < expected) {
+      const s = $("#stale"); s.hidden = false;
+      s.textContent = "Stale data: this snapshot is from " + DATA.date + ", but the last trading day was " + expected + ". Prices and P/Es may be out of date.";
+    }
+  } catch (e) {}
   rows.forEach(addDerived);
   try {
     const b = await (await fetch("data/benchmark.json", { cache: "no-store" })).json();
@@ -469,7 +487,7 @@ async function boot() {
     if (DATA.generated) built = "  ·  built at " + new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "2-digit",
       minute: "2-digit", hour12: false, month: "short", day: "numeric" }).format(new Date(DATA.generated)) + " ET";
   } catch (e) { built = ""; }
-  $("#updated").textContent = "Updated: " + DATA.asof + built + "  ·  " + DATA.count + " stocks" +
+  $("#updated").textContent = "Prices as of " + DATA.asof + built +"  ·  " + DATA.count + " stocks" +
     (DATA.forced ? "  ·  TEST RUN (not a 9:45 ET snapshot)" : "");
   const secs = [...new Set(rows.map((r) => r.section).filter(Boolean))];
   secs.forEach((s) => { const o = document.createElement("option"); o.value = s; o.textContent = s; $("#sec").appendChild(o); });

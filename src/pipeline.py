@@ -36,7 +36,7 @@ COLUMNS = [
     "tr_5y_mean", "tr_5y_median", "tr_10y_mean", "tr_10y_median",
     "fwd_5y_mean", "fwd_5y_median", "fwd_10y_mean", "fwd_10y_median",
     "fwd_vs_5y_median_pct", "fwd_hist_src",
-    "net_debt_ebitda", "interest_cover", "shares_chg_3y", "sbc_pct_rev", "lev_src", "lev_note", "note",
+    "net_debt_ebitda", "interest_cover", "shares_chg_3y", "sbc_pct_rev", "fcf_yield", "payout_ratio", "lev_src", "lev_note", "note",
 ]
 # net debt / EBITDA is meaningless for banks, insurers and REITs
 LEVERAGE_SKIP_SECTORS = {"Financial Services", "Real Estate"}
@@ -65,6 +65,16 @@ class Prep:
     fw: dict
     lev: dict | None = None
     notes: list[str] = field(default_factory=list)
+
+
+def _fcf_yield(p) -> float | None:
+    """FCF yield % = SEC trailing free cash flow / Yahoo market cap (USD only; blank otherwise)."""
+    fcf = _f((p.lev or {}).get("fcf_ttm"))
+    cap = _f(p.info.get("marketCap"))
+    if fcf is None or not cap or cap <= 0 or p.info.get("financialCurrency", "USD") != "USD":
+        return None
+    y = fcf / cap * 100
+    return round(y, 1) if -100 < y < 100 else None
 
 
 def _info(sym: str) -> dict:
@@ -290,6 +300,8 @@ def finalize(preps: list[Prep], live: dict[str, tuple[float, str]]) -> list[dict
             "interest_cover": _r(lev_ic, 1),
             "shares_chg_3y": _f((p.lev or {}).get("shares_chg_3y")),
             "sbc_pct_rev": _f((p.lev or {}).get("sbc_pct_rev")),
+            "fcf_yield": _fcf_yield(p),
+            "payout_ratio": _f((p.lev or {}).get("payout_ratio")),
             "lev_src": lev_src,
             "lev_note": lev_note,
             "note": "; ".join(notes) or None,
