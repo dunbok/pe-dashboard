@@ -16,7 +16,7 @@ from . import edgar
 from .config import DATA
 
 LEVERAGE_DIR = DATA / "leverage"
-SCHEMA = 5
+SCHEMA = 6
 FORMS = {"10-K", "10-Q", "10-K/A", "10-Q/A"}
 
 
@@ -204,12 +204,104 @@ def payout_ratio(gaap: dict) -> tuple[float | None, str | None]:
     return round(div[0] / ni[0] * 100, 1), None
 
 
+ASSETS = ["Assets"]
+CUR_ASSETS = ["AssetsCurrent"]
+CUR_LIAB = ["LiabilitiesCurrent"]
+LT_DEBT = ["LongTermDebtNoncurrent", "LongTermDebtAndCapitalLeaseObligations", "LongTermDebt"]
+GROSS = ["GrossProfit"]
+COGS = ["CostOfRevenue", "CostOfGoodsAndServicesSold", "CostOfGoodsSold"]
+
+
+def _fy(gaap: dict, concepts: list[str], end: str, unit: str = "USD") -> float | None:
+    """Full-year flow (350-380 day period) ending exactly at `end`; latest-filed value wins."""
+    for c in concepts:
+        best = None
+        for r in gaap.get(c, {}).get("units", {}).get(unit, []):
+            if r.get("form") not in {"10-K", "10-K/A"} or r.get("end") != end or not r.get("start") or r.get("val") is None:
+                continue
+            if 350 <= _days(r["start"], end) <= 380 and (best is None or r["filed"] > best["filed"]):
+                best = r
+        if best:
+            return float(best["val"])
+    return None
+
+
+def piotroski(gaap: dict) -> tuple[int | None, int, str | None]:
+    """Piotroski F-score (0-9) from the two latest 10-K fiscal years. Returns (score, signals_evaluated, note).
+
+    Signals (1 point each): ROA > 0; operating cash flow > 0; ROA up; cash flow > net income (accruals);
+    long-term debt / assets down (or no debt both years); current ratio up; no more diluted shares than last year;
+    gross margin up; asset turnover up. ROA = net income / year-end total assets (simplified).
+    One missing signal is tolerated (score is then out of 8); two or more missing -> blank.
+    """
+    ends = sorted({r["end"] for r in gaap.get("NetIncomeLoss", {}).get("units", {}).get("USD", [])
+                   if r.get("form") in {"10-K", "10-K/A"} and r.get("start") and 350 <= _days(r["start"], r["end"]) <= 380})
+    if len(ends) < 2:
+        return None, 0, "F-score: <2 fiscal years"
+    t, p = ends[-1], ends[-2]
+    if not 350 <= _days(p, t) <= 380:
+        return None, 0, "F-score: fiscal years not consecutive"
+    if _days(t, date.today().isoformat()) > 600:
+        return None, 0, "F-score: data stale"
+
+    def inst(concepts, end):
+        return _instant_at(gaap, concepts, end)
+
+    ni_t, ni_p = _fy(gaap, NET_INCOME, t), _fy(gaap, NET_INCOME, p)
+    cfo_t, cfo_p = _fy(gaap, OCF, t), _fy(gaap, OCF, p)
+    a_t, a_p = inst(ASSETS, t), inst(ASSETS, p)
+    rev_t, rev_p = _fy(gaap, REVENUE, t), _fy(gaap, REVENUE, p)
+    sh_t = _fy(gaap, SHARES, t, "shares")
+    sh_p = _fy(gaap, SHARES, p, "shares")
+
+    def gm(end, rev):
+        if rev is None or rev <= 0:
+            return None
+        gp = _fy(gaap, GROSS, end)
+        if gp is None:
+            cogs = _fy(gaap, COGS, end)
+            gp = rev - cogs if cogs is not None else None
+        return gp / rev if gp is not None else None
+
+    def ratio(a, b):
+        return a / b if a is not None and b else None
+
+    roa_t, roa_p = ratio(ni_t, a_t), ratio(ni_p, a_p)
+    cr_t, cr_p = ratio(inst(CUR_ASSETS, t), inst(CUR_LIAB, t)), ratio(inst(CUR_ASSETS, p), inst(CUR_LIAB, p))
+    # long-term debt: a missing tag counts as zero only if the company reports total assets that year
+    ld_t, ld_p = inst(LT_DEBT, t), inst(LT_DEBT, p)
+    lev_t = ratio(ld_t if ld_t is not None else (0.0 if a_t else None), a_t)
+    lev_p = ratio(ld_p if ld_p is not None else (0.0 if a_p else None), a_p)
+    gm_t, gm_p = gm(t, rev_t), gm(p, rev_p)
+    at_t, at_p = ratio(rev_t, a_t), ratio(rev_p, a_p)
+
+    def sig(cond):
+        return None if cond is None else int(cond)
+
+    signals = [
+        sig(roa_t > 0) if roa_t is not None else None,
+        sig(cfo_t > 0) if cfo_t is not None else None,
+        sig(roa_t > roa_p) if roa_t is not None and roa_p is not None else None,
+        sig(cfo_t > ni_t) if cfo_t is not None and ni_t is not None else None,
+        sig(lev_t < lev_p or (lev_t == 0 and lev_p == 0)) if lev_t is not None and lev_p is not None else None,
+        sig(cr_t > cr_p) if cr_t is not None and cr_p is not None else None,
+        sig(sh_t <= sh_p) if sh_t is not None and sh_p is not None else None,
+        sig(gm_t > gm_p) if gm_t is not None and gm_p is not None else None,
+        sig(at_t > at_p) if at_t is not None and at_p is not None else None,
+    ]
+    have = [s for s in signals if s is not None]
+    if len(have) < 8:
+        return None, len(have), f"F-score: only {len(have)} of 9 signals available"
+    note = None if len(have) == 9 else "F-score out of 8 (one signal unavailable)"
+    return sum(have), len(have), note
+
+
 def compute(facts_json: dict) -> dict:
     gaap = facts_json.get("facts", {}).get("us-gaap", {})
     out = {"schema": SCHEMA, "net_debt": None, "ebitda_ttm": None, "net_debt_ebitda": None,
            "interest_cover": None, "balance_date": None, "note": None,
            "shares_chg_3y": None, "shares_note": None, "sbc_pct_rev": None, "sbc_note": None, "fcf_ttm": None, "fcf_note": None,
-           "payout_ratio": None, "payout_note": None}
+           "payout_ratio": None, "payout_note": None, "f_score": None, "f_signals": 0, "f_note": None}
     if not gaap:
         out["note"] = "no US-GAAP data"
         return out
@@ -218,6 +310,7 @@ def compute(facts_json: dict) -> dict:
     out["sbc_pct_rev"], out["sbc_note"] = sbc_pct_rev(gaap)
     out["fcf_ttm"], out["fcf_note"] = fcf_ttm(gaap)
     out["payout_ratio"], out["payout_note"] = payout_ratio(gaap)
+    out["f_score"], out["f_signals"], out["f_note"] = piotroski(gaap)
 
     # --- debt (latest balance sheet) ---
     tot = _latest_instant(gaap, DEBT_TOTAL)

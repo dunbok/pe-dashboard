@@ -186,6 +186,7 @@ const COLS = [
   { k: "sbc_pct_rev", label: "SBC % rev", type: "pct" },
   { k: "fcf_yield", label: "FCF yield %", type: "pct" },
   { k: "payout_ratio", label: "Payout ratio %", type: "pct" },
+  { k: "f_score", label: "F-score (0-9)", type: "int" },
 ];
 // % difference of current P/E from its own median (negative = cheaper than usual)
 const pctVs = (cur, med) => (typeof cur === "number" && typeof med === "number" && med > 0)
@@ -330,6 +331,7 @@ function buildRow(r) {
       else if (c.k === "fcf_yield") { if (num(v)) td.style.background = v >= 5 ? "rgba(var(--green),.30)" : v < 0 ? "rgba(var(--red),.35)" : ""; }
       else if (c.k === "payout_ratio") { if (num(v)) td.style.background = v > 100 ? "rgba(var(--red),.35)" : v > 0 && v <= 60 ? "rgba(var(--green),.30)" : ""; }
       else if (c.k === "sbc_pct_rev") { if (num(v)) td.style.background = v >= 10 ? "rgba(var(--red),.35)" : v <= 2 ? "rgba(var(--green),.30)" : ""; }
+      else if (c.k === "f_score") { if (num(v)) td.style.background = v >= 7 ? "rgba(var(--green),.30)" : v <= 3 ? "rgba(var(--red),.35)" : ""; }
       else if (c.type === "pct") td.style.background = pctColor(v);
       else if (c.k === "net_debt_ebitda" && num(v)) td.style.background = v > 4 ? "rgba(var(--red),.35)" : v < 2 ? "rgba(var(--green),.30)" : "";
       else if (c.k === "interest_cover" && num(v)) td.style.background = v < 2 ? "rgba(var(--red),.35)" : v >= 5 ? "rgba(var(--green),.30)" : "";

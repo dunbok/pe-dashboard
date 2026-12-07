@@ -36,7 +36,7 @@ COLUMNS = [
     "tr_5y_mean", "tr_5y_median", "tr_10y_mean", "tr_10y_median",
     "fwd_5y_mean", "fwd_5y_median", "fwd_10y_mean", "fwd_10y_median",
     "fwd_vs_5y_median_pct", "fwd_hist_src",
-    "net_debt_ebitda", "interest_cover", "shares_chg_3y", "sbc_pct_rev", "fcf_yield", "payout_ratio", "lev_src", "lev_note", "note",
+    "net_debt_ebitda", "interest_cover", "shares_chg_3y", "sbc_pct_rev", "fcf_yield", "payout_ratio", "f_score", "lev_src", "lev_note", "note",
 ]
 # net debt / EBITDA is meaningless for banks, insurers and REITs
 LEVERAGE_SKIP_SECTORS = {"Financial Services", "Real Estate"}
@@ -302,6 +302,7 @@ def finalize(preps: list[Prep], live: dict[str, tuple[float, str]]) -> list[dict
             "sbc_pct_rev": _f((p.lev or {}).get("sbc_pct_rev")),
             "fcf_yield": _fcf_yield(p),
             "payout_ratio": _f((p.lev or {}).get("payout_ratio")),
+            "f_score": (p.lev or {}).get("f_score"),
             "lev_src": lev_src,
             "lev_note": lev_note,
             "note": "; ".join(notes) or None,
