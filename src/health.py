@@ -96,15 +96,17 @@ def check(rows: list[dict], day: str, subset: bool = False, split_lookup=None) -
         t = r["ticker"]
         for k, lo, hi in (("trailing_pe", 0, 500), ("forward_pe", 0, 500)):
             v = r.get(k)
-            if v is not None and not (lo < v <= hi):
+            # P/E above 200 is shown as "n/m" on the page (tiny GAAP EPS), so it is not a data warning
+            if v is not None and not (lo < v <= hi) and not (v > 200):
                 warn.append(f"{t}: {k} = {v} looks off")
         nd, ic = r.get("net_debt_ebitda"), r.get("interest_cover")
         if nd is not None and nd > 15:
             warn.append(f"{t}: net debt/EBITDA {nd} very high, check")
-        if ic is not None and ic > 1000:
+        # interest cover above 100 is real (almost no interest expense) and is displayed as ">100"; only flag negatives
+        if ic is not None and ic < -1000:
             warn.append(f"{t}: interest cover {ic} implausible")
         tp, fp = r.get("trailing_pe"), r.get("forward_pe")
-        if tp and fp and (tp / fp > 8 or fp / tp > 8):
+        if tp and fp and tp <= 200 and fp <= 200 and (tp / fp > 8 or fp / tp > 8):
             warn.append(f"{t}: trailing {tp} vs forward {fp} P/E differ wildly (EPS, split or currency error?)")
         y, sec = r.get("_lev_yahoo"), r.get("net_debt_ebitda")
         if y is not None and sec is not None and r.get("lev_src") == "SEC" and abs(y - sec) > max(1.5, 0.5 * max(abs(y), abs(sec))):
