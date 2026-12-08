@@ -92,8 +92,10 @@ button.on { border-color: var(--accent); color: var(--accent); }
       high and the comparison looks too cheap. It fixes itself within a few days.</li>
     <li><span class="dag">&dagger;</span> price is the last close, not 9:45 ET (market closed, e.g. Tokyo or Seoul).</li>
     <li><b>Debt safety</b> (SEC filings first, Yahoo fallback; banks, insurers and REITs are skipped): net debt / EBITDA = (debt &minus; cash &amp; short-term investments) &divide; trailing-12-month (operating income + D&amp;A). Negative = net cash.
-      <span class="g">Green</span> below 2, <span class="r">red</span> above 4. Interest cover = operating income &divide; interest expense (red below 2, green 5+).
-      <span class="dag">Y</span> = from Yahoo (used when SEC data is missing, e.g. non-US filers; Yahoo gives no interest cover). Blank = no data or negative EBITDA. Captive-finance arms (e.g. GM, Ford) can look too safe because their debt is tagged differently.</li>
+      <span class="g">Green</span> below 2, <span class="r">red</span> above 4.
+      <span class="dag">Y</span> = from Yahoo (used when SEC data is missing, e.g. non-US filers). Blank = no data or negative EBITDA, or a captive-finance parent (GM, Ford) whose finance-arm debt isn't comparable.</li>
+    <li><b>FCF yield</b> = (operating cash flow &minus; capex, trailing 12 months, SEC) &divide; market cap; <b>FCF yield &minus; SBC</b> also subtracts stock-based compensation, treating it as a real cost
+      (<span class="g">green</span> 5%+, <span class="r">red</span> below 0).</li>
     <li><b>n/m</b> = not meaningful: a P/E above 200 (earnings are tiny, so the ratio says nothing). It is treated as blank in colours,
       filters and the "vs median" columns; hover the cell to see the raw number.</li>
     <li>5y/10y statistics are shown only when at least 80% of trading days in the window have a valid P/E.</li>
@@ -182,13 +184,10 @@ const COLS = [
   { k: "fwd_vs_5y_median_pct", label: "Fwd vs 5y median", type: "pct" },
   { k: "fwd_vs_10y_median_pct", label: "Fwd vs 10y median", type: "pct" },
   { k: "net_debt_ebitda", label: "Net debt / EBITDA", type: "lev" },
-  { k: "interest_cover", label: "Interest cover (x)", type: "cover" },
   { k: "shares_chg_3y", label: "Shares 3y %", type: "pct" },
-  { k: "sbc_pct_rev", label: "SBC % rev", type: "pct" },
   { k: "fcf_yield", label: "FCF yield %", type: "pct" },
+  { k: "fcf_yield_sbc", label: "FCF yield − SBC %", type: "pct" },
   { k: "roic", label: "ROIC %", type: "pct" },
-  { k: "altman_z", label: "Altman Z", type: "lev" },
-  { k: "payout_ratio", label: "Payout ratio %", type: "pct" },
   { k: "f_score", label: "F-score (0-9)", type: "int" },
 ];
 // % difference of current P/E from its own median (negative = cheaper than usual)
@@ -218,8 +217,7 @@ function fmt(col, v, row) {
   if (v === null || v === undefined) return "";
   if (col.type === "price") return nf0.format(v);
   if (col.type === "pct") return (v > 0 ? "+" : "") + v.toFixed(1) + "%";
-  if (col.type === "cover" && v > 100) return ">100";
-  if (col.type === "lev" || col.type === "cover") return v.toFixed(1);
+  if (col.type === "lev") return v.toFixed(1);
   if (col.type === "pe") return (col.est ? "≈" : "") + v.toFixed(1);
   return String(v);
 }
@@ -334,15 +332,11 @@ function buildRow(r) {
       if (c.k === "name") td.classList.add("name");
       if (c.est) td.classList.add("est");
       if (c.k === "shares_chg_3y") { if (num(v)) td.style.background = v <= -2 ? "rgba(var(--green),.30)" : v >= 5 ? "rgba(var(--red),.35)" : ""; }
-      else if (c.k === "fcf_yield") { if (num(v)) td.style.background = v >= 5 ? "rgba(var(--green),.30)" : v < 0 ? "rgba(var(--red),.35)" : ""; }
-      else if (c.k === "payout_ratio") { if (num(v)) td.style.background = v > 100 ? "rgba(var(--red),.35)" : v > 0 && v <= 60 ? "rgba(var(--green),.30)" : ""; }
+      else if (c.k === "fcf_yield" || c.k === "fcf_yield_sbc") { if (num(v)) td.style.background = v >= 5 ? "rgba(var(--green),.30)" : v < 0 ? "rgba(var(--red),.35)" : ""; }
       else if (c.k === "roic") { if (num(v)) td.style.background = v >= 12 ? "rgba(var(--green),.30)" : v < 6 ? "rgba(var(--red),.35)" : ""; }
-      else if (c.k === "sbc_pct_rev") { if (num(v)) td.style.background = v >= 10 ? "rgba(var(--red),.35)" : v <= 2 ? "rgba(var(--green),.30)" : ""; }
-      else if (c.k === "altman_z") { if (num(v)) td.style.background = v < 1.8 ? "rgba(var(--red),.35)" : v > 3 ? "rgba(var(--green),.30)" : ""; }
       else if (c.k === "f_score") { if (num(v)) td.style.background = v >= 7 ? "rgba(var(--green),.30)" : v <= 3 ? "rgba(var(--red),.35)" : ""; }
       else if (c.type === "pct") td.style.background = pctColor(v);
       else if (c.k === "net_debt_ebitda" && num(v)) td.style.background = v > 4 ? "rgba(var(--red),.35)" : v < 2 ? "rgba(var(--green),.30)" : "";
-      else if (c.k === "interest_cover" && num(v)) td.style.background = v < 2 ? "rgba(var(--red),.35)" : v >= 5 ? "rgba(var(--green),.30)" : "";
       else if (c.k === "trailing_pe" || c.k === "forward_pe") td.style.backgroundImage = curColor(r, c.k);
       if (c.k === "price" && v !== null && r.price_basis && r.price_basis !== "9:45") {
         const s = document.createElement("span"); s.className = "dag"; s.textContent = "†";

@@ -1,12 +1,22 @@
 {
- "schema": 1,
+ "schema": 8,
  "net_debt": -27805000000,
  "ebitda_ttm": 16334000000,
  "net_debt_ebitda": -1.7,
- "interest_cover": 1.1,
  "balance_date": "2026-09-30",
  "note": null,
+ "shares_chg_3y": -33.1,
+ "shares_note": null,
+ "sbc_ttm": 334000000,
+ "sbc_note": null,
+ "fcf_ttm": 14395000000,
+ "fcf_note": null,
+ "roic": 11.2,
+ "roic_note": null,
+ "f_score": 6,
+ "f_signals": 8,
+ "f_note": "F-score out of 8 (one signal unavailable)",
  "ticker": "GM",
  "latest_filing": "",
- "fetched": "2026-11-18T16:45:00+00:00"
+ "fetched": "2026-12-08T12:46:40+00:00"
 }

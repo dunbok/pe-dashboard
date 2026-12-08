@@ -1,12 +1,22 @@
 {
- "schema": 1,
+ "schema": 8,
  "net_debt": null,
  "ebitda_ttm": null,
  "net_debt_ebitda": null,
- "interest_cover": null,
  "balance_date": null,
  "note": "no cash value at balance date",
+ "shares_chg_3y": -7.4,
+ "shares_note": null,
+ "sbc_ttm": 636000000,
+ "sbc_note": null,
+ "fcf_ttm": 13910000000,
+ "fcf_note": null,
+ "roic": null,
+ "roic_note": null,
+ "f_score": null,
+ "f_signals": 7,
+ "f_note": "F-score: only 7 of 9 signals available",
  "ticker": "AXP",
- "latest_filing": "2026-11-16",
- "fetched": "2026-11-18T16:45:36+00:00"
+ "latest_filing": "2026-12-03",
+ "fetched": "2026-12-08T12:46:27+00:00"
 }

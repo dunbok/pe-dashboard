@@ -1,12 +1,22 @@
 {
- "schema": 1,
+ "schema": 8,
  "net_debt": 9133000000,
  "ebitda_ttm": 29513000000,
  "net_debt_ebitda": 0.31,
- "interest_cover": null,
  "balance_date": "2026-09-30",
  "note": null,
+ "shares_chg_3y": null,
+ "shares_note": "no share data",
+ "sbc_ttm": 928000000,
+ "sbc_note": null,
+ "fcf_ttm": 22057000000,
+ "fcf_note": null,
+ "roic": 52.0,
+ "roic_note": null,
+ "f_score": null,
+ "f_signals": 7,
+ "f_note": "F-score: only 7 of 9 signals available",
  "ticker": "V",
- "latest_filing": "2026-11-05",
- "fetched": "2026-11-18T16:46:12+00:00"
+ "latest_filing": "2026-11-23",
+ "fetched": "2026-12-08T12:47:14+00:00"
 }

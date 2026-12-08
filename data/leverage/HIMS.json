@@ -1,14 +1,22 @@
 {
- "schema": 2,
+ "schema": 8,
  "net_debt": -712221000,
  "ebitda_ttm": -124743000,
  "net_debt_ebitda": null,
- "interest_cover": null,
  "balance_date": "2026-09-30",
  "note": "negative EBITDA",
  "shares_chg_3y": 26.3,
  "shares_note": null,
+ "sbc_ttm": 177943000,
+ "sbc_note": null,
+ "fcf_ttm": 8222000,
+ "fcf_note": null,
+ "roic": null,
+ "roic_note": "invested capital <= 0",
+ "f_score": 5,
+ "f_signals": 9,
+ "f_note": null,
  "ticker": "HIMS",
  "latest_filing": "2026-11-09",
- "fetched": "2026-11-22T07:25:40+00:00"
+ "fetched": "2026-12-08T12:46:41+00:00"
 }

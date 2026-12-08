@@ -1,6 +1,6 @@
 """Balance-sheet safety metrics from SEC EDGAR companyfacts (US GAAP, USD only).
 
-Outputs per ticker: net_debt, ebitda_ttm, net_debt_ebitda, interest_cover (EBIT / interest expense).
+Outputs per ticker: net_debt, ebitda_ttm, net_debt_ebitda, plus FCF, SBC, share-count change, ROIC, F-score.
 Cache: data/leverage/{TICKER}.json (only the derived numbers). A ticker is re-fetched
 when the EPS cache shows a periodic filing newer than the leverage cache.
 
@@ -16,7 +16,7 @@ from . import edgar
 from .config import DATA
 
 LEVERAGE_DIR = DATA / "leverage"
-SCHEMA = 7
+SCHEMA = 8
 FORMS = {"10-K", "10-Q", "10-K/A", "10-Q/A"}
 
 
@@ -57,12 +57,24 @@ def _days(a: str, b: str) -> int:
     return (date.fromisoformat(b) - date.fromisoformat(a)).days
 
 
+def _by_freshness(gaap: dict, concepts: list[str], upto: str | None = None) -> list[str]:
+    """Concepts ordered by most recent period end (ties keep priority order).
+
+    Companies switch XBRL tags over the years (e.g. AMZN capex: PaymentsToAcquirePropertyPlantAndEquipment until 2017,
+    PaymentsToAcquireProductiveAssets since). Taking the first tag that has ANY history silently uses years-old data.
+    """
+    def last(c: str) -> str:
+        return max((r["end"] for r in _facts(gaap, c, False) if not upto or r["end"] <= upto), default="")
+    return sorted(concepts, key=last, reverse=True)
+
+
 def _ttm(gaap: dict, concepts: list[str], upto: str | None = None) -> tuple[float, bool] | None:
     """Trailing-twelve-month flow. Returns (value, is_fy_fallback).
 
     10-Q cash-flow / income facts are year-to-date, so TTM = last FY + current YTD - prior-year YTD.
+    The freshest tag wins (see _by_freshness).
     """
-    for c in concepts:
+    for c in _by_freshness(gaap, concepts, upto):
         rows = _facts(gaap, c, False)
         if not rows:
             continue
@@ -105,13 +117,11 @@ ST_INV = ["ShortTermInvestments", "MarketableSecuritiesCurrent", "AvailableForSa
 EBIT = ["OperatingIncomeLoss"]
 DA = ["DepreciationDepletionAndAmortization", "DepreciationAndAmortization",
       "DepreciationAmortizationAndAccretionNet", "DepreciationAmortizationAndOther"]
-INTEREST = ["InterestExpense", "InterestExpenseDebt", "InterestExpenseNonoperating", "InterestAndDebtExpense"]
 
 
 OCF = ["NetCashProvidedByUsedInOperatingActivities", "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations"]
 CAPEX = ["PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireProductiveAssets", "PaymentsForCapitalImprovements"]
 
-DIVIDENDS = ["PaymentsOfDividendsCommonStock", "PaymentsOfDividends", "PaymentsOfOrdinaryDividends"]
 NET_INCOME = ["NetIncomeLoss", "ProfitLoss"]
 
 EQUITY = ["StockholdersEquity", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"]
@@ -161,12 +171,13 @@ def _last_end(gaap: dict, c: str) -> str:
     return max((r["end"] for r in _facts(gaap, c, False)), default="")
 
 
-def sbc_pct_rev(gaap: dict) -> tuple[float | None, str | None]:
-    """Stock-based compensation as % of revenue, trailing twelve months (cash-flow add-back / revenue).
+def sbc_ttm(gaap: dict) -> tuple[float | None, str | None]:
+    """Stock-based compensation in USD, trailing twelve months (cash-flow add-back).
 
+    Sanity-checked against revenue (must be 0-100% of it) so a wrong tag is hidden rather than shown.
     Revenue concept: whichever tag has the most recent period (companies switch tags over the years).
     """
-    sbc = next((v for v in (_ttm(gaap, [c]) for c in SBC) if v is not None), None)
+    sbc = _ttm(gaap, SBC)
     if sbc is None:
         return None, "no SBC data"
     revs = [(c, _last_end(gaap, c)) for c in REVENUE if _last_end(gaap, c)]
@@ -181,7 +192,7 @@ def sbc_pct_rev(gaap: dict) -> tuple[float | None, str | None]:
     pct = sbc[0] / rev[0] * 100
     if pct < 0 or pct > 100:
         return None, f"SBC {pct:.0f}% of revenue looks wrong; hidden"
-    return round(pct, 1), None
+    return round(sbc[0]), None
 
 
 def fcf_ttm(gaap: dict) -> tuple[float | None, str | None]:
@@ -191,22 +202,9 @@ def fcf_ttm(gaap: dict) -> tuple[float | None, str | None]:
         return None, "no operating cash flow data"
     cap = _ttm(gaap, CAPEX)
     capex = cap[0] if cap is not None else 0.0   # no capex tagged: treat as zero
-    if _days(_last_end(gaap, next((c for c in OCF if _facts(gaap, c, False)), OCF[0])), date.today().isoformat()) > 600:
+    if _days(max(_last_end(gaap, c) for c in OCF), date.today().isoformat()) > 600:
         return None, "cash flow data stale"
     return round(ocf[0] - capex), (None if cap is not None else "capex not tagged; FCF = OCF")
-
-
-def payout_ratio(gaap: dict) -> tuple[float | None, str | None]:
-    """Dividend payout ratio %, trailing twelve months: cash dividends paid / net income."""
-    div = _ttm(gaap, DIVIDENDS)
-    if div is None or div[0] <= 0:
-        return None, "no dividends paid"
-    ni = _ttm(gaap, NET_INCOME)
-    if ni is None:
-        return None, "no net income data"
-    if ni[0] <= 0:
-        return None, "net income <= 0; payout n/m"
-    return round(div[0] / ni[0] * 100, 1), None
 
 
 ASSETS = ["Assets"]
@@ -301,54 +299,20 @@ def piotroski(gaap: dict) -> tuple[int | None, int, str | None]:
     return sum(have), len(have), note
 
 
-RET_EARN = ["RetainedEarningsAccumulatedDeficit"]
-LIABS = ["Liabilities"]
-
-
-def altman_parts(gaap: dict) -> tuple[float | None, float | None, str | None]:
-    """Altman Z (original) minus the market-cap term: returns (partial, total_liabilities, note).
-
-    Z = 1.2 WC/TA + 1.4 RE/TA + 3.3 EBIT/TA + 0.6 MktCap/TL + 1.0 Sales/TA. The pipeline adds the
-    0.6 MktCap/TL term (Yahoo market cap).
-    """
-    ta = _latest_instant(gaap, ASSETS)
-    if ta is None or ta[0] <= 0:
-        return None, None, "no total assets"
-    end = ta[1]
-    if _days(end, date.today().isoformat()) > 600:
-        return None, None, "balance sheet stale"
-    ca, cl = _instant_at(gaap, CUR_ASSETS, end), _instant_at(gaap, CUR_LIAB, end)
-    re_ = _instant_at(gaap, RET_EARN, end)
-    tl = _instant_at(gaap, LIABS, end)
-    if tl is None:
-        eq = _instant_at(gaap, EQUITY, end)
-        tl = ta[0] - eq if eq is not None else None
-    ebit = _ttm(gaap, EBIT, end)
-    revs = [(c, _last_end(gaap, c)) for c in REVENUE if _last_end(gaap, c)]
-    rev = _ttm(gaap, [max(revs, key=lambda x: x[1])[0]], end) if revs else None
-    if None in (ca, cl, re_, tl, ebit, rev) or tl <= 0:
-        return None, None, "Altman inputs missing"
-    t = ta[0]
-    z = 1.2 * (ca - cl) / t + 1.4 * re_ / t + 3.3 * ebit[0] / t + 1.0 * rev[0] / t
-    return round(z, 4), round(tl), None
-
-
 def compute(facts_json: dict) -> dict:
     gaap = facts_json.get("facts", {}).get("us-gaap", {})
     out = {"schema": SCHEMA, "net_debt": None, "ebitda_ttm": None, "net_debt_ebitda": None,
-           "interest_cover": None, "balance_date": None, "note": None,
-           "shares_chg_3y": None, "shares_note": None, "sbc_pct_rev": None, "sbc_note": None, "fcf_ttm": None, "fcf_note": None, "roic": None, "roic_note": None, "z_partial": None, "z_liabs": None, "z_note": None,
-           "payout_ratio": None, "payout_note": None, "f_score": None, "f_signals": 0, "f_note": None}
+           "balance_date": None, "note": None,
+           "shares_chg_3y": None, "shares_note": None, "sbc_ttm": None, "sbc_note": None, "fcf_ttm": None, "fcf_note": None, "roic": None, "roic_note": None,
+           "f_score": None, "f_signals": 0, "f_note": None}
     if not gaap:
         out["note"] = "no US-GAAP data"
         return out
 
     out["shares_chg_3y"], out["shares_note"] = share_change(gaap)
-    out["sbc_pct_rev"], out["sbc_note"] = sbc_pct_rev(gaap)
+    out["sbc_ttm"], out["sbc_note"] = sbc_ttm(gaap)
     out["fcf_ttm"], out["fcf_note"] = fcf_ttm(gaap)
-    out["payout_ratio"], out["payout_note"] = payout_ratio(gaap)
     out["f_score"], out["f_signals"], out["f_note"] = piotroski(gaap)
-    out["z_partial"], out["z_liabs"], out["z_note"] = altman_parts(gaap)
 
     # --- debt (latest balance sheet) ---
     tot = _latest_instant(gaap, DEBT_TOTAL)
@@ -382,7 +346,7 @@ def compute(facts_json: dict) -> dict:
     out["net_debt"] = round(net_debt)
     out["balance_date"] = end
 
-    # --- EBITDA + interest cover (TTM) ---
+    # --- EBITDA (TTM) ---
     ebit = _ttm(gaap, EBIT, end)
     da = _ttm(gaap, DA, end)
     fy_basis = False
@@ -414,11 +378,6 @@ def compute(facts_json: dict) -> dict:
             out["roic_note"] = "invested capital <= 0"
     else:
         out["roic_note"] = "no equity/EBIT data"
-    intr = _ttm(gaap, INTEREST, end)
-    if ebit is not None and intr is not None and intr[0] > 0:
-        out["interest_cover"] = round(ebit[0] / intr[0], 1)
-    elif debt <= 0 and ebit is not None:
-        out["interest_cover"] = None   # no debt: coverage not meaningful
     if fy_basis:
         out["note"] = ((out["note"] + "; ") if out["note"] else "") + "EBITDA on last fiscal year"
     return out

@@ -1,12 +1,22 @@
 {
- "schema": 1,
+ "schema": 8,
  "net_debt": 148860000000,
  "ebitda_ttm": 43617000000,
  "net_debt_ebitda": 3.41,
- "interest_cover": 3.5,
  "balance_date": "2026-09-30",
  "note": null,
+ "shares_chg_3y": -5.4,
+ "shares_note": null,
+ "sbc_ttm": 536000000,
+ "sbc_note": null,
+ "fcf_ttm": 16352000000,
+ "fcf_note": null,
+ "roic": 7.0,
+ "roic_note": null,
+ "f_score": 6,
+ "f_signals": 8,
+ "f_note": "F-score out of 8 (one signal unavailable)",
  "ticker": "T",
  "latest_filing": "",
- "fetched": "2026-11-18T16:44:59+00:00"
+ "fetched": "2026-12-08T12:47:08+00:00"
 }

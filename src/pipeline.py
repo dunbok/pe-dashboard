@@ -36,10 +36,12 @@ COLUMNS = [
     "tr_5y_mean", "tr_5y_median", "tr_10y_mean", "tr_10y_median",
     "fwd_5y_mean", "fwd_5y_median", "fwd_10y_mean", "fwd_10y_median",
     "fwd_vs_5y_median_pct", "fwd_hist_src",
-    "net_debt_ebitda", "interest_cover", "shares_chg_3y", "sbc_pct_rev", "fcf_yield", "roic", "altman_z", "payout_ratio", "f_score", "lev_src", "lev_note", "note",
+    "net_debt_ebitda", "shares_chg_3y", "fcf_yield", "fcf_yield_sbc", "roic", "f_score", "lev_src", "lev_note", "note",
 ]
 # net debt / EBITDA is meaningless for banks, insurers and REITs
 LEVERAGE_SKIP_SECTORS = {"Financial Services", "Real Estate"}
+# captive-finance parents: SEC debt tags miss the finance arm's debt, so net debt / EBITDA looks like net cash
+LEVERAGE_SKIP_TICKERS = {"GM", "F"}
 
 
 def _f(x):
@@ -77,15 +79,14 @@ def _fcf_yield(p) -> float | None:
     return round(y, 1) if -100 < y < 100 else None
 
 
-def _altman_z(p) -> float | None:
-    """Altman Z (original, manufacturing) = SEC-based terms + 0.6 x Yahoo market cap / total liabilities.
-    Not meaningful for financials/REITs (skipped upstream) or non-USD filers: blank."""
-    part, tl = _f((p.lev or {}).get("z_partial")), _f((p.lev or {}).get("z_liabs"))
+def _fcf_yield_sbc(p) -> float | None:
+    """(SEC FCF - SEC stock-based comp) / Yahoo market cap %: FCF yield after treating SBC as a real cost."""
+    fcf, sbc = _f((p.lev or {}).get("fcf_ttm")), _f((p.lev or {}).get("sbc_ttm"))
     cap = _f(p.info.get("marketCap"))
-    if part is None or not tl or tl <= 0 or not cap or cap <= 0 or p.info.get("financialCurrency", "USD") != "USD":
+    if fcf is None or sbc is None or not cap or cap <= 0 or p.info.get("financialCurrency", "USD") != "USD":
         return None
-    z = part + 0.6 * cap / tl
-    return round(z, 1) if -50 < z < 200 else None
+    y = (fcf - sbc) / cap * 100
+    return round(y, 1) if -100 < y < 100 else None
 
 
 def _info(sym: str) -> dict:
@@ -222,12 +223,14 @@ def _yahoo_pe(info: dict, eps_key: str, pe_key: str, price: float) -> float | No
 
 
 def _leverage_cells(p: "Prep") -> tuple:
-    """(net debt/EBITDA, interest cover, source, note, Yahoo value for cross-check). SEC first; Yahoo fallback for net debt/EBITDA only
-    (Yahoo has no interest expense). Banks/insurers/REITs stay blank."""
+    """(net debt/EBITDA, source, note, Yahoo value for cross-check). SEC first, Yahoo fallback.
+    Banks/insurers/REITs and captive-finance parents (GM, F) stay blank."""
     lev, info = p.lev or {}, p.info
     if info.get("sector") in LEVERAGE_SKIP_SECTORS:
-        return None, None, None, lev.get("note"), None
-    nd, ic = _f(lev.get("net_debt_ebitda")), _f(lev.get("interest_cover"))
+        return None, None, lev.get("note"), None
+    if p.sym.yahoo in LEVERAGE_SKIP_TICKERS:
+        return None, None, "n/a: captive finance arm debt not comparable", None
+    nd = _f(lev.get("net_debt_ebitda"))
     debt, cash, ebitda = _f(info.get("totalDebt")), _f(info.get("totalCash")), _f(info.get("ebitda"))
     ynd = (debt - cash) / ebitda if debt is not None and cash is not None and ebitda and ebitda > 0 else None
     if nd is not None and ynd is not None and abs(nd - ynd) > max(1.5, 0.5 * max(abs(nd), abs(ynd))):
@@ -235,15 +238,15 @@ def _leverage_cells(p: "Prep") -> tuple:
         # and adjusts EBITDA). Show the HIGHER ratio so a debt risk is never understated, and say so.
         note = (f"SEC {nd:.1f}x vs Yahoo {ynd:.1f}x disagree; showing the higher (more conservative)"
                 + (f"; {lev['note']}" if lev.get("note") else ""))
-        return max(nd, ynd), ic, "Both", note, ynd
+        return max(nd, ynd), "Both", note, ynd
     if nd is not None:
-        return nd, ic, "SEC", lev.get("note"), ynd
+        return nd, "SEC", lev.get("note"), ynd
     if ynd is not None:
-        return ynd, ic, "Yahoo", None, ynd
+        return ynd, "Yahoo", None, ynd
     note = lev.get("note")
     if ebitda is not None and ebitda <= 0 and not note:
         note = "negative EBITDA"
-    return None, ic, None, note, None
+    return None, None, note, None
 
 
 def finalize(preps: list[Prep], live: dict[str, tuple[float, str]]) -> list[dict]:
@@ -289,7 +292,7 @@ def finalize(preps: list[Prep], live: dict[str, tuple[float, str]]) -> list[dict
             if n and n not in notes:
                 notes.append(n)
 
-        lev_nd, lev_ic, lev_src, lev_note, lev_y = _leverage_cells(p)
+        lev_nd, lev_src, lev_note, lev_y = _leverage_cells(p)
         rows.append({
             "ticker": y, "tv_symbol": p.sym.tv,
             "name": info.get("shortName") or info.get("longName"),
@@ -308,13 +311,10 @@ def finalize(preps: list[Prep], live: dict[str, tuple[float, str]]) -> list[dict
             "fwd_vs_5y_median_pct": _r(vs, 1),
             "fwd_hist_src": fw.get("source"),
             "net_debt_ebitda": _r(lev_nd, 1),
-            "interest_cover": _r(lev_ic, 1),
             "shares_chg_3y": _f((p.lev or {}).get("shares_chg_3y")),
-            "sbc_pct_rev": _f((p.lev or {}).get("sbc_pct_rev")),
             "fcf_yield": _fcf_yield(p),
+            "fcf_yield_sbc": _fcf_yield_sbc(p),
             "roic": _f((p.lev or {}).get("roic")),
-            "altman_z": _altman_z(p),
-            "payout_ratio": _f((p.lev or {}).get("payout_ratio")),
             "f_score": (p.lev or {}).get("f_score"),
             "lev_src": lev_src,
             "lev_note": lev_note,

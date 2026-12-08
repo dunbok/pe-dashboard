@@ -1,12 +1,22 @@
 {
- "schema": 1,
+ "schema": 8,
  "net_debt": null,
  "ebitda_ttm": null,
  "net_debt_ebitda": null,
- "interest_cover": null,
  "balance_date": null,
  "note": "debt not tagged in latest filing",
+ "shares_chg_3y": -6.3,
+ "shares_note": null,
+ "sbc_ttm": 4138000000,
+ "sbc_note": null,
+ "fcf_ttm": -84159000000,
+ "fcf_note": "capex not tagged; FCF = OCF",
+ "roic": null,
+ "roic_note": null,
+ "f_score": null,
+ "f_signals": 7,
+ "f_note": "F-score: only 7 of 9 signals available",
  "ticker": "JPM",
- "latest_filing": "2026-11-03",
- "fetched": "2026-11-18T16:45:02+00:00"
+ "latest_filing": "2026-11-17",
+ "fetched": "2026-12-08T12:46:45+00:00"
 }

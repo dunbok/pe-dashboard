@@ -1,14 +1,22 @@
 {
- "schema": 2,
+ "schema": 8,
  "net_debt": -4808000000,
  "ebitda_ttm": 333000000,
  "net_debt_ebitda": -14.44,
- "interest_cover": 1.6,
  "balance_date": "2026-09-30",
  "note": null,
  "shares_chg_3y": -9.6,
  "shares_note": null,
+ "sbc_ttm": 105000000,
+ "sbc_note": null,
+ "fcf_ttm": 238000000,
+ "fcf_note": null,
+ "roic": null,
+ "roic_note": "invested capital <= 0",
+ "f_score": 4,
+ "f_signals": 9,
+ "f_note": null,
  "ticker": "MOH",
  "latest_filing": "2026-11-06",
- "fetched": "2026-11-22T07:25:41+00:00"
+ "fetched": "2026-12-08T12:46:53+00:00"
 }
