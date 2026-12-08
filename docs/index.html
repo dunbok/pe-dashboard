@@ -514,7 +514,7 @@ async function boot() {
   const secs = [...new Set(rows.map((r) => r.section).filter(Boolean))];
   secs.forEach((s) => { const o = document.createElement("option"); o.value = s; o.textContent = s; $("#sec").appendChild(o); });
   ["#q", "#sec", "#onlyfwd", "#cheap", "#gate", "#maxtr", "#maxfwd"].forEach((s) => $(s).addEventListener("input", render));
-  // Default view: cheaper than all of its own P/E history, .
+  // Default view: cheaper than all of its own P/E history.
   $("#cheap").checked = true;
   render();
   try {
