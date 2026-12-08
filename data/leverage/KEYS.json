@@ -1,5 +1,5 @@
 {
- "schema": 8,
+ "schema": 9,
  "net_debt": -88000000,
  "ebitda_ttm": 1642000000,
  "net_debt_ebitda": -0.05,
@@ -18,5 +18,5 @@
  "f_note": null,
  "ticker": "KEYS",
  "latest_filing": "2026-11-23",
- "fetched": "2026-12-08T12:46:46+00:00"
+ "fetched": "2026-12-08T14:36:26+00:00"
 }

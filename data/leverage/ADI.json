@@ -1,5 +1,5 @@
 {
- "schema": 8,
+ "schema": 9,
  "net_debt": 5888745000,
  "ebitda_ttm": null,
  "net_debt_ebitda": null,
@@ -18,5 +18,5 @@
  "f_note": null,
  "ticker": "ADI",
  "latest_filing": "2026-11-24",
- "fetched": "2026-12-08T12:46:20+00:00"
+ "fetched": "2026-12-08T14:36:20+00:00"
 }

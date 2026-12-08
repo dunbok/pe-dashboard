@@ -1,5 +1,5 @@
 {
- "schema": 8,
+ "schema": 9,
  "net_debt": 18403000000,
  "ebitda_ttm": 6335000000,
  "net_debt_ebitda": 2.9,
@@ -18,5 +18,5 @@
  "f_note": "F-score out of 8 (one signal unavailable)",
  "ticker": "VST",
  "latest_filing": "2026-11-16",
- "fetched": "2026-12-08T12:47:15+00:00"
+ "fetched": "2026-12-08T14:36:31+00:00"
 }

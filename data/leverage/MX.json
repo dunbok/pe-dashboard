@@ -1,5 +1,5 @@
 {
- "schema": 8,
+ "schema": 9,
  "net_debt": -39801000,
  "ebitda_ttm": -30861000,
  "net_debt_ebitda": null,
@@ -18,5 +18,5 @@
  "f_note": null,
  "ticker": "MX",
  "latest_filing": "2026-11-05",
- "fetched": "2026-12-08T12:46:56+00:00"
+ "fetched": "2026-12-08T14:36:22+00:00"
 }

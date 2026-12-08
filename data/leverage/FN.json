@@ -1,5 +1,5 @@
 {
- "schema": 8,
+ "schema": 9,
  "net_debt": -681014000,
  "ebitda_ttm": 589910000,
  "net_debt_ebitda": -1.15,
@@ -18,5 +18,5 @@
  "f_note": null,
  "ticker": "FN",
  "latest_filing": "2026-11-03",
- "fetched": "2026-12-08T12:46:37+00:00"
+ "fetched": "2026-12-08T14:36:16+00:00"
 }

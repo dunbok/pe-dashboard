@@ -1,5 +1,5 @@
 {
- "schema": 8,
+ "schema": 9,
  "net_debt": null,
  "ebitda_ttm": null,
  "net_debt_ebitda": null,
@@ -18,5 +18,5 @@
  "f_note": "F-score: <2 fiscal years",
  "ticker": "ASML",
  "latest_filing": "2026-10-14",
- "fetched": "2026-12-08T12:46:25+00:00"
+ "fetched": "2026-12-08T14:36:14+00:00"
 }

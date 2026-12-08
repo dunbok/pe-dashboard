@@ -1,5 +1,5 @@
 {
- "schema": 8,
+ "schema": 9,
  "net_debt": 5531251000,
  "ebitda_ttm": 2652159000,
  "net_debt_ebitda": 2.09,
@@ -18,5 +18,5 @@
  "f_note": "F-score out of 8 (one signal unavailable)",
  "ticker": "UHS",
  "latest_filing": "2026-11-24",
- "fetched": "2026-12-08T12:47:12+00:00"
+ "fetched": "2026-12-08T14:36:40+00:00"
 }

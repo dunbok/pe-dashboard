@@ -1,5 +1,5 @@
 {
- "schema": 8,
+ "schema": 9,
  "net_debt": 4939000000,
  "ebitda_ttm": 10288000000,
  "net_debt_ebitda": 0.48,
@@ -18,5 +18,5 @@
  "f_note": null,
  "ticker": "QCOM",
  "latest_filing": "2026-11-24",
- "fetched": "2026-12-08T12:47:03+00:00"
+ "fetched": "2026-12-08T14:36:23+00:00"
 }

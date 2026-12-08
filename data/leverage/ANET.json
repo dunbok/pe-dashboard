@@ -1,10 +1,10 @@
 {
- "schema": 8,
- "net_debt": null,
- "ebitda_ttm": null,
- "net_debt_ebitda": null,
- "balance_date": null,
- "note": "debt not tagged in latest filing",
+ "schema": 9,
+ "net_debt": -14359000000,
+ "ebitda_ttm": 5304200000,
+ "net_debt_ebitda": -2.71,
+ "balance_date": "2026-09-30",
+ "note": null,
  "shares_chg_3y": 0.8,
  "shares_note": null,
  "sbc_ttm": 512500000,
@@ -12,11 +12,11 @@
  "fcf_ttm": 5223549000,
  "fcf_note": null,
  "roic": null,
- "roic_note": null,
+ "roic_note": "ROIC out of range; hidden",
  "f_score": 5,
  "f_signals": 9,
  "f_note": null,
  "ticker": "ANET",
  "latest_filing": "2026-11-04",
- "fetched": "2026-12-08T12:46:23+00:00"
+ "fetched": "2026-12-08T14:36:25+00:00"
 }

@@ -1,5 +1,5 @@
 {
- "schema": 8,
+ "schema": 9,
  "net_debt": 14028000000,
  "ebitda_ttm": 6092000000,
  "net_debt_ebitda": 2.3,
@@ -18,5 +18,5 @@
  "f_note": "F-score out of 8 (one signal unavailable)",
  "ticker": "HPE",
  "latest_filing": "2026-11-23",
- "fetched": "2026-12-08T12:46:42+00:00"
+ "fetched": "2026-12-08T14:36:26+00:00"
 }

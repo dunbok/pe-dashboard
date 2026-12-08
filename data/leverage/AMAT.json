@@ -1,5 +1,5 @@
 {
- "schema": 8,
+ "schema": 9,
  "net_debt": -2789000000,
  "ebitda_ttm": 9668000000,
  "net_debt_ebitda": -0.29,
@@ -18,5 +18,5 @@
  "f_note": null,
  "ticker": "AMAT",
  "latest_filing": "2026-11-12",
- "fetched": "2026-12-08T12:46:21+00:00"
+ "fetched": "2026-12-08T14:36:14+00:00"
 }

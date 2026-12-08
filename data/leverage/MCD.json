@@ -1,5 +1,5 @@
 {
- "schema": 8,
+ "schema": 9,
  "net_debt": 38627000000,
  "ebitda_ttm": 13507000000,
  "net_debt_ebitda": 2.86,
@@ -18,5 +18,5 @@
  "f_note": "F-score out of 8 (one signal unavailable)",
  "ticker": "MCD",
  "latest_filing": "2026-11-17",
- "fetched": "2026-12-08T12:46:51+00:00"
+ "fetched": "2026-12-08T14:36:42+00:00"
 }

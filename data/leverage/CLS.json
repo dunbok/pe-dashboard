@@ -1,8 +1,8 @@
 {
- "schema": 8,
- "net_debt": -3169800000,
+ "schema": 9,
+ "net_debt": -3142500000,
  "ebitda_ttm": 1689600000,
- "net_debt_ebitda": -1.88,
+ "net_debt_ebitda": -1.86,
  "balance_date": "2026-09-30",
  "note": null,
  "shares_chg_3y": -6.0,
@@ -11,12 +11,12 @@
  "sbc_note": null,
  "fcf_ttm": 545400000,
  "fcf_note": null,
- "roic": 42.3,
+ "roic": 41.9,
  "roic_note": null,
  "f_score": 7,
  "f_signals": 9,
  "f_note": null,
  "ticker": "CLS",
  "latest_filing": "2026-10-30",
- "fetched": "2026-12-08T12:46:31+00:00"
+ "fetched": "2026-12-08T14:36:29+00:00"
 }

@@ -1,5 +1,5 @@
 {
- "schema": 8,
+ "schema": 9,
  "net_debt": 1640000000,
  "ebitda_ttm": 2385000000,
  "net_debt_ebitda": 0.69,
@@ -18,5 +18,5 @@
  "f_note": null,
  "ticker": "JBL",
  "latest_filing": "2026-10-23",
- "fetched": "2026-12-08T12:46:45+00:00"
+ "fetched": "2026-12-08T14:36:27+00:00"
 }
