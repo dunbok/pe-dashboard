@@ -121,7 +121,7 @@ button.on { border-color: var(--accent); color: var(--accent); }
   <label title="Trailing P/E is below its 5y &amp; 10y mean and median, AND forward P/E is below its 5y &amp; 10y mean and median"><input type="checkbox" id="cheap"> cheaper than all history (trailing &amp; forward)</label>
   <label>max trailing P/E <input type="number" id="maxtr" min="0" step="any" placeholder="any"></label>
   <label>max forward P/E <input type="number" id="maxfwd" min="0" step="any" placeholder="any"></label>
-  <label title="Passes ALL of: ROIC >= 12%, FCF yield after SBC > 0, net debt / EBITDA < 3, F-score >= 6. A blank in any of them fails (no evidence, no pass)."><input type="checkbox" id="gate"> passes quality gate</label>
+  <label title="Passes ALL of: ROIC >= 12%, FCF yield after SBC > 0, net debt / EBITDA < 3, F-score >= 6. A blank is skipped, not failed (at least one must be present)."><input type="checkbox" id="gate"> passes quality gate</label>
   <label><input type="checkbox" id="onlyfwd"> only with forward history</label>
   <span id="count"></span>
 </div>
@@ -211,9 +211,9 @@ const BANDS = {
   roic:            { label: "ROIC < 8% (below cost of capital)", green: (v) => v >= 15, red: (v) => v < 8 },
   f_score:         { label: "F-score <= 4", green: (v) => v >= 7, red: (v) => v <= 4 },
 };
-// Quality gate: every one of these must be present AND pass (a blank fails: no evidence, no pass).
+// Quality gate: every PRESENT metric must pass; a blank is skipped (exception), but at least one must be present.
 const GATE = [["roic", (v) => v >= 12], ["fcf_yield_sbc", (v) => v > 0], ["net_debt_ebitda", (v) => v < 3], ["f_score", (v) => v >= 6]];
-const passesGate = (r) => GATE.every(([k, f]) => num(r[k]) && f(r[k]));
+const passesGate = (r) => GATE.some(([k]) => num(r[k])) && GATE.every(([k, f]) => !num(r[k]) || f(r[k]));
 const redFlagList = (r) => Object.entries(BANDS).filter(([k, b]) => num(r[k]) && b.red(r[k])).map(([, b]) => b.label);
 
 function addDerived(r) {
