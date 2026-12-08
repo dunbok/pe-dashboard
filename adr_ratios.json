@@ -7,5 +7,7 @@
   "NVO": 1,
   "STM": 1,
   "ARM": 1,
-  "TSEM": 1
+  "TSEM": 1,
+  "CLS": 1,
+  "SKM": 0.5
 }

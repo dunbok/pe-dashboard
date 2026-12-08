@@ -16,7 +16,7 @@ from . import edgar
 from .config import DATA
 
 LEVERAGE_DIR = DATA / "leverage"
-SCHEMA = 8
+SCHEMA = 9
 FORMS = {"10-K", "10-Q", "10-K/A", "10-Q/A"}
 
 
@@ -111,8 +111,10 @@ def _ttm(gaap: dict, concepts: list[str], upto: str | None = None) -> tuple[floa
 
 DEBT_TOTAL = ["LongTermDebt", "DebtLongtermAndShorttermCombinedAmount"]
 DEBT_NONCURRENT = ["LongTermDebtNoncurrent", "LongTermDebtAndCapitalLeaseObligations", "ConvertibleNotesPayableNoncurrent", "SeniorNotesNoncurrent"]
-DEBT_CURRENT = ["LongTermDebtCurrent", "DebtCurrent", "ShortTermBorrowings"]
+DEBT_CURRENT = ["LongTermDebtCurrent", "DebtCurrent", "ShortTermBorrowings", "LongTermDebtAndCapitalLeaseObligationsCurrent"]
 CASH = ["CashAndCashEquivalentsAtCarryingValue", "CashCashEquivalentsAndShortTermInvestments"]
+# Used only when none of CASH is tagged (e.g. GEV tags just the restricted-cash-inclusive line).
+CASH_FALLBACK = ["CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents"]
 ST_INV = ["ShortTermInvestments", "MarketableSecuritiesCurrent", "AvailableForSaleSecuritiesDebtSecuritiesCurrent"]
 EBIT = ["OperatingIncomeLoss"]
 DA = ["DepreciationDepletionAndAmortization", "DepreciationAndAmortization",
@@ -335,9 +337,17 @@ def compute(facts_json: dict) -> dict:
             debt = (nc[0] if nc else 0.0) + cur
     cash_latest = _latest_instant(gaap, CASH)
     if cash_latest and _days(end, cash_latest[1]) > 120:
-        out["note"] = "debt not tagged in latest filing"
-        return out
+        if anchor is not None and anchor[0] == 0:
+            # Debt tags went stale but the last value reported was zero (filers stop tagging nil items,
+            # e.g. TER after repaying its convertibles): debt-free, so use the latest balance sheet.
+            end = cash_latest[1]
+            debt = _instant_at(gaap, DEBT_CURRENT, end) or 0.0
+        else:
+            out["note"] = "debt not tagged in latest filing"
+            return out
     cash = _instant_at(gaap, CASH, end)
+    if cash is None:
+        cash = _instant_at(gaap, CASH_FALLBACK, end)
     if cash is None:
         out["note"] = "no cash value at balance date"
         return out
