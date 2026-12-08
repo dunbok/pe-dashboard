@@ -1,7 +1,7 @@
 {
  "calls": {
-  "count": 5,
-  "date": "2026-12-07"
+  "count": 3,
+  "date": "2026-12-08"
  },
  "tickers": {
   "AAPL": {
@@ -115,7 +115,7 @@
    "status": "ok"
   },
   "COHR": {
-   "fetched": "2026-11-22",
+   "fetched": "2026-12-08",
    "last_reported": "2026-11-04",
    "status": "ok"
   },
@@ -220,7 +220,7 @@
    "status": "ok"
   },
   "JPM": {
-   "fetched": "2026-11-20",
+   "fetched": "2026-12-08",
    "last_reported": "2026-10-13",
    "status": "ok"
   },
@@ -340,7 +340,7 @@
    "status": "ok"
   },
   "ON": {
-   "fetched": "2026-11-17",
+   "fetched": "2026-12-08",
    "last_reported": "2026-11-02",
    "status": "ok"
   },
