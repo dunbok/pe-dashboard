@@ -7,9 +7,9 @@
  "note": null,
  "shares_chg_3y": -7.0,
  "shares_note": null,
- "sbc_ttm": 91231000,
+ "sbc_ttm": 97699000,
  "sbc_note": null,
- "fcf_ttm": 1354336000,
+ "fcf_ttm": 1305413000,
  "fcf_note": null,
  "roic": 84.6,
  "roic_note": null,
@@ -17,6 +17,6 @@
  "f_signals": 9,
  "f_note": null,
  "ticker": "LULU",
- "latest_filing": "2026-10-22",
- "fetched": "2026-12-08T14:36:45+00:00"
+ "latest_filing": "2026-12-08",
+ "fetched": "2026-12-09T00:10:05+00:00"
 }

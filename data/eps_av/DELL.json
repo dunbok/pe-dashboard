@@ -1,6 +1,6 @@
 {
  "symbol": "DELL",
- "fetched": "2026-11-25",
+ "fetched": "2026-12-09",
  "quarters": [
   {
    "end": "2016-10-31",
@@ -286,8 +286,8 @@
    "end": "2026-10-31",
    "reported": "2026-11-24",
    "time": "post-market",
-   "eps": 9.45,
-   "est": 6.59
+   "eps": 9.16,
+   "est": 6.55
   }
  ]
 }
