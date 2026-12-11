@@ -90,7 +90,7 @@ button.on { border-color: var(--accent); color: var(--accent); }
     <li><span class="dag">&Dagger;</span> forward history for this stock is built from GAAP EPS because its adjusted-EPS backfill
       (Alpha Vantage free tier, 25 calls/day) hasn't reached it yet. GAAP EPS is usually lower than adjusted, so these medians run
       high and the comparison looks too cheap. It fixes itself within a few days.</li>
-    <li><span class="dag">&dagger;</span> price is the last close, not 9:45 ET (market closed, e.g. Tokyo or Seoul).</li>
+    <li><span class="dag">&dagger;</span> price is the last close, not the 9:45 ET / 4:00 PM ET snapshot (market closed, e.g. Tokyo or Seoul).</li>
     <li><b>Debt safety</b> (SEC filings first, Yahoo fallback; banks, insurers and REITs are skipped): net debt / EBITDA = (debt &minus; cash &amp; short-term investments) &divide; trailing-12-month (operating income + D&amp;A). Negative = net cash.
       <span class="g">Green</span> at 1 or below (net cash included), <span class="r">red</span> above 3.
       <span class="dag">Y</span> = from Yahoo (used when SEC data is missing, e.g. non-US filers). Blank = no data or negative EBITDA, or a captive-finance parent (GM, Ford) whose finance-arm debt isn't comparable.</li>
@@ -356,9 +356,9 @@ function buildRow(r) {
       else if (c.k === "red_flags") { td.title = redFlagList(r).join("; ") || "no red flags among the available data"; if (v >= 2) td.style.background = "rgba(var(--red),.35)"; }
       else if (c.type === "pct") td.style.background = pctColor(v);
       else if (c.k === "trailing_pe" || c.k === "forward_pe") td.style.backgroundImage = curColor(r, c.k);
-      if (c.k === "price" && v !== null && r.price_basis && r.price_basis !== "9:45") {
+      if (c.k === "price" && v !== null && r.price_basis && r.price_basis !== "9:45" && r.price_basis !== "close") {
         const s = document.createElement("span"); s.className = "dag"; s.textContent = "†";
-        s.title = "Price is the " + r.price_basis + ", not 9:45 ET"; td.appendChild(s);
+        s.title = "Price is the " + r.price_basis + ", not the " + (DATA.session === "close" ? "4:00 PM" : "9:45") + " ET snapshot"; td.appendChild(s);
       }
       if (c.k === "net_debt_ebitda" && v !== null && r.lev_src === "Yahoo") {
         const s = document.createElement("span"); s.className = "dag"; s.textContent = "Y";
@@ -510,7 +510,8 @@ async function boot() {
       minute: "2-digit", hour12: false, month: "short", day: "numeric" }).format(new Date(DATA.generated)) + " ET";
   } catch (e) { built = ""; }
   $("#updated").textContent = "Prices as of " + DATA.asof + built +"  ·  " + DATA.count + " stocks" +
-    (DATA.forced ? "  ·  TEST RUN (not a 9:45 ET snapshot)" : "");
+    (DATA.session === "close" ? "  ·  after-close table" : "") +
+    (DATA.forced ? "  ·  TEST RUN (not a real snapshot)" : "");
   const secs = [...new Set(rows.map((r) => r.section).filter(Boolean))];
   secs.forEach((s) => { const o = document.createElement("option"); o.value = s; o.textContent = s; $("#sec").appendChild(o); });
   ["#q", "#sec", "#onlyfwd", "#cheap", "#gate", "#maxtr", "#maxfwd"].forEach((s) => $(s).addEventListener("input", render));

@@ -178,14 +178,16 @@ def prepare(symbols: list[watchlist.Symbol], log=print) -> list[Prep]:
     return out
 
 
-def live_prices(ysyms: list[str], asof: datetime) -> dict[str, tuple[float, str]]:
+def live_prices(ysyms: list[str], asof: datetime, fresh_label: str = "9:45") -> dict[str, tuple[float, str]]:
     """Last 1-minute close at/before `asof`. Basis '9:45' if the bar is recent,
     'last close' if the market is closed (e.g. Tokyo)."""
     import yfinance as yf
 
     out: dict[str, tuple[float, str]] = {}
     try:
-        df = yf.download(ysyms, period="1d", interval="1m", group_by="ticker",
+        # 1-minute bars: 1d is enough for today, a catch-up for an earlier day needs more
+        age = (datetime.now(NY).date() - asof.date()).days
+        df = yf.download(ysyms, period="1d" if age <= 0 else "7d", interval="1m", group_by="ticker",
                          progress=False, threads=True, auto_adjust=False)
     except Exception:
         return out
@@ -204,7 +206,7 @@ def live_prices(ysyms: list[str], asof: datetime) -> dict[str, tuple[float, str]
         if d.empty or d.index[-1].date() != asof.date():
             continue
         fresh = (asof - d.index[-1]).total_seconds() <= 600
-        out[s] = (float(d.iloc[-1]), "9:45" if fresh else "last close")
+        out[s] = (float(d.iloc[-1]), fresh_label if fresh else "last close")
     return out
 
 
@@ -347,7 +349,7 @@ def _series_file(p: Prep, outdir) -> bool:
 
 
 def write_outputs(rows: list[dict], preps: list[Prep], asof: datetime, forced: bool = False, log=print,
-                  warnings: list[str] | None = None) -> None:
+                  warnings: list[str] | None = None, session: str = "open") -> None:
     day = asof.date().isoformat()
     DAILY_DIR.mkdir(parents=True, exist_ok=True)
     (DOCS / "data" / "series").mkdir(parents=True, exist_ok=True)
@@ -381,6 +383,7 @@ def write_outputs(rows: list[dict], preps: list[Prep], asof: datetime, forced: b
         "asof": asof.strftime("%Y-%m-%d %H:%M ET"),
         "date": day,
         "forced": forced,
+        "session": session,          # 'open' = 9:45 ET prices, 'close' = 4:00 PM ET prices
         "generated": datetime.now(NY).isoformat(timespec="seconds"),
         "count": len(public),
         "warnings": warnings or [],

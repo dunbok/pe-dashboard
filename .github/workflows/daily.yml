@@ -2,15 +2,28 @@ name: Daily P/E table
 
 on:
   schedule:
-    # GitHub cron is UTC and best-effort (seen up to ~8 h late). Both lines fire every
-    # weekday; src/schedule.py exits the too-early one, and a late run still builds
-    # today's table with the 9:45 ET price taken from Yahoo's 1-minute bars.
-    - cron: "15 13 * * 1-5"   # 9:15 ET during EDT (summer)
-    - cron: "15 14 * * 1-5"   # 9:15 ET during EST (winter)
+    # GitHub cron is UTC and best-effort: runs have arrived up to ~15 h late and some days not at all.
+    # So there are MANY firings; src/schedule.py decides what (if anything) each one should do:
+    #   9:45 ET table   - fired 9:15 ET (EDT/EST lines), a late start still uses the 9:45 price from 1-min bars
+    #   after-close     - 16:30 ET, uses the 16:00 close (replaces the 9:45 table in latest.json)
+    #   catch-up        - any firing before 8:50 ET or on a weekend/holiday rebuilds the last trading day's
+    #                     close table if it was never published
+    - cron: "15 13 * * 1-5"   # 9:15 ET (EDT)
+    - cron: "15 14 * * 1-5"   # 9:15 ET (EST)
+    - cron: "45 14 * * 1-5"   # 9:45 ET (EDT) / 8:45 (EST): backup
+    - cron: "45 15 * * 1-5"   # 10:45 ET (EDT) / 9:45 (EST): backup
+    - cron: "30 20 * * 1-5"   # 16:30 ET (EDT)
+    - cron: "30 21 * * 1-5"   # 16:30 ET (EST) / 17:30 (EDT)
+    - cron: "0 23 * * 1-5"    # 18:00-19:00 ET backup for the close table
+    - cron: "30 11 * * *"     # 6:30-7:30 ET daily incl. weekends: catch-up for a missed close
   workflow_dispatch:
     inputs:
       force:
         description: "Skip trading-day / time checks and don't wait for 9:45 (testing)"
+        type: boolean
+        default: false
+      close:
+        description: "With force: build the after-close (16:00 ET) table"
         type: boolean
         default: false
       only:
@@ -42,15 +55,17 @@ jobs:
 
       - run: pip install -r requirements.txt
 
-      - name: Run (waits until 9:45 ET on a trading day)
+      - name: Run (waits until 9:45 ET / 16:30 ET on a trading day)
         env:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
           ALPHAVANTAGE_API_KEY: ${{ secrets.ALPHAVANTAGE_API_KEY }}
           FORCE: ${{ inputs.force }}
+          CLOSE: ${{ inputs.close }}
           ONLY: ${{ inputs.only }}
         run: |
           args=""
           if [ "$FORCE" = "true" ]; then args="$args --force"; fi
+          if [ "$CLOSE" = "true" ]; then args="$args --close"; fi
           if [ -n "$ONLY" ]; then args="$args --only $ONLY"; fi
           python -u -m src.run $args
 
