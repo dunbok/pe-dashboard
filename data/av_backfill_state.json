@@ -1,7 +1,7 @@
 {
  "calls": {
-  "count": 5,
-  "date": "2026-12-09"
+  "count": 16,
+  "date": "2026-12-11"
  },
  "tickers": {
   "AAPL": {
@@ -60,7 +60,7 @@
    "status": "ok"
   },
   "ASX": {
-   "fetched": "2026-11-17",
+   "fetched": "2026-12-11",
    "last_reported": "2026-10-29",
    "status": "ok"
   },
@@ -75,7 +75,7 @@
    "status": "ok"
   },
   "AXP": {
-   "fetched": "2026-12-03",
+   "fetched": "2026-12-11",
    "last_reported": "2026-10-23",
    "status": "ok"
   },
@@ -100,8 +100,8 @@
    "status": "ok"
   },
   "CIEN": {
-   "fetched": "2026-11-17",
-   "last_reported": "2026-09-03",
+   "fetched": "2026-12-11",
+   "last_reported": "2026-12-10",
    "status": "ok"
   },
   "CLS": {
@@ -120,8 +120,8 @@
    "status": "ok"
   },
   "COST": {
-   "fetched": "2026-11-19",
-   "last_reported": "2026-09-24",
+   "fetched": "2026-12-11",
+   "last_reported": "2026-12-10",
    "status": "ok"
   },
   "CRDO": {
@@ -140,7 +140,7 @@
    "status": "ok"
   },
   "ELV": {
-   "fetched": "2026-11-19",
+   "fetched": "2026-12-11",
    "last_reported": "2026-10-21",
    "status": "ok"
   },
@@ -150,12 +150,12 @@
    "status": "ok"
   },
   "FLEX": {
-   "fetched": "2026-11-18",
+   "fetched": "2026-12-11",
    "last_reported": "2026-10-28",
    "status": "ok"
   },
   "FN": {
-   "fetched": "2026-11-16",
+   "fetched": "2026-12-11",
    "last_reported": "2026-11-02",
    "status": "ok"
   },
@@ -285,17 +285,17 @@
    "status": "ok"
   },
   "MPWR": {
-   "fetched": "2026-11-17",
+   "fetched": "2026-12-11",
    "last_reported": "2026-10-29",
    "status": "ok"
   },
   "MRVL": {
-   "fetched": "2026-12-03",
+   "fetched": "2026-12-11",
    "last_reported": "2026-12-01",
    "status": "ok"
   },
   "MSFT": {
-   "fetched": "2026-11-16",
+   "fetched": "2026-12-11",
    "last_reported": "2026-10-28",
    "status": "ok"
   },
@@ -325,7 +325,7 @@
    "status": "ok"
   },
   "NVDA": {
-   "fetched": "2026-11-24",
+   "fetched": "2026-12-11",
    "last_reported": "2026-11-17",
    "status": "ok"
   },
@@ -350,7 +350,7 @@
    "status": "ok"
   },
   "PANW": {
-   "fetched": "2026-11-20",
+   "fetched": "2026-12-11",
    "last_reported": "2026-11-18",
    "status": "ok"
   },
@@ -385,12 +385,12 @@
    "status": "ok"
   },
   "SKHY": {
-   "fetched": "2026-12-09",
+   "fetched": "2026-12-11",
    "last_reported": "2026-10-27",
    "status": "ok"
   },
   "SKM": {
-   "fetched": "2026-11-16",
+   "fetched": "2026-12-11",
    "last_reported": "2026-11-04",
    "status": "ok"
   },
@@ -425,7 +425,7 @@
    "status": "ok"
   },
   "TSM": {
-   "fetched": "2026-11-25",
+   "fetched": "2026-12-11",
    "last_reported": "2026-10-15",
    "status": "ok"
   },
@@ -450,7 +450,7 @@
    "status": "ok"
   },
   "UMC": {
-   "fetched": "2026-12-04",
+   "fetched": "2026-12-11",
    "last_reported": "2026-10-28",
    "status": "ok"
   },

@@ -1,6 +1,6 @@
 {
  "symbol": "CIEN",
- "fetched": "2026-11-17",
+ "fetched": "2026-12-11",
  "quarters": [
   {
    "end": "1997-04-30",
@@ -827,6 +827,13 @@
    "time": "pre-market",
    "eps": 1.91,
    "est": 1.46
+  },
+  {
+   "end": "2026-10-31",
+   "reported": "2026-12-10",
+   "time": "pre-market",
+   "eps": 1.89,
+   "est": 2.08
   }
  ]
 }
