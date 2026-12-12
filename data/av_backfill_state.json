@@ -1,7 +1,7 @@
 {
  "calls": {
-  "count": 16,
-  "date": "2026-12-11"
+  "count": 1,
+  "date": "2026-12-12"
  },
  "tickers": {
   "AAPL": {
@@ -20,7 +20,7 @@
    "status": "ok"
   },
   "AMAT": {
-   "fetched": "2026-11-16",
+   "fetched": "2026-12-12",
    "last_reported": "2026-11-12",
    "status": "ok"
   },
