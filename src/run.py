@@ -4,7 +4,7 @@
     python -m src.run --only NVDA,TSM  # subset (testing)
     python -m src.run --force          # skip the trading-day / time checks (testing)
 
-Time logic (9:15 ET start, wait until 9:45 ET, after-close run at 16:30 ET, NYSE calendar) lives in src/schedule.py.
+Time logic (from 8:00 ET a run sleeps until 9:35 ET; after-close run at 16:10 ET, NYSE calendar) lives in src/schedule.py.
 """
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ def main() -> int:
     ap.add_argument("--only", help="comma-separated Yahoo symbols (testing)")
     ap.add_argument("--force", action="store_true", help="skip the trading-day and time checks")
     ap.add_argument("--close", action="store_true", help="with --force: build the after-close (16:00 ET) table")
-    ap.add_argument("--no-wait", action="store_true", help="don't sleep until 9:45 ET")
+    ap.add_argument("--no-wait", action="store_true", help="don't sleep until the snapshot time")
     args = ap.parse_args()
 
     from . import schedule
@@ -50,9 +50,9 @@ def main() -> int:
     else:
         if day == now.date():
             schedule.wait_until_target(now, target_time=schedule.TARGET if mode == "open" else schedule.CLOSE_TARGET)
-        asof = schedule.price_asof(day, mode)   # 9:45:00 / 16:00:00 ET, also when this run started late
+        asof = schedule.price_asof(day, mode)   # 9:35:00 / 16:00:00 ET, also when this run started late
     print(f"[run] fetching prices as of {asof:%Y-%m-%d %H:%M:%S %Z}")
-    live = pipeline.live_prices([p.sym.yahoo for p in preps], asof, "9:45" if mode == "open" else "close")
+    live = pipeline.live_prices([p.sym.yahoo for p in preps], asof, "open" if mode == "open" else "close")
     rows = pipeline.finalize(preps, live)
     # A test run (forced / subset / no wait) must never count as today's real run.
     forced = args.force or args.no_wait or bool(args.only)

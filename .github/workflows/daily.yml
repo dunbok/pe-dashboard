@@ -2,24 +2,31 @@ name: Daily P/E table
 
 on:
   schedule:
-    # GitHub cron is UTC and best-effort: runs have arrived up to ~15 h late and some days not at all.
-    # So there are MANY firings; src/schedule.py decides what (if anything) each one should do:
-    #   9:45 ET table   - fired 9:15 ET (EDT/EST lines), a late start still uses the 9:45 price from 1-min bars
-    #   after-close     - 16:30 ET, uses the 16:00 close (replaces the 9:45 table in latest.json)
-    #   catch-up        - any firing before 8:50 ET or on a weekend/holiday rebuilds the last trading day's
-    #                     close table if it was never published
-    - cron: "15 13 * * 1-5"   # 9:15 ET (EDT)
-    - cron: "15 14 * * 1-5"   # 9:15 ET (EST)
-    - cron: "45 14 * * 1-5"   # 9:45 ET (EDT) / 8:45 (EST): backup
-    - cron: "45 15 * * 1-5"   # 10:45 ET (EDT) / 9:45 (EST): backup
-    - cron: "30 20 * * 1-5"   # 16:30 ET (EDT)
-    - cron: "30 21 * * 1-5"   # 16:30 ET (EST) / 17:30 (EDT)
-    - cron: "0 23 * * 1-5"    # 18:00-19:00 ET backup for the close table
-    - cron: "30 11 * * *"     # 6:30-7:30 ET daily incl. weekends: catch-up for a missed close
+    # GitHub cron is UTC, best-effort and often hours late, so there are MANY firings and each run
+    # decides for itself (src/schedule.py). A run that starts 8:00-9:35 ET sleeps until 9:35 ET, so
+    # firings spread over 12:07-15:07 UTC give several chances to be running before the open.
+    #   9:35 ET table   - prices at 9:35 (a late start recovers them from 1-min bars)
+    #   after-close     - 16:10 ET, prices = 16:00 close (replaces the 9:35 table in latest.json)
+    #   catch-up        - a firing before 8:00 ET or on a weekend/holiday rebuilds the last trading
+    #                     day's close table if it was never published
+    # Off-peak minutes (:07 / :37) because :00 / :15 / :30 / :45 are the busiest slots.
+    - cron: "7 12 * * 1-5"
+    - cron: "37 12 * * 1-5"
+    - cron: "7 13 * * 1-5"
+    - cron: "37 13 * * 1-5"
+    - cron: "7 14 * * 1-5"
+    - cron: "37 14 * * 1-5"
+    - cron: "7 15 * * 1-5"
+    - cron: "7 20 * * 1-5"    # 16:07 ET (EDT)
+    - cron: "37 20 * * 1-5"
+    - cron: "7 21 * * 1-5"    # 16:07 ET (EST)
+    - cron: "37 21 * * 1-5"
+    - cron: "37 22 * * 1-5"   # late backup for the close table
+    - cron: "37 10 * * *"     # 5:37-6:37 ET daily incl. weekends: catch-up for a missed close
   workflow_dispatch:
     inputs:
       force:
-        description: "Skip trading-day / time checks and don't wait for 9:45 (testing)"
+        description: "Skip trading-day / time checks and don't wait for the snapshot time (testing)"
         type: boolean
         default: false
       close:
@@ -42,7 +49,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 150
     outputs:
       changed: ${{ steps.commit.outputs.changed }}
     steps:
@@ -55,7 +62,7 @@ jobs:
 
       - run: pip install -r requirements.txt
 
-      - name: Run (waits until 9:45 ET / 16:30 ET on a trading day)
+      - name: Run (waits until 9:35 ET / 16:10 ET on a trading day)
         env:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
           ALPHAVANTAGE_API_KEY: ${{ secrets.ALPHAVANTAGE_API_KEY }}

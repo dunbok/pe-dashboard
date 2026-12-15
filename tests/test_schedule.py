@@ -117,7 +117,7 @@ def fake_sleep(s):
 
 reached = schedule.wait_until_target(fake["now"], sleep=fake_sleep, clock=lambda: fake["now"])
 et = reached.astimezone(schedule.NY)
-ok = (et.hour, et.minute) == (9, 45) and et.second == 0 and max(slept) <= 30
+ok = (et.hour, et.minute) == (9, 35) and et.second == 0 and max(slept) <= 30
 print(f"{'PASS' if ok else 'FAIL'}  wait_until_target reached {et:%H:%M:%S %Z} after {len(slept)} sleeps (max {max(slept):.0f}s)")
 results.append(ok)
 
@@ -131,7 +131,7 @@ results.append(ok)
 for label, t in [("on time (9:46 ET)", datetime(2026, 11, 17, 14, 46, tzinfo=UTC)),
                  ("late (17:19 ET)", datetime(2026, 11, 17, 22, 19, tzinfo=UTC))]:
     a = schedule.price_asof(t.astimezone(schedule.NY).date())
-    ok = (a.year, a.month, a.day, a.hour, a.minute, a.second) == (2026, 11, 17, 9, 45, 0) and a.utcoffset().total_seconds() == -5 * 3600
+    ok = (a.year, a.month, a.day, a.hour, a.minute, a.second) == (2026, 11, 17, 9, 35, 0) and a.utcoffset().total_seconds() == -5 * 3600
     print(f"{'PASS' if ok else 'FAIL'}  price_asof {label} -> {a:%Y-%m-%d %H:%M:%S %Z}")
     results.append(ok)
 

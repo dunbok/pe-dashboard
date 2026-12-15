@@ -178,8 +178,8 @@ def prepare(symbols: list[watchlist.Symbol], log=print) -> list[Prep]:
     return out
 
 
-def live_prices(ysyms: list[str], asof: datetime, fresh_label: str = "9:45") -> dict[str, tuple[float, str]]:
-    """Last 1-minute close at/before `asof`. Basis '9:45' if the bar is recent,
+def live_prices(ysyms: list[str], asof: datetime, fresh_label: str = "open") -> dict[str, tuple[float, str]]:
+    """Last 1-minute close at/before `asof`. Basis 'open'/'close' if the bar is recent,
     'last close' if the market is closed (e.g. Tokyo)."""
     import yfinance as yf
 
@@ -390,7 +390,7 @@ def write_outputs(rows: list[dict], preps: list[Prep], asof: datetime, forced: b
         "asof": asof.strftime("%Y-%m-%d %H:%M ET"),
         "date": day,
         "forced": forced,
-        "session": session,          # 'open' = 9:45 ET prices, 'close' = 4:00 PM ET prices
+        "session": session,          # 'open' = 9:35 ET prices, 'close' = 4:00 PM ET prices
         "generated": datetime.now(NY).isoformat(timespec="seconds"),
         "count": len(public),
         "warnings": warnings or [],

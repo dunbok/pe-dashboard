@@ -3,8 +3,8 @@
 GitHub cron is UTC and best-effort, so the workflow fires at BOTH 13:15 and
 14:15 UTC (= 9:15 ET in summer / winter respectively). The firing that lands at
 8:15 ET is too early and exits. GitHub can also deliver a firing many hours late;
-a run that starts any time after 9:45 ET still produces today's table, using
-the 9:45 ET price recovered from Yahoo's 1-minute bars. After 16:05 ET a trading day
+a run that starts any time after 9:35 ET still produces today's table, using
+the 9:35 ET price recovered from Yahoo's 1-minute bars. After 16:05 ET a trading day
 gets an AFTER-CLOSE table instead (16:00 close price, session "close"), which replaces
 the 9:45 one in latest.json. A run that arrives the next morning (or on a weekend)
 rebuilds the previous trading day's close table if it was missed.
@@ -19,11 +19,10 @@ from zoneinfo import ZoneInfo
 from .config import DATA
 
 NY = ZoneInfo("America/New_York")
-TARGET = time(9, 45)
-WINDOW_START = time(8, 50)   # earlier than this: it's the wrong-DST firing (8:15 ET)
-CLOSE_WINDOW_START = time(16, 5)   # from here a trading day gets the after-close run instead
-CLOSE_TARGET = time(16, 30)  # run start for the close table: official close + auction prints are settled and
-                             # Yahoo's final 16:00 bar is in; later than ~17:00 only adds earnings-release noise
+TARGET = time(9, 35)
+WINDOW_START = time(8, 0)    # earlier firings do the catch-up; from here a run may sleep until the target
+CLOSE_WINDOW_START = time(16, 0)   # from here a trading day gets the after-close run instead
+CLOSE_TARGET = time(16, 10)  # closing auction prints are settled and Yahoo's final 16:00 bar is in
 CLOSE_PRICE = time(16, 0)    # price used for the close table
 CATCHUP_DAYS = 4             # missed close can be rebuilt from 1-minute bars (Yahoo keeps ~7 days)
 
@@ -67,7 +66,7 @@ def prev_trading_day(d: date, trading_check=is_trading_day) -> date:
 
 @dataclass
 class Plan:
-    mode: str          # 'open' (9:45 ET prices) or 'close' (4:00 PM ET prices)
+    mode: str          # 'open' (9:35 ET prices) or 'close' (4:00 PM ET prices)
     day: date          # NY date the table is for (may be a past day when catching up)
     why: str
 
@@ -97,7 +96,7 @@ def plan(now: datetime, done=done_sessions, trading_check=is_trading_day) -> "Pl
                else f"already past {TARGET:%H:%M} ET (late start), using the {TARGET:%H:%M} ET price")
         return Plan("open", d, f"{stamp}: trading day, {why}")
 
-    # Not a trading day, or before 8:50 ET: catch up on the last trading day's close if a delayed or
+    # Not a trading day, or before 8:00 ET: catch up on the last trading day's close if a delayed or
     # dropped cron meant it was never published (GitHub has delivered cron runs ~15 h late).
     p = prev_trading_day(d, trading_check)
     if (d - p).days <= CATCHUP_DAYS:
@@ -113,13 +112,13 @@ def should_run(now: datetime, done=done_sessions, trading_check=is_trading_day) 
 
 
 def price_asof(day: date, mode: str = "open") -> datetime:
-    """The moment prices are taken: 9:45:00 ET ('open') or 16:00:00 ET ('close') of the table's date,
+    """The moment prices are taken: 9:35:00 ET ('open') or 16:00:00 ET ('close') of the table's date,
     even if this run started late (the 1-minute bars still hold those prices)."""
     return datetime.combine(day, TARGET if mode == "open" else CLOSE_PRICE, tzinfo=NY)
 
 
 def wait_until_target(now: datetime, sleep=_time.sleep, clock=None, target_time: time = TARGET) -> datetime:
-    """Sleep until target_time (default 9:45:00 ET) today (no-op if already past). Returns the time reached."""
+    """Sleep until target_time (default 9:35:00 ET) today (no-op if already past). Returns the time reached."""
     clock = clock or (lambda: datetime.now(NY))
     now = now.astimezone(NY)
     target = datetime.combine(now.date(), target_time, tzinfo=NY)
