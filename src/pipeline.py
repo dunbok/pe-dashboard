@@ -283,6 +283,11 @@ def finalize(preps: list[Prep], live: dict[str, tuple[float, str]]) -> list[dict
                     t_src = None
                     if _f(info.get("trailingEps")) is not None and info["trailingEps"] <= 0:
                         notes.append("negative TTM EPS")
+        is_etf = info.get("quoteType") == "ETF"
+        if is_etf and t_pe is None and price and _f(info.get("trailingPE")):
+            # Funds have no EPS: Yahoo's fund-level P/E (holdings-weighted) rescaled to our price.
+            ref = _f(info.get("regularMarketPrice")) or _f(info.get("navPrice")) or price
+            t_pe, t_src = info["trailingPE"] * price / ref, "Yahoo fund"
         f_pe = _yahoo_pe(info, "forwardEps", "forwardPE", price) if price else None
         if price and f_pe is None and _f(info.get("forwardEps")) is not None and info["forwardEps"] <= 0:
             notes.append("negative forward EPS")
@@ -295,6 +300,8 @@ def finalize(preps: list[Prep], live: dict[str, tuple[float, str]]) -> list[dict
                 notes.append(n)
 
         lev_nd, lev_src, lev_note, lev_y = _leverage_cells(p)
+        if is_etf:
+            notes = ["ETF: holdings-weighted P/E from Yahoo; no P/E history or company fundamentals"]
         rows.append({
             "ticker": y, "tv_symbol": p.sym.tv,
             "name": info.get("shortName") or info.get("longName"),

@@ -1,5 +1,5 @@
 """Step 1: scrape the public TradingView "Stocks" watchlist, map symbols to Yahoo,
-and keep only common stocks / ADRs (Yahoo quoteType == "EQUITY").
+and keep common stocks / ADRs and ETFs (Yahoo quoteType EQUITY or ETF).
 
 Usage:
     python -m src.watchlist            # print the filtered ticker list
@@ -119,6 +119,9 @@ def _save_cache(cache: dict) -> None:
     QUOTE_TYPE_CACHE.write_text(json.dumps(cache, indent=1, sort_keys=True), encoding="utf-8")
 
 
+KEEP_TYPES = ("EQUITY", "ETF")   # ETFs get Yahoo P/E only (no SEC fundamentals)
+
+
 def quote_types(yahoo_syms: list[str], refresh: bool = False) -> dict[str, str | None]:
     """Yahoo quoteType per symbol, cached in data/quote_types.json."""
     import yfinance as yf
@@ -165,7 +168,7 @@ def build(refresh: bool = False) -> tuple[str, list[Symbol]]:
         if not s.yahoo:
             continue
         s.quote_type = types.get(s.yahoo)
-        if s.quote_type == "EQUITY":
+        if s.quote_type in KEEP_TYPES:
             if s.yahoo in kept_yahoo:
                 s.reason = "duplicate Yahoo symbol"
             else:
