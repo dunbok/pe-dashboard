@@ -1,7 +1,7 @@
 {
  "calls": {
-  "count": 1,
-  "date": "2026-12-12"
+  "count": 4,
+  "date": "2026-12-15"
  },
  "tickers": {
   "AAPL": {
@@ -150,7 +150,7 @@
    "status": "ok"
   },
   "FLEX": {
-   "fetched": "2026-12-11",
+   "fetched": "2026-12-15",
    "last_reported": "2026-10-28",
    "status": "ok"
   },
@@ -190,8 +190,8 @@
    "status": "ok"
   },
   "HPE": {
-   "fetched": "2026-11-24",
-   "last_reported": "2026-09-02",
+   "fetched": "2026-12-15",
+   "last_reported": "2026-11-23",
    "status": "ok"
   },
   "INTC": {
@@ -230,7 +230,7 @@
    "status": "ok"
   },
   "KO": {
-   "fetched": "2026-11-24",
+   "fetched": "2026-12-15",
    "last_reported": "2026-10-27",
    "status": "ok"
   },
@@ -450,7 +450,7 @@
    "status": "ok"
   },
   "UMC": {
-   "fetched": "2026-12-11",
+   "fetched": "2026-12-15",
    "last_reported": "2026-10-28",
    "status": "ok"
   },

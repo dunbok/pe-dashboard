@@ -1,6 +1,6 @@
 {
  "symbol": "HPE",
- "fetched": "2026-11-24",
+ "fetched": "2026-12-15",
  "quarters": [
   {
    "end": "2015-10-31",
@@ -309,6 +309,13 @@
    "time": "post-market",
    "eps": 1.02,
    "est": 0.82
+  },
+  {
+   "end": "2026-10-31",
+   "reported": "2026-11-23",
+   "time": "post-market",
+   "eps": 1.37,
+   "est": 1.18
   }
  ]
 }

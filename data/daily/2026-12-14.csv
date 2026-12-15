@@ -1,0 +1,95 @@
+ticker,tv_symbol,name,section,price,price_basis,trailing_pe,trailing_eps_src,forward_pe,tr_5y_mean,tr_5y_median,tr_10y_mean,tr_10y_median,fwd_5y_mean,fwd_5y_median,fwd_10y_mean,fwd_10y_median,fwd_vs_5y_median_pct,fwd_hist_src,net_debt_ebitda,shares_chg_3y,fcf_yield,fcf_yield_sbc,roic,f_score,lev_src,lev_note,note
+MU,NASDAQ:MU,"Micron Technology, Inc.",VT DRAM,738.38,close,9.9,SEC,3.6,,,21.8,17.9,,,11.2,8.6,,av,-0.4,4.6,7.0,6.9,86.6,8.0,SEC,,
+SKHY,NASDAQ:SKHY,SK hynix Inc.,VT DRAM,124.05,close,6.9,Yahoo,3.1,,,,,4.3,4.3,4.3,4.3,-27.1,av,-0.4,,,,,,Yahoo,,
+SKM,NYSE:SKM,"SK Telecom Co., Ltd.",VT DRAM,30.44,close,13.1,Yahoo,11.3,,,,,12.6,11.3,14.9,12.0,0.4,av,1.6,,,,,,Yahoo,,
+000660.KS,KRX:000660,SK hynix,VT DRAM,1188000.0,last close,,,,,,,,,,,,,,-0.4,,,,,,Yahoo,,no SEC CIK; no EPS history for forward approximation
+285A.T,TSE:285A,KIOXIA HOLDINGS CORPORATION,VT NAND,8819.0,last close,11.8,Yahoo,,,,,,,,,,,,-0.1,,,,,,Yahoo,,no EPS history for forward approximation
+TSM,NYSE:TSM,Taiwan Semiconductor Manufactur,VT FOUNDRY TSMC,323.12,close,20.9,Yahoo,13.8,29.9,28.7,28.6,24.9,17.3,17.8,18.2,17.9,-22.4,av,-0.8,,,,,,Yahoo,,
+AMAT,NASDAQ:AMAT,"Applied Materials, Inc.",VT SPE FRONT-END,297.15,close,23.5,SEC,11.9,23.7,20.7,21.3,19.7,18.1,17.7,15.5,14.6,-32.7,av,-0.2,-5.4,2.6,2.3,41.8,6.0,SEC,,
+ASML,NASDAQ:ASML,ASML Holding N.V. - New York Re,VT SPE FRONT-END,1271.44,close,31.4,Yahoo,19.9,44.2,42.4,44.5,41.5,33.1,30.6,34.2,31.9,-35.1,av,-0.7,,,,,,Yahoo,,
+TER,NASDAQ:TER,"Teradyne, Inc.",VT SPE BACK-END,219.98,close,25.3,SEC,18.1,38.8,31.6,32.5,27.5,29.6,30.6,23.2,21.0,-40.9,av,-0.3,-5.9,3.0,2.8,43.0,6.0,SEC,,
+GLW,NYSE:GLW,Corning Incorporated,VT OPTICAL CABLES,100.25,close,40.6,SEC,22.0,65.1,48.6,59.1,39.1,22.5,19.3,20.2,18.5,14.2,av,1.5,1.6,2.8,2.4,12.6,7.0,Yahoo,,
+5802.T,TSE:5802,SUMITOMO ELECTRIC INDUSTRIES,VT OPTICAL CABLES,1421.0,last close,14.2,Yahoo,6.4,,,,,,,,,,,0.7,,,,,,Yahoo,,no EPS history for forward approximation
+FN,NYSE:FN,Fabrinet,VT OPTICAL DEVICES,315.87,close,23.8,SEC,13.2,29.3,26.5,24.4,21.7,19.6,18.6,16.5,15.1,-29.4,av,-1.1,-1.6,-1.7,-2.0,23.1,5.0,SEC,,
+MTSI,NASDAQ:MTSI,MACOM Technology Solutions Hold,VT OPTICAL DEVICES,231.33,close,53.7,SEC,20.1,66.7,67.3,,,29.3,30.3,31.1,27.9,-33.7,av,-1.2,8.7,1.6,1.2,21.1,7.0,SEC,,
+APH,NYSE:APH,Amphenol Corporation,VT OPTICAL CONNECT,72.74,close,31.6,SEC,19.8,35.3,35.6,32.9,32.0,14.1,13.0,13.2,12.6,52.7,av,1.2,2.9,2.9,2.8,21.7,6.0,SEC,,
+TSEM,NASDAQ:TSEM,Tower Semiconductor Ltd.,VT SIPHO FOUNDRY,125.49,close,40.4,Yahoo,17.9,38.5,30.8,29.1,19.3,21.7,19.1,19.4,18.1,-6.1,av,-1.9,,,,,,Yahoo,,
+6762.T,TSE:6762,TDK CORP,VT MLCC PASSIVES,2464.0,last close,12.6,Yahoo,23.1,,,,,,,,,,,-0.2,,,,,,Yahoo,,no EPS history for forward approximation
+6981.T,TSE:6981,MURATA MANUFACTURING CO,VT MLCC PASSIVES,5293.0,last close,33.4,Yahoo,22.3,,,,,,,,,,,-0.9,,,,,,Yahoo,,no EPS history for forward approximation
+2802.T,TSE:2802,AJINOMOTO CO INC,VT ABF SUBSTRATE,4214.0,last close,25.9,Yahoo,18.2,,,,,,,,,,,1.2,,,,,,Yahoo,,no EPS history for forward approximation
+4062.T,TSE:4062,IBIDEN CO LTD,VT ABF SUBSTRATE,5684.0,last close,38.6,Yahoo,18.4,,,,,,,,,,,-1.5,,,,,,Yahoo,,no EPS history for forward approximation
+4004.T,TSE:4004,RESONAC HOLDINGS CORPORATION,VT CCL LAMINATE,13325.0,last close,45.6,Yahoo,53.5,,,,,,,,,,,1.9,,,,,,Yahoo,,no EPS history for forward approximation
+UMC,NYSE:UMC,United Microelectronics Corpora,T MATURE FOUNDRY,12.4,close,11.6,Yahoo,13.8,12.6,10.8,21.0,15.3,11.8,11.0,14.5,11.9,24.9,av,-0.6,,,,,,Yahoo,,
+MCHP,NASDAQ:MCHP,Microchip Technology Incorporat,B ANALOG SEMIS,56.67,close,42.6,SEC,12.7,58.0,26.9,140.6,58.2,32.3,23.8,23.6,15.7,-46.5,av,2.8,-2.2,4.7,3.8,8.7,6.0,SEC,,
+TXN,NASDAQ:TXN,Texas Instruments Incorporated,B ANALOG SEMIS,261.83,close,34.0,SEC,22.2,28.9,29.4,26.8,24.3,27.0,26.6,23.1,20.9,-16.3,av,0.5,-1.4,3.1,2.9,30.1,7.0,Yahoo,,
+ADI,NASDAQ:ADI,"Analog Devices, Inc.",B ANALOG SEMIS,326.77,close,32.0,SEC,16.5,48.9,54.7,41.0,35.7,22.8,22.3,20.9,20.7,-26.1,av,0.8,-3.3,3.5,3.2,13.0,7.0,Yahoo,,
+LSCC,NASDAQ:LSCC,Lattice Semiconductor Corporati,B ANALOG SEMIS,153.68,close,480.2,SEC,35.0,383.1,67.6,,,256.3,63.3,174.4,59.9,-44.7,edgar_gaap,7.0,-1.7,1.1,0.4,2.6,6.0,SEC,,AV EPS doesn't match Yahoo's per-share basis; GAAP fallback (no usable AV data)
+MPWR,NASDAQ:MPWR,"Monolithic Power Systems, Inc.",B POWER SEMIS,1287.73,close,70.6,SEC,27.6,64.5,67.1,73.2,74.0,39.2,38.8,38.0,36.5,-28.9,av,-0.9,-0.1,1.0,0.6,32.5,7.0,SEC,,
+ON,NASDAQ:ON,ON Semiconductor Corporation,B POWER SEMIS,60.95,close,35.6,SEC,12.9,37.6,19.7,35.3,23.7,18.0,18.0,16.0,14.4,-28.3,av,0.1,-8.1,6.8,6.2,6.6,4.0,SEC,,
+STM,NYSE:STM,STMicroelectronics N.V.,B POWER SEMIS,39.58,close,69.4,Yahoo,14.3,58.2,15.3,50.3,19.2,23.8,21.2,20.0,16.6,-32.5,av,-0.6,,,,,,Yahoo,,
+MX,NYSE:MX,Magnachip Semiconductor Corpora,B POWER SEMIS,2.12,close,,,,,,,,,,,,,av,,-19.2,-41.8,-47.5,-16.3,3.0,,negative EBITDA,negative TTM EPS
+4063.T,TSE:4063,SHIN-ETSU CHEMICAL CO,OS SILICON WAFER,5477.0,last close,20.2,Yahoo,16.6,,,,,,,,,,,-1.5,,,,,,Yahoo,,no EPS history for forward approximation
+AMD,NASDAQ:AMD,"Advanced Micro Devices, Inc.",AI ACCELERATORS,408.37,close,88.8,SEC,23.2,194.8,109.5,160.4,109.0,34.3,33.6,36.4,34.1,-31.1,av,-1.1,4.1,1.0,0.7,12.8,8.0,SEC,EBITDA on last fiscal year,
+NVDA,NASDAQ:NVDA,NVIDIA Corporation,AI ACCELERATORS,123.55,close,13.3,SEC,7.4,70.1,55.2,63.9,54.6,28.5,23.4,31.0,27.0,-68.3,av,0.0,-2.2,5.0,4.8,74.0,4.0,SEC,,
+QCOM,NASDAQ:QCOM,QUALCOMM Incorporated,AI ACCELERATORS,148.34,close,11.7,SEC,12.2,18.6,17.5,22.4,20.2,14.8,14.3,15.4,15.0,-14.5,av,0.5,-4.7,5.4,3.3,24.5,5.0,SEC,,
+ALAB,NASDAQ:ALAB,"Astera Labs, Inc.",CUSTOM ASIC,184.33,close,73.4,SEC,25.5,,,,,51.1,46.0,51.1,46.0,-44.7,av,-3.3,,1.1,0.3,63.9,6.0,SEC,,
+MRVL,NASDAQ:MRVL,"Marvell Technology, Inc.",CUSTOM ASIC,147.53,close,93.4,SEC,17.0,,,,,31.9,30.7,28.8,29.7,-44.5,av,0.5,2.1,1.4,0.6,8.6,7.0,SEC,,
+ARM,NASDAQ:ARM,Arm Holdings plc,SEMI IP,151.86,close,174.6,Yahoo,49.1,,,,,88.3,89.2,88.3,89.2,-45.0,av,-2.8,,,,,,Yahoo,,
+CDNS,NASDAQ:CDNS,"Cadence Design Systems, Inc.",SEMI IP,305.6,close,60.8,SEC,31.0,72.0,72.0,59.4,60.0,40.8,40.9,34.4,35.2,-24.3,av,0.5,-0.6,2.1,1.5,16.8,5.0,SEC,,
+CIEN,NYSE:CIEN,Ciena Corporation,OPTICAL NETWORKING,249.78,close,42.9,SEC,13.6,89.4,49.3,57.4,31.4,46.8,40.0,32.6,23.1,-66.0,av,0.8,-2.2,1.9,1.3,20.9,6.0,Yahoo,,
+ANET,NYSE:ANET,"Arista Networks, Inc.",OPTICAL NETWORKING,189.15,close,50.8,SEC,31.3,44.7,44.3,44.9,44.0,28.3,28.9,27.2,26.5,8.4,av,-2.7,0.8,2.2,2.0,,5.0,SEC,,
+ASX,NYSE:ASX,"ASE Technology Holding Co., Ltd",OSAT PACKAGING,30.0,close,28.8,Yahoo,12.4,23.9,19.4,21.9,18.6,15.4,16.0,14.6,15.0,-22.7,av,1.7,,,,,,Yahoo,,
+KEYS,NYSE:KEYS,Keysight Technologies Inc.,TEST AND METROLOGY,303.36,close,41.6,SEC,17.5,36.1,30.3,43.6,37.3,20.6,20.4,19.1,19.4,-13.9,av,-0.1,-4.9,2.8,2.4,18.6,5.0,SEC,,
+DELL,NYSE:DELL,Dell Technologies Inc.,SERVER OEM,298.57,close,12.6,SEC,8.6,,,,,9.2,8.1,6.6,5.8,6.6,av,1.1,-9.2,6.2,5.8,67.6,7.0,SEC,,
+HPE,NYSE:HPE,Hewlett Packard Enterprise Comp,SERVER OEM,41.44,close,13.5,SEC,7.0,17.2,15.3,100.1,20.0,8.0,7.9,8.4,8.4,-12.1,av,1.5,9.8,7.1,5.7,10.3,7.0,SEC,,
+CLS,NYSE:CLS,"Celestica, Inc.",EMS CONTRACT MFG,201.16,close,19.0,Yahoo,9.0,29.2,24.8,22.7,17.1,12.9,10.7,11.7,10.2,-15.7,av,-1.9,-6.0,2.1,1.8,41.9,7.0,SEC,,
+FLEX,NASDAQ:FLEX,Flex Ltd.,EMS CONTRACT MFG,71.54,close,25.8,SEC,9.0,20.8,15.9,30.7,18.9,10.7,10.6,9.2,8.1,-15.4,av,1.1,-18.2,3.0,2.3,13.8,6.0,SEC,EBITDA on last fiscal year,
+JBL,NYSE:JBL,Jabil Inc.,EMS CONTRACT MFG,233.35,close,23.9,SEC,10.5,22.0,15.2,32.0,26.3,12.7,13.0,11.0,10.6,-19.3,av,0.7,-21.3,5.7,5.1,38.7,7.0,SEC,,
+NVT,NYSE:NVT,nVent Electric plc,DC THERMAL RACKS,109.2,close,26.4,SEC,15.5,25.9,22.8,,,19.0,18.2,16.9,15.8,-14.9,av,1.1,-2.2,3.6,3.4,14.0,6.0,Yahoo,,
+VRT,NYSE:VRT,"Vertiv Holdings, LLC",DC THERMAL RACKS,170.56,close,31.9,SEC,17.3,146.3,68.9,,,22.6,23.6,45.9,25.2,-26.7,av,-0.2,3.3,4.8,4.7,43.1,5.0,SEC,,
+PWR,NYSE:PWR,"Quanta Services, Inc.",ELECTRICAL GRID,588.88,close,53.3,SEC,27.1,55.1,51.9,38.4,32.4,25.7,26.6,19.6,18.7,2.0,av,1.4,2.2,3.6,3.3,12.8,5.0,Yahoo,,
+ETN,NYSE:ETN,"Eaton Corporation, PLC",ELECTRICAL GRID,317.48,close,31.7,SEC,19.3,33.1,32.9,26.9,28.6,23.7,24.2,20.4,19.5,-20.0,av,3.5,-2.4,3.1,3.1,7.5,7.0,SEC,,
+GEV,NYSE:GEV,GE Vernova Inc.,ELECTRICAL GRID,703.87,close,18.5,SEC,26.5,,,,,39.5,40.1,39.5,40.1,-33.9,av,-2.5,0.7,9.2,9.1,,6.0,Yahoo,,
+VST,NYSE:VST,Vistra Corp.,IPP POWER,127.62,close,17.2,SEC,13.0,,,,,18.5,15.0,,,-13.0,av,2.9,-18.2,6.0,5.7,13.5,5.0,SEC,,
+BE,NYSE:BE,Bloom Energy Corporation,DISTRIBUTED GEN,176.61,close,107.7,SEC,33.0,,,,,,,,,,av,0.5,29.3,0.8,0.5,29.3,,Yahoo,,
+NBIS,NASDAQ:NBIS,Nebius Group N.V.,HYPERSCALERS,84.35,close,,,,,,,,,,,,,av,14.2,,,,,,Yahoo,,negative TTM EPS; negative forward EPS; foreign filer: ADR ratio unknown (add to adr_ratios.json)
+AMZN,NASDAQ:AMZN,"Amazon.com, Inc.",HYPERSCALERS,253.26,close,20.5,SEC,23.2,66.6,47.8,101.4,78.4,48.6,29.2,67.8,51.2,-20.7,av,0.4,6.3,-1.7,-2.4,11.9,6.0,SEC,,
+GOOG,NASDAQ:GOOG,Alphabet Inc.,HYPERSCALERS,263.0,close,13.7,SEC,17.1,23.9,24.1,,,18.9,18.1,21.0,20.8,-5.6,av,-0.6,-7.1,0.6,-0.3,23.9,6.0,Yahoo,,
+META,NASDAQ:META,"Meta Platforms, Inc.",HYPERSCALERS,659.06,close,22.5,SEC,18.5,24.8,26.7,27.8,28.2,19.2,19.5,21.0,20.9,-4.8,av,0.0,-4.7,1.7,0.1,27.7,5.0,SEC,,
+MSFT,NASDAQ:MSFT,Microsoft Corporation,HYPERSCALERS,428.23,close,22.4,SEC,17.7,32.0,33.2,34.0,33.1,26.9,27.4,25.1,24.5,-35.4,av,0.3,-0.3,1.9,1.5,29.7,6.0,Yahoo,,
+INTU,NASDAQ:INTU,Intuit Inc.,ENTERPRISE SW,276.05,close,16.7,SEC,10.7,52.4,58.2,50.4,49.4,28.8,29.9,30.9,30.7,-64.4,av,0.3,-2.1,12.4,9.7,21.6,7.0,Yahoo,,
+CRWD,NASDAQ:CRWD,"CrowdStrike Holdings, Inc.",ENTERPRISE SW,227.31,close,1934.6,SEC,137.0,,,,,,,,,,edgar_gaap,-23.7,7.5,0.8,0.2,-5.3,4.0,Yahoo,,AV EPS doesn't match Yahoo's per-share basis; GAAP fallback (no usable AV data)
+PANW,NASDAQ:PANW,"Palo Alto Networks, Inc.",ENTERPRISE SW,430.08,close,754.5,SEC,87.3,,,,,250.8,103.7,,,-15.8,edgar_gaap,-0.2,11.6,1.2,0.6,,4.0,Yahoo,,AV EPS doesn't match Yahoo's per-share basis; GAAP fallback (no usable AV data)
+TTD,NASDAQ:TTD,"The Trade Desk, Inc.",CONSUMER INTERNET,14.62,close,21.5,SEC,12.3,218.4,205.6,171.0,127.4,46.9,47.4,46.9,45.8,-74.1,av,-2.6,-1.3,12.5,6.3,32.0,7.0,SEC,,
+NFLX,NASDAQ:NFLX,"Netflix, Inc.",CONSUMER INTERNET,59.38,close,17.1,SEC,15.8,38.1,40.3,91.7,57.2,28.9,27.9,51.4,43.7,-43.4,av,0.4,,4.7,4.4,35.9,7.0,SEC,,
+AAPL,NASDAQ:AAPL,Apple Inc.,CONSUMER INTERNET,332.6,close,37.1,SEC,31.5,31.7,31.8,27.2,28.3,28.5,28.9,23.1,23.7,8.9,av,0.1,-6.9,2.8,2.5,98.3,9.0,SEC,,
+UBER,NYSE:UBER,"Uber Technologies, Inc.",CONSUMER INTERNET,60.24,close,35.2,SEC,13.7,,,,,24.5,19.9,,,-31.4,av,0.7,7.3,8.5,6.8,15.8,5.0,SEC,,
+TSLA,NASDAQ:TSLA,"Tesla, Inc.",ROBOTICS,362.44,close,398.3,SEC,167.4,162.4,106.7,,,139.9,107.8,,,55.4,av,-2.8,1.5,0.2,-0.1,5.2,5.0,Both,SEC -8.3x vs Yahoo -2.8x disagree; showing the higher (more conservative),
+AVEX,NYSE:AVEX,AEVEX Corp.,AEROSPACE & DEFENSE,16.85,close,,,27.3,,,,,,,,,,av,1.0,,,,,,Yahoo,,negative TTM EPS; no recent EPS (stale or gaps)
+GE,NYSE:GE,GE Aerospace,AEROSPACE & DEFENSE,338.51,close,39.1,SEC,36.3,43.0,36.9,,,28.4,28.9,32.4,24.4,25.8,av,0.4,-3.0,2.3,2.2,70.5,5.0,SEC,EBITDA on last fiscal year,
+SPCX,NASDAQ:SPCX,Space Exploration Technologies ,AEROSPACE & DEFENSE,146.86,close,611.9,Yahoo,50.4,,,,,56.3,53.3,56.3,53.3,-5.4,av,-4.3,,,,,,Yahoo,,
+RKLB,NASDAQ:RKLB,Rocket Lab Corporation,AEROSPACE & DEFENSE,56.9,close,,,794.9,,,,,,,,,,av,,13.8,-0.9,-1.1,-16.1,5.0,,negative EBITDA,negative TTM EPS
+RTX,NYSE:RTX,RTX Corporation,AEROSPACE & DEFENSE,205.12,close,33.3,SEC,25.3,36.6,35.6,30.7,30.4,19.9,19.6,17.2,18.4,29.4,av,1.4,-8.7,3.4,3.2,10.1,7.0,SEC,,
+LMT,NYSE:LMT,Lockheed Martin Corporation,AEROSPACE & DEFENSE,610.28,close,21.7,SEC,18.3,21.0,20.5,21.2,19.1,18.8,17.2,19.1,16.7,6.6,av,1.3,-11.8,5.9,5.7,32.2,6.0,SEC,,
+IONQ,NYSE:IONQ,"IonQ, Inc.",QUANTUM,28.4,close,20.1,SEC,,,,,,,,,,,edgar_gaap,,,-5.2,,-31.3,4.0,,negative EBITDA,negative forward EPS; AV EPS doesn't match Yahoo's per-share basis; GAAP fallback (no usable AV data)
+NVO,NYSE:NVO,Novo Nordisk A/S,GLP-1 CHAIN,39.51,close,10.0,Yahoo,11.2,33.4,37.8,29.5,25.9,,,,,,,0.5,,,,,,Yahoo,,AV EPS doesn't match Yahoo's per-share basis; no EPS history for forward approximation
+LLY,NYSE:LLY,Eli Lilly and Company,GLP-1 CHAIN,1362.92,close,44.2,SEC,26.7,68.0,54.2,57.2,42.2,41.3,39.8,30.2,25.0,-33.0,av,1.0,-0.6,2.5,2.5,,7.0,Yahoo,,
+ISRG,NASDAQ:ISRG,"Intuitive Surgical, Inc.",MEDTECH ANIMAL,410.08,close,49.6,SEC,32.9,68.6,70.2,65.9,69.0,48.7,49.2,47.4,47.3,-33.1,av,-0.9,0.2,2.5,1.9,22.6,7.0,Yahoo,,
+CNC,NYSE:CNC,Centene Corporation,MANAGED CARE,60.07,close,20.6,SEC,10.8,21.0,16.2,22.7,20.7,12.5,11.3,12.8,12.7,-4.6,av,-1.7,-15.3,13.3,12.5,5.4,4.0,Both,SEC -3.6x vs Yahoo -1.7x disagree; showing the higher (more conservative),
+ELV,NYSE:ELV,"Elevance Health, Inc.",MANAGED CARE,365.04,close,15.5,SEC,12.1,17.3,17.8,17.4,17.6,13.7,13.8,13.6,13.7,-12.4,av,-0.7,-7.5,8.3,8.0,11.1,6.0,SEC,,
+UHS,NYSE:UHS,"Universal Health Services, Inc.",MANAGED CARE,178.05,close,7.5,SEC,7.7,12.0,11.5,13.2,13.5,9.9,9.7,11.3,11.5,-19.9,av,2.1,-12.7,10.9,9.9,11.6,7.0,SEC,,
+HOOD,NASDAQ:HOOD,"Robinhood Markets, Inc.",PAYMENTS FINANCIALS,66.92,close,30.8,SEC,19.6,,,,,24.7,20.3,,,-3.3,av,,,,,,,,n/a for Financial Services,
+AXP,NYSE:AXP,American Express Company,PAYMENTS FINANCIALS,300.12,close,16.9,SEC,14.9,18.9,18.9,19.9,18.8,16.5,16.4,16.2,15.5,-9.4,av,,,,,,,,n/a for Financial Services,
+JPM,NYSE:JPM,JP Morgan Chase & Co.,PAYMENTS FINANCIALS,294.08,close,12.3,SEC,11.5,12.1,11.9,12.8,12.8,10.8,11.0,10.9,11.5,3.7,av,,,,,,,,n/a for Financial Services,
+V,NYSE:V,Visa Inc.,PAYMENTS FINANCIALS,428.69,close,34.8,Yahoo,25.0,,,,,25.0,25.0,27.4,25.8,0.2,av,,,,,,,,n/a for Financial Services,
+MA,NYSE:MA,Mastercard Incorporated,PAYMENTS FINANCIALS,656.58,close,34.3,SEC,28.3,36.4,36.7,39.6,38.6,29.4,29.7,31.6,30.1,-4.5,av,,,,,,,,n/a for Financial Services,
+PG,NYSE:PG,Procter & Gamble Company (The),CONSUMER,172.71,close,26.0,SEC,23.2,25.2,25.5,29.2,25.2,23.2,23.2,22.4,22.5,0.0,av,1.0,-2.5,3.8,3.7,19.9,6.0,SEC,,
+MCD,NYSE:MCD,McDonald's Corporation,CONSUMER,287.52,close,22.7,SEC,21.1,26.5,26.0,26.8,26.0,23.3,23.7,23.9,23.7,-11.0,av,2.9,-3.4,3.7,3.6,26.9,5.0,SEC,,
+COST,NASDAQ:COST,Costco Wholesale Corporation,CONSUMER,1036.6,close,49.9,Yahoo,41.4,48.3,49.2,41.6,39.9,41.5,41.3,35.0,33.3,0.2,av,-1.1,-0.0,2.0,1.8,42.6,6.0,SEC,,
+WMT,NASDAQ:WMT,Walmart Inc.,CONSUMER,122.62,close,46.8,SEC,38.0,37.3,38.4,33.5,31.9,31.4,30.6,26.9,25.5,24.2,av,0.7,-2.2,1.3,1.0,19.5,7.0,SEC,,
+LULU,NASDAQ:LULU,lululemon athletica inc.,CONSUMER,93.59,close,8.3,SEC,12.2,30.5,28.3,41.9,42.3,24.1,24.8,30.6,28.2,-50.9,av,0.5,-7.0,12.9,12.0,84.6,6.0,Both,SEC -1.1x vs Yahoo 0.5x disagree; showing the higher (more conservative),
+KO,NYSE:KO,Coca-Cola Company (The),CONSUMER,93.43,close,27.5,SEC,26.4,26.3,26.3,35.7,27.9,22.6,22.2,22.8,22.4,18.9,av,1.7,-0.9,3.6,3.5,19.4,7.0,SEC,,
+CAT,NYSE:CAT,"Caterpillar, Inc.",INDUSTRIALS WASTE,532.17,close,20.9,SEC,16.6,21.6,17.8,48.4,19.0,16.9,16.5,16.1,15.4,0.8,av,2.2,-11.0,4.6,4.5,,,Yahoo,,
+WM,NYSE:WM,"Waste Management, Inc.",INDUSTRIALS WASTE,239.12,close,31.4,SEC,26.7,32.8,33.0,30.1,30.8,27.2,27.5,25.5,25.8,-2.9,av,3.0,-2.6,3.9,3.8,11.5,7.0,SEC,,
+ANT,NASDAQ:ANT,"Anthropic, PBC",BATTERY MINERALS,123.11,close,,,,,,,,,,,,,,,,,,,,,no US-GAAP data,negative TTM EPS; negative forward EPS; no EPS facts in EDGAR; no EPS history for forward approximation
+LAC,NYSE:LAC,Lithium Americas Corp.,BATTERY MINERALS,1.1,close,3.1,Yahoo,,,,,,,,,,,,,,,,,,,EBITDA inputs missing,negative forward EPS; AV EPS doesn't match Yahoo's per-share basis; no EPS history for forward approximation
