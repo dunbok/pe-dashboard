@@ -1,7 +1,7 @@
 {
  "calls": {
-  "count": 4,
-  "date": "2026-12-15"
+  "count": 25,
+  "date": "2026-12-16"
  },
  "tickers": {
   "AAPL": {
@@ -139,6 +139,11 @@
    "last_reported": "2026-11-24",
    "status": "ok"
   },
+  "DRAM": {
+   "fetched": "2026-12-16",
+   "last_reported": null,
+   "status": "no_data"
+  },
   "ELV": {
    "fetched": "2026-12-11",
    "last_reported": "2026-10-21",
@@ -148,6 +153,11 @@
    "fetched": "2026-11-18",
    "last_reported": "2026-11-03",
    "status": "ok"
+  },
+  "EWY": {
+   "fetched": "2026-12-16",
+   "last_reported": null,
+   "status": "no_data"
   },
   "FLEX": {
    "fetched": "2026-12-15",
@@ -194,6 +204,16 @@
    "last_reported": "2026-11-23",
    "status": "ok"
   },
+  "HUMN": {
+   "fetched": "2026-12-16",
+   "last_reported": null,
+   "status": "no_data"
+  },
+  "IGV": {
+   "fetched": "2026-12-16",
+   "last_reported": null,
+   "status": "no_data"
+  },
   "INTC": {
    "fetched": "2026-11-17",
    "last_reported": "2026-10-29",
@@ -233,6 +253,11 @@
    "fetched": "2026-12-15",
    "last_reported": "2026-10-27",
    "status": "ok"
+  },
+  "KWEB": {
+   "fetched": "2026-12-16",
+   "last_reported": null,
+   "status": "no_data"
   },
   "LAC": {
    "fetched": "2026-11-19",
@@ -330,7 +355,7 @@
    "status": "ok"
   },
   "NVO": {
-   "fetched": "2026-12-07",
+   "fetched": "2026-12-16",
    "last_reported": "2026-11-04",
    "status": "ok"
   },
@@ -374,8 +399,13 @@
    "last_reported": "2026-11-04",
    "status": "ok"
   },
+  "QQQ": {
+   "fetched": "2026-12-16",
+   "last_reported": null,
+   "status": "no_data"
+  },
   "RKLB": {
-   "fetched": "2026-11-19",
+   "fetched": "2026-12-16",
    "last_reported": "2026-11-09",
    "status": "ok"
   },
@@ -385,7 +415,7 @@
    "status": "ok"
   },
   "SKHY": {
-   "fetched": "2026-12-11",
+   "fetched": "2026-12-16",
    "last_reported": "2026-10-27",
    "status": "ok"
   },
@@ -393,6 +423,11 @@
    "fetched": "2026-12-11",
    "last_reported": "2026-11-04",
    "status": "ok"
+  },
+  "SMH": {
+   "fetched": "2026-12-16",
+   "last_reported": null,
+   "status": "no_data"
   },
   "SNDK": {
    "fetched": "2026-11-22",
@@ -403,6 +438,11 @@
    "fetched": "2026-12-07",
    "last_reported": "2026-10-20",
    "status": "ok"
+  },
+  "SPY": {
+   "fetched": "2026-12-16",
+   "last_reported": null,
+   "status": "no_data"
   },
   "STM": {
    "fetched": "2026-12-03",
@@ -454,6 +494,11 @@
    "last_reported": "2026-10-28",
    "status": "ok"
   },
+  "URNM": {
+   "fetched": "2026-12-16",
+   "last_reported": null,
+   "status": "no_data"
+  },
   "V": {
    "fetched": "2026-11-24",
    "last_reported": "2026-10-27",
@@ -469,6 +514,16 @@
    "last_reported": "2026-11-06",
    "status": "ok"
   },
+  "VTI": {
+   "fetched": "2026-12-16",
+   "last_reported": null,
+   "status": "no_data"
+  },
+  "VXUS": {
+   "fetched": "2026-12-16",
+   "last_reported": null,
+   "status": "no_data"
+  },
   "WDC": {
    "fetched": "2026-11-22",
    "last_reported": "2026-10-22",
@@ -483,6 +538,61 @@
    "fetched": "2026-12-01",
    "last_reported": "2026-11-19",
    "status": "ok"
+  },
+  "XLB": {
+   "fetched": "2026-12-16",
+   "last_reported": null,
+   "status": "no_data"
+  },
+  "XLC": {
+   "fetched": "2026-12-16",
+   "last_reported": null,
+   "status": "no_data"
+  },
+  "XLE": {
+   "fetched": "2026-12-16",
+   "last_reported": null,
+   "status": "no_data"
+  },
+  "XLF": {
+   "fetched": "2026-12-16",
+   "last_reported": null,
+   "status": "no_data"
+  },
+  "XLI": {
+   "fetched": "2026-12-16",
+   "last_reported": null,
+   "status": "no_data"
+  },
+  "XLK": {
+   "fetched": "2026-12-16",
+   "last_reported": null,
+   "status": "no_data"
+  },
+  "XLP": {
+   "fetched": "2026-12-16",
+   "last_reported": null,
+   "status": "no_data"
+  },
+  "XLRE": {
+   "fetched": "2026-12-16",
+   "last_reported": null,
+   "status": "no_data"
+  },
+  "XLU": {
+   "fetched": "2026-12-16",
+   "last_reported": null,
+   "status": "no_data"
+  },
+  "XLV": {
+   "fetched": "2026-12-16",
+   "last_reported": null,
+   "status": "no_data"
+  },
+  "XLY": {
+   "fetched": "2026-12-16",
+   "last_reported": null,
+   "status": "no_data"
   }
  }
 }
