@@ -1,6 +1,6 @@
 {
  "symbol": "JBL",
- "fetched": "2026-11-18",
+ "fetched": "2026-12-17",
  "quarters": [
   {
    "end": "1996-02-29",
@@ -862,6 +862,13 @@
    "time": "pre-market",
    "eps": 4.17,
    "est": 3.89
+  },
+  {
+   "end": "2026-11-30",
+   "reported": "2026-12-16",
+   "time": "pre-market",
+   "eps": 4.96,
+   "est": 4.05
   }
  ]
 }
