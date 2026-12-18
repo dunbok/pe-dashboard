@@ -1,6 +1,6 @@
 {
  "symbol": "MU",
- "fetched": "2026-11-16",
+ "fetched": "2026-12-18",
  "quarters": [
   {
    "end": "1996-02-29",
@@ -862,6 +862,13 @@
    "time": "post-market",
    "eps": 33.19,
    "est": 31.41
+  },
+  {
+   "end": "2026-11-30",
+   "reported": "2026-12-17",
+   "time": "post-market",
+   "eps": 39.93,
+   "est": 38.444
   }
  ]
 }

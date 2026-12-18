@@ -1,7 +1,7 @@
 {
  "calls": {
-  "count": 10,
-  "date": "2026-12-17"
+  "count": 3,
+  "date": "2026-12-18"
  },
  "tickers": {
   "AAPL": {
@@ -160,7 +160,7 @@
    "status": "no_data"
   },
   "FLEX": {
-   "fetched": "2026-12-17",
+   "fetched": "2026-12-18",
    "last_reported": "2026-10-28",
    "status": "ok"
   },
@@ -245,7 +245,7 @@
    "status": "ok"
   },
   "KEYS": {
-   "fetched": "2026-11-24",
+   "fetched": "2026-12-18",
    "last_reported": "2026-11-19",
    "status": "ok"
   },
@@ -330,8 +330,8 @@
    "status": "ok"
   },
   "MU": {
-   "fetched": "2026-11-16",
-   "last_reported": "2026-09-30",
+   "fetched": "2026-12-18",
+   "last_reported": "2026-12-17",
    "status": "ok"
   },
   "MX": {
