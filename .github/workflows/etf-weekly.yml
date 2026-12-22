@@ -36,5 +36,5 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/etf_calc.json docs/data/series
+          git add data/etf_calc.json data/isin_symbols.json docs/data/series
           git diff --cached --quiet || (git commit -m "Weekly ETF figures $(TZ=America/New_York date +'%Y-%m-%d')" && git push)

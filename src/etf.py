@@ -500,6 +500,7 @@ def refresh_foreign(funds: dict = FOREIGN_FUNDS, log=print) -> dict:
             cos = {y: company(infos[y][0], lev.get(y), _cap_fx(infos[y][0], fx)) for y in now if y in infos and infos[y][0]}
             pe, cov = yield_pe(now, total, cos, "ey")
             fwd, fcov = yield_pe(now, total, cos, "fwd_ey")
+            fwd = fwd if pe else None               # nothing to check it against (URNM: a uranium stockpile and young miners)
             ref = prices._download(t, start)["Close"].dropna()
             rd = lambda v, n=2: None if v is None or pd.isna(v) else round(float(v), n)
             m = fund_metrics(now, total, cos)

@@ -28,4 +28,4 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add trial/*.json trial/*.log data/etf_calc.json docs/data/series data/isin_symbols.json
           git commit -m "Trial output ${{ matrix.script }}"
-          for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
+          for i in 1 2 3; do git pull --rebase -X theirs && git push && break; sleep 5; done
