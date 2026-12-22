@@ -18,7 +18,7 @@ that lose money. Changes are small and incremental.
 | 8 | What ETFs show (12-20) | Add history and forward P/E | Decided, not built |
 | 9 | Compare P/E with sector peers (12-21) | No, own history only | Already how the page works |
 | 10 | Next measure (12-12) | EV/EBITDA | Decided, not built |
-| 11 | "New today" badge (12-18) | Yes | Built in pull request 6; live only once that is merged |
+| 11 | "New today" badge (12-18) | Yes | Done: merged with pull request 6 |
 | 12 | Remember filters between visits (12-19) | No, always open on the defaults | Already how the page works |
 | 13 | Personal notes per stock (12-17) | No | Dropped from the roadmap |
 | 14 | Group columns by theme (12-15) | Yes, after the new columns | Decided, not built. Waits for EV/EBITDA (10) |
