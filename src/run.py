@@ -56,6 +56,9 @@ def main() -> int:
     rows = pipeline.finalize(preps, live)
     # A test run (forced / subset / no wait) must never count as today's real run.
     forced = args.force or args.no_wait or bool(args.only)
+    for r in rows:                              # logged only: a known quirk, not a daily banner on the page
+        for m in health.scrub_means(r):
+            print(f"[health] {r['ticker']}: {m}")
     severe, warns = health.check(rows, asof.date().isoformat(), subset=bool(args.only))
     for w in warns:
         print(f"[health] warning: {w}")

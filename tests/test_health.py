@@ -1,4 +1,4 @@
-"""Split detection used by the data-health price-jump warning.
+"""Data-health checks: split detection, distorted averages, and the drops that stop a run.
 
 Run:  python tests/test_health.py
 """
@@ -48,5 +48,52 @@ w = run(lambda t: None)
 check("no split listed -> hedged wording, never called a confirmed split",
       any("Yahoo lists no split" in x for x in w) and not any("confirmed" in x for x in w), True)
 
+
+# ---- distorted averages are blanked, medians and normal averages are not
+def scrub(**kw):
+    r = {"ticker": "X", "note": None, **kw}
+    return r, health.scrub_means(r)
+
+
+r, m = scrub(fwd_5y_mean=2.2e17, fwd_5y_median=15.0, tr_5y_mean=60.0, tr_5y_median=10.0, tr_10y_mean=20.0, tr_10y_median=18.0)
+check("CRDO-style 2.2e17 average and a 6x-median average are blanked", (r["fwd_5y_mean"], r["tr_5y_mean"], len(m)), (None, None, 2))
+check("medians and the normal average are untouched", (r["fwd_5y_median"], r["tr_5y_median"], r["tr_10y_mean"]), (15.0, 10.0, 20.0))
+check("the row note says why, with the original number", "60.0 is distorted" in r["note"] and "5y trailing mean" in r["note"], True)
+r, m = scrub(tr_5y_mean=600.0, tr_5y_median=300.0)
+check("an average above 500 is blanked even when close to its median", (r["tr_5y_mean"], r["tr_5y_median"]), (None, 300.0))
+r, m = scrub(tr_5y_mean=40.0, tr_5y_median=10.0, note="keep me")
+check("4x the median is kept and the note is unchanged", (r["tr_5y_mean"], r["note"], m), (40.0, "keep me", []))
+r, m = scrub(tr_5y_mean=90.0, tr_5y_median=10.0, note="keep me")
+check("an existing note is kept", r["note"].startswith("keep me; "), True)
+r, m = scrub(tr_5y_mean=None, tr_5y_median=None)
+check("blank history stays blank", (r["tr_5y_mean"], r["note"], m), (None, None, []))
+
+
+# ---- drops that must stop the run
+def drop(rows, subset=False):
+    orig = health._previous
+    health._previous = lambda day: pd.DataFrame([{"ticker": f"T{i}", "price": 100.0, "trailing_pe": 20.0} for i in range(10)])
+    try:
+        return health.check(rows, "2026-01-02", subset=subset, split_lookup=lambda t: None)
+    finally:
+        health._previous = orig
+
+
+def table(n, blank=0):
+    return [{"ticker": f"T{i}", "price": 100.0, "trailing_pe": None if i < blank else 20.0, "forward_pe": 18.0} for i in range(n)]
+
+
+check("same table as yesterday -> nothing flagged", drop(table(10)), ([], []))
+check("20% fewer rows stops the run", any("row count" in x for x in drop(table(8))[0]), True)
+check("half the trailing P/Es missing stops the run", any("trailing P/E available" in x for x in drop(table(10, 5))[0]), True)
+check("a few-symbols test run skips the comparison", drop(table(1), subset=True)[0], [])
+
 print(f"\n{sum(results)}/{len(results)} passed")
-sys.exit(0 if all(results) else 1)
+
+
+def test_all_checks_pass():
+    assert all(results), f"{results.count(False)} check(s) failed"
+
+
+if __name__ == "__main__":
+    sys.exit(0 if all(results) else 1)
