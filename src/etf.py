@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import json
 import math
+import time
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
@@ -33,9 +34,11 @@ SERIES_DIR = ROOT / "docs" / "data" / "series"
 
 CALC_FUNDS = ["QQQ", "VTI", "XLK", "XLC", "XLI", "XLE", "XLU", "XLF", "XLRE", "XLY", "XLP", "XLV", "XLB", "SMH", "IGV"]
 TOP_N = 500                # largest holdings used per report (VTI holds ~3,500; the top 500 are most of its value)
+EPS_CARRY_WEEKS = 26
 MIN_COVER = 0.80           # share of the fund's value that must have earnings data, else that week is blank
 CALC_MAX_AGE_DAYS = 21     # older weekly figures are not shown
 PE_MIN, PE_MAX = 3.0, 150.0
+MAX_GAP = 0.25             # our P/E and Yahoo's fund P/E must agree this closely, else the P/E is not shown
 
 # The company moved to a new SEC number; its older earnings are filed under the former one.
 FORMER_CIK = {"XOM": 34088, "BLK": 1364742}
@@ -136,7 +139,7 @@ def _expected(y: str) -> dict:
     from .pipeline import _info
 
     info = _info(y)
-    out = {"info": info, "fy1": None, "ntm": None}
+    out = {"info": info, "fy1": None, "ntm": None, "why": None if info else "no Yahoo info"}
     if info.get("financialCurrency", "USD") == "USD":
         try:
             est = yf.Ticker(y).earnings_estimate["avg"]
@@ -144,8 +147,8 @@ def _expected(y: str) -> dict:
             end = _f(info.get("nextFiscalYearEnd"))
             left = (end - datetime.now(timezone.utc).timestamp()) / 86400 if end else None
             out["fy1"], out["ntm"] = fy1, blend_12m(fy1, fy2, left)
-        except Exception:
-            pass
+        except Exception as e:
+            out["why"] = type(e).__name__
     if out["ntm"] is None:                      # next fiscal year's consensus, on the listed share's price basis
         p, pe = _f(info.get("regularMarketPrice")), _f(info.get("forwardPE"))
         out["ntm"] = p / pe if p and pe else None
@@ -200,7 +203,20 @@ def refresh(funds=CALC_FUNDS, log=print) -> dict:
 
     with ThreadPoolExecutor(4) as ex:
         frames = dict(ex.map(get_px, need + funds))
-        exp = dict(zip(need, ex.map(_expected, need)))
+        # Expected earnings are only needed for what the funds hold now.
+        held = sorted({y for s in snaps.values() if s for y in s[-1][1][0] if y in set(need)} | (NET_INCOME_TICKERS & set(need)))
+        exp = dict(zip(held, ex.map(_expected, held)))
+    failed = [y for y in held if exp[y]["ntm"] is None]
+    log(f"[etf] expected earnings: {len(held) - len(failed)} of {len(held)}; retrying the rest slowly")
+    for y in failed:                                # Yahoo limits bursts of requests: once more, one at a time
+        time.sleep(1)
+        exp[y] = _expected(y)
+    left = [f"{y} ({exp[y]['why'] or 'no estimate'})" for y in held if exp[y]["ntm"] is None]
+    log(f"[etf] still without expected earnings: {len(left)}: {', '.join(left[:60])}")
+    for y in [y for y in need if frames[y].empty]:
+        time.sleep(1)
+        frames[y] = get_px(y)[1]
+    log(f"[etf] no prices: {', '.join(y for y in need if frames[y].empty) or 'none'}")
     px = {y: d["Close"].dropna() for y, d in frames.items() if not d.empty}
     today = max(s.index.max() for t, s in px.items() if t in funds)
     weeks = weeks[weeks < today].append(pd.DatetimeIndex([today]))
@@ -209,9 +225,9 @@ def refresh(funds=CALC_FUNDS, log=print) -> dict:
         if y not in px:
             continue
         try:
-            s = _ttm(y, cik_map[y], frames[y], exp[y]["info"], weeks, ratios, fx)
+            s = _ttm(y, cik_map[y], frames[y], exp.get(y, {}).get("info") or {}, weeks, ratios, fx)
             if s is not None:
-                ttm[y] = s
+                ttm[y] = s.ffill(limit=EPS_CARRY_WEEKS)      # bridge short gaps in a company's filings, never long ones
         except Exception as e:
             log(f"[etf] earnings {y}: {type(e).__name__}: {e}")
 
@@ -227,8 +243,8 @@ def refresh(funds=CALC_FUNDS, log=print) -> dict:
                 pes.append(None)
                 continue
             d, (vals, tot) = prior[-1]
-            at = lambda src, when: {y: src[y].asof(when) for y in vals if y in src and len(src[y])}
-            pe, cov = fund_pe(vals, tot, at(px, pd.Timestamp(d)), at(px, w), at(ttm, w))
+            at = lambda when: {y: px[y].asof(when) for y in vals if y in px}
+            pe, cov = fund_pe(vals, tot, at(pd.Timestamp(d)), at(w), {y: ttm[y].loc[w] for y in vals if y in ttm})
             pes.append(pe)
         s = pd.Series(pes, index=weeks, dtype=float)
         d, (vals, tot) = reps[-1]
@@ -240,7 +256,9 @@ def refresh(funds=CALC_FUNDS, log=print) -> dict:
         calc["funds"][t] = {"ref_price": rd(px[t].asof(today), 4), "trailing_pe": rd(s.iloc[-1]), "forward_pe": rd(fwd),
                             "forward_fy1_check": rd(fy1), "coverage": rd(cov * 100, 1), "forward_coverage": rd(fcov * 100, 1),
                             "holdings_date": d, "reports": len(reps), **stats(s),
-                            "missing": [[y, round(v * 100, 1)] for v, y in miss[:6]]}
+                            "missing": [[y, round(v * 100, 1)] for v, y in miss[:6]],
+                            "missing_forward": [[y, round(v / tot * 100, 1)] for y, v in sorted(vals.items(), key=lambda x: -x[1])
+                                                if _f(exp.get(y, {}).get("ntm")) is None][:6]}
         doc = {"dates": [w.date().isoformat() for w in weeks], "trailing": [rd(v, 1) for v in s], "forward": [None] * len(weeks)}
         (SERIES_DIR / f"{t}.json").write_text(json.dumps(doc, separators=(",", ":")), encoding="utf-8")
         log(f"[etf] {t}: {calc['funds'][t]}")
@@ -288,7 +306,11 @@ def daily_rows(rows: list[dict], calc: dict, bench: dict | None, day: str) -> li
                 up = lambda v: None if v is None else round(v * move, 1)
                 o.update(source="calc", trailing_pe=up(c["trailing_pe"]), forward_pe=up(c["forward_pe"]), tr_mean=c.get("mean_5y"),
                          tr_median=c.get("median_5y"), since=c.get("since"), as_of=calc["ref_date"], holdings_date=c["holdings_date"],
-                         coverage=c["coverage"], has_series=c.get("since") is not None)
+                         coverage=c["coverage"], has_series=c.get("since") is not None, calc_pe=up(c["trailing_pe"]))
+                ours, yahoo = o["trailing_pe"], o["yahoo_pe"]
+                if ours and yahoo and abs(ours / yahoo - 1) > MAX_GAP:
+                    # Usually a few very large one-off losses among the holdings. Neither figure can be trusted alone.
+                    o.update(source="disagree", trailing_pe=None, tr_mean=None, tr_median=None, has_series=False)
         elif c:
             o["source"] = "stale"
         else:

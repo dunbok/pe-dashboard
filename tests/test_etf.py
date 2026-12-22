@@ -49,12 +49,14 @@ def test_stats_need_five_years():
 
 def test_daily_rows():
     base = {"name": "n", "section": "s", "price_basis": "close", "trailing_eps_src": "Yahoo fund"}
-    rows = [{**base, "ticker": t, "price": p, "trailing_pe": 9.0} for t, p in [("SPY", 700), ("XLK", 110), ("EWY", 100)]]
+    rows = [{**base, "ticker": t, "price": p, "trailing_pe": 21.0 if t == "XLK" else 9.0} for t, p in [("SPY", 700), ("XLK", 110), ("IGV", 110), ("EWY", 100)]]
     rows.append({"ticker": "AAPL", "price": 1, "trailing_pe": 9.0, "trailing_eps_src": "SEC"})
     calc = {"ref_date": "2026-12-18", "funds": {"XLK": {"ref_price": 100, "trailing_pe": 20.0, "forward_pe": 10.0, "coverage": 99,
             "mean_5y": 25.0, "median_5y": 24.0, "since": "2019-10-04", "holdings_date": "2026-09-30"}}}
-    spy, xlk, ewy = etf.daily_rows(rows, calc, {"trailing_pe": 23.6, "forward_pe": 16.9, "fwd_5y_mean": 19.7}, "2026-12-21")
+    calc["funds"]["IGV"] = calc["funds"]["XLK"]
+    spy, xlk, igv, ewy = etf.daily_rows(rows, calc, {"trailing_pe": 23.6, "forward_pe": 16.9, "fwd_5y_mean": 19.7}, "2026-12-21")
     assert (xlk["trailing_pe"], xlk["forward_pe"], xlk["source"]) == (22.0, 11.0, "calc")
+    assert igv["trailing_pe"] is None and igv["source"] == "disagree" and igv["forward_pe"] == 11.0   # 22 vs Yahoo's 9
     assert spy["forward_pe"] == 16.9 and spy["fwd_mean"] == 19.7
     assert ewy["trailing_pe"] is None and ewy["source"] == "unverified" and ewy["yahoo_pe"] == 9.0
     assert etf.daily_rows(rows, calc, None, "2027-02-01")[1]["trailing_pe"] is None      # weekly figures too old

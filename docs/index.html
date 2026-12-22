@@ -185,6 +185,7 @@ button.on { border-color: var(--accent); color: var(--accent); }
       <li>Earnings and holdings are refreshed once a week; the fund's price moves the figures every day in between.
         Figures are blank when earnings data covers less than 80% of the fund.</li>
       <li><b>SPY</b> uses the same sources as the S&amp;P 500 row on the Stocks page (multpl.com and FactSet).</li>
+      <li><b>sources disagree</b>: our P/E and Yahoo's differ by more than 25%, so neither is shown. Tap the fund to see both.</li>
       <li><b>not verified</b>: funds holding mostly foreign companies. The only free figure is Yahoo's, and it could not be confirmed
         (for South Korea it was far from the fund manager's own number), so it is left out.</li>
     </ul>
@@ -456,6 +457,8 @@ function etfDetail(r) {
     "; earnings data covers " + r.coverage + "% of the fund. History starts " + d(r.since) + ".";
   if (r.source === "spy") return price + "P/E: multpl.com, read " + d(r.as_of) + ". Forward P/E: FactSet, " + d(r.forward_as_of) +
     (num(r.fwd_mean) ? "; its 5-year average is " + r.fwd_mean + " and its 10-year average " + r.fwd_10y_mean : "") + ".";
+  if (r.source === "disagree") return price + "No P/E shown: our calculation (" + r.calc_pe + ") and Yahoo's figure (" + r.yahoo_pe +
+    ") are too far apart, usually because a few holdings had very large one-off losses. The forward P/E is not affected by those.";
   if (r.source === "stale") return price + "P/E is blank because the weekly calculation is out of date.";
   return price + "No P/E shown: this fund mostly holds foreign companies, and Yahoo's figure" + (num(r.yahoo_pe) ? " (" + r.yahoo_pe + ")" : "") + " could not be confirmed.";
 }
@@ -465,12 +468,12 @@ function renderEtfs() {
     if (small) { const s = document.createElement("small"); s.textContent = small; td.appendChild(s); } tr.appendChild(td); return td; };
   ETFS.forEach((r) => {
     if (r.section !== sec) { sec = r.section; const h = document.createElement("tr"); h.className = "sec"; add(h, "", sec || "").colSpan = 4; tb.appendChild(h); }
-    const tr = document.createElement("tr"), blank = r.source === "unverified" ? "not verified" : "no data";
+    const tr = document.createElement("tr"), blank = r.source === "unverified" ? "not verified" : r.source === "disagree" ? "sources disagree" : "no data";
     const f = add(tr, "left fund", ""), b = document.createElement("b"); b.textContent = r.ticker; f.appendChild(b);
     const n = document.createElement("small"); n.textContent = ETF_NAMES[r.ticker] || r.name || ""; f.appendChild(n);
     add(tr, num(r.trailing_pe) ? "" : "none", num(r.trailing_pe) ? r.trailing_pe.toFixed(1) : blank);
     const v = pctVs(r.trailing_pe, r.tr_mean);
-    const c = add(tr, num(v) ? "" : "none", num(v) ? (v > 0 ? "+" : "") + Math.round(v) + "%" : r.source === "unverified" ? "" : "no data", num(v) ? "average " + r.tr_mean.toFixed(1) : "");
+    const c = add(tr, num(v) ? "" : "none", num(v) ? (v > 0 ? "+" : "") + Math.round(v) + "%" : ["unverified", "disagree"].includes(r.source) ? "" : r.since && r.source === "calc" ? "history from " + r.since.slice(0, 4) : "no data", num(v) ? "average " + r.tr_mean.toFixed(1) : "");
     c.style.background = pctColor(v);
     const fv = pctVs(r.forward_pe, r.fwd_mean);
     add(tr, num(r.forward_pe) ? "" : "none", num(r.forward_pe) ? r.forward_pe.toFixed(1) : r.source === "unverified" ? "" : "no data",
