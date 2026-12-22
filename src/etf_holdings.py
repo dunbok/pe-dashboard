@@ -22,8 +22,9 @@ DOC_URL = "https://www.sec.gov/Archives/edgar/data/{cik}/{acc}/primary_doc.xml"
 
 # Same company, several share classes: the class whose price goes with the EPS the SEC data gives.
 TICKER_FIX = {"BRK-A": "BRK-B"}
+NAME_FIX = {"CRH": "CRH"}        # the SEC's title for CRH spells out "PUBLIC LTD CO"
 _SUFFIX = re.compile(r"\b(INC|INCORPORATED|CORP|CORPORATION|CO|COS|COMPANY|COMPANIES|LTD|LIMITED|PLC|LLC|LP|NV|SA|AG|THE|"
-                     r"HOLDINGS?|GROUP|TRUST|CLASS [A-Z]|CL [A-Z]|SERIES [A-Z]|COM|DE|NEW|MD|REIT)\b")
+                     r"HOLDINGS?|GROUP|TRUST|CLASS [A-Z]|CL [A-Z]|SERIES [A-Z]|NEW|REIT)\b")
 
 
 @dataclass
@@ -35,7 +36,7 @@ class Holding:
 
 
 def norm(name: str) -> str:
-    n = re.sub(r"/[A-Z]{2,3}/?|\\[A-Z]{2,3}\\?", " ", name.upper()).replace("&", " AND ")
+    n = re.sub(r"[/\\]\s*[A-Z]{2,3}\b\s*[/\\]?", " ", name.upper()).replace("&", " AND ")
     n = re.sub(r"[.']", "", n)
     n = re.sub(r"[^A-Z0-9 ]", " ", n)
     n = re.sub(r"\bAND\b", " ", _SUFFIX.sub(" ", n))
@@ -87,12 +88,17 @@ def name_map(raw_tickers: dict) -> dict[str, str]:
     out: dict[str, str] = {}
     for v in raw_tickers.values():
         out.setdefault(norm(v["title"]), v["ticker"].upper())
-    return out
+    # Second chance for "SCHWAB CHARLES CORP" vs "Charles Schwab Corp": same letters in another order.
+    for k, t in list(out.items()):
+        if len(k) >= 7:
+            out.setdefault("~" + "".join(sorted(k)), t)
+    return {**out, **NAME_FIX}
 
 
 def match(h: Holding, names: dict[str, str], tickers) -> str | None:
     t = (h.ticker or "").upper().replace(".", "-").replace("/", "-")
-    t = t if t in tickers else names.get(norm(h.name))
+    n = norm(h.name)
+    t = t if t in tickers else names.get(n) or names.get("~" + "".join(sorted(n)))
     return TICKER_FIX.get(t, t)
 
 
