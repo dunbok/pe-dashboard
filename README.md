@@ -1,7 +1,9 @@
 # P/E Dashboard
 
 Daily valuation table for the stocks in the TradingView "Stocks" watchlist, published at
-**https://dunbok.github.io/pe-dashboard/**. Built every NYSE trading day at 9:45 AM ET by GitHub Actions.
+**https://dunbok.github.io/pe-dashboard/**. Built every NYSE trading day by GitHub Actions: a morning
+table with 9:35 AM ET prices, then a closing table with 4:00 PM ET prices. GitHub often starts updates late, so a table can
+appear later than that; its prices are still from those times.
 
 See the original plan for the full spec. How it works:
 
@@ -14,7 +16,7 @@ See the original plan for the full spec. How it works:
 | Alpha Vantage adjusted EPS, 25 calls/day budget | `src/alphavantage.py` -> `data/eps_av/`, `data/av_backfill_state.json` |
 | Approximate forward P/E history | `src/forward.py` |
 | Table assembly | `src/pipeline.py` -> `data/daily/*.csv`, `data/fwd_pe_history.csv`, `docs/data/` |
-| Run-time gating (DST-safe, NYSE calendar, waits for 9:45) | `src/schedule.py`, `tests/test_schedule.py` |
+| Run-time gating (DST-safe, NYSE calendar, waits for 9:35 or 16:10 ET) | `src/schedule.py`, `tests/test_schedule.py` |
 | Dashboard | `docs/index.html` |
 | Workflow | `.github/workflows/daily.yml` |
 
