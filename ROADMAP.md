@@ -17,11 +17,11 @@ that lose money. Changes are small and incremental.
 | 7 | Where ETFs go (12-16) | Their own section | Decided, not built. ETFs are still mixed in with stocks |
 | 8 | What ETFs show (12-20) | Add history and forward P/E | Decided, not built |
 | 9 | Compare P/E with sector peers (12-21) | No, own history only | Already how the page works |
-| 10 | Next measure (12-12) | EV/EBITDA | Decided, not built |
+| 10 | Next measure (12-12) | EV/EBITDA | Merged 2026-12-21 (pull request 8); fills in at the next daily update |
 | 11 | "New today" badge (12-18) | Yes | Done: merged with pull request 6 |
 | 12 | Remember filters between visits (12-19) | No, always open on the defaults | Already how the page works |
 | 13 | Personal notes per stock (12-17) | No | Dropped from the roadmap |
-| 14 | Group columns by theme (12-15) | Yes, after the new columns | Decided, not built. Waits for EV/EBITDA (10) |
+| 14 | Group columns by theme (12-15) | Yes, after the new columns | Decided, not built. EV/EBITDA (10) is now in place |
 
 ## Status check against the code, 2026-12-21
 The dated notes further down are a log of what was true on their day. Where they disagree with this list, this list is right.
@@ -144,4 +144,5 @@ payout ratio, Altman Z, stock-based comp as % of revenue.
 - 2026-12-21 - Question posed (automated run): should a stock's P/E also be compared with its sector peers (e.g. cheaper than sector median), or stay compared only with its own history? (12-09 to 12-20 questions still unanswered; not repeated.) ANSWERED 2026-12-21, see answer 9 at the top.
 - 2026-12-22 - Publishing failures (ET dates 11-23, 12-04, 12-07, 12-16): GitHub could not find the uploaded copy of the site under a second after the upload, and later runs skipped publishing because the data was already saved. Change: up to 3 publish tries (waits 30 s, then 2 min), and a run with no new data still publishes if the live site is behind. Justin approved the merge on 2026-12-21 (ET). If a publish still fails, run "Deploy site only".
 - 2026-12-21 - Leftover branch claude/trusting-pasteur-xg0jks (2026-11-18) reviewed at the user's request: "tell me whether it's worth keeping, and finish it if so". Kept: blanking distorted 5y/10y P/E averages (src/health.py scrub_means: mean above 500, or above 4.5x its own median; medians stay; the reason goes in the row's hover text and the run log, not the banner), plus tests for the run-stopping checks and pytest support. Dropped: its older warning wording, already replaced on main. User chose "Merge and delete the old branch" (2026-12-21).
+- 2026-12-21 - Which new measure should come next? - EV/EBITDA (Justin) - Built as a column only: no colour, no filter, not part of the quality gate or red flags. src/pipeline.py _ev_cells: (Yahoo market cap at our price + net debt) / EBITDA, SEC first, Yahoo fallback (market cap converted to the reporting currency, e.g. TSM). If the two differ by more than 25% the higher is shown with a not-equal mark. Above 200 = n/m. On a phone only the Ticker column stays frozen now, because the five frozen columns covered everything else. Blank cells say why: financial, real estate, finance arm (GM, F), ETF, loss, net cash, no data. The 25% limit is Claude's choice. User chose "Yes, merge it" (2026-12-21). To do: check the first real Yahoo-sourced figures.
 - 2026-12-21 - False SNDK price-drop warning reviewed: the 8-for-1 split (first split-adjusted trading day 2026-11-20) was already recognized on main. Remaining gap fixed in PR 3: a price jump is called a split only when its size also roughly matches the split Yahoo lists; otherwise it is flagged as a possible bad quote (src/health.py explained_by_split). User chose "Yes, merge it" (2026-12-21).
