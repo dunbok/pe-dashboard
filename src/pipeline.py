@@ -36,12 +36,14 @@ COLUMNS = [
     "tr_5y_mean", "tr_5y_median", "tr_10y_mean", "tr_10y_median",
     "fwd_5y_mean", "fwd_5y_median", "fwd_10y_mean", "fwd_10y_median",
     "fwd_vs_5y_median_pct", "fwd_hist_src",
+    "ev_ebitda", "ev_src", "ev_blank", "ev_note",
     "net_debt_ebitda", "shares_chg_3y", "fcf_yield", "fcf_yield_sbc", "roic", "f_score", "lev_src", "lev_note", "note",
 ]
 # net debt / EBITDA is meaningless for banks, insurers and REITs
 LEVERAGE_SKIP_SECTORS = {"Financial Services", "Real Estate"}
 # captive-finance parents: SEC debt tags miss the finance arm's debt, so net debt / EBITDA looks like net cash
 LEVERAGE_SKIP_TICKERS = {"GM", "F"}
+EV_DISAGREE = 0.25      # SEC and Yahoo EV/EBITDA further apart than this: show the higher one and mark it
 
 
 def _f(x):
@@ -66,27 +68,112 @@ class Prep:
     tr: dict
     fw: dict
     lev: dict | None = None
+    cap_fx: float | None = None      # market cap x this = market cap in the currency the company reports in
     notes: list[str] = field(default_factory=list)
 
 
-def _fcf_yield(p) -> float | None:
-    """FCF yield % = SEC trailing free cash flow / Yahoo market cap (USD only; blank otherwise)."""
+def _cap_at(info: dict, price: float | None) -> float | None:
+    """Yahoo's market cap moved to our snapshot price: Yahoo is read before the open, so its cap is at the last close.
+    A gap that looks like a split (2-for-1 or bigger, either way) keeps Yahoo's own cap: a split changes the price,
+    not what the company is worth."""
+    cap, ref = _f(info.get("marketCap")), _f(info.get("regularMarketPrice")) or _f(info.get("currentPrice"))
+    if not cap or cap <= 0:
+        return None
+    if price and ref and 0.55 < price / ref < 1.8:
+        cap *= price / ref
+    return cap
+
+
+def _fcf_yield(p, price: float | None = None) -> float | None:
+    """FCF yield % = SEC trailing free cash flow / market cap at our price (USD only; blank otherwise)."""
     fcf = _f((p.lev or {}).get("fcf_ttm"))
-    cap = _f(p.info.get("marketCap"))
+    cap = _cap_at(p.info, price)
     if fcf is None or not cap or cap <= 0 or p.info.get("financialCurrency", "USD") != "USD":
         return None
     y = fcf / cap * 100
     return round(y, 1) if -100 < y < 100 else None
 
 
-def _fcf_yield_sbc(p) -> float | None:
-    """(SEC FCF - SEC stock-based comp) / Yahoo market cap %: FCF yield after treating SBC as a real cost."""
+def _fcf_yield_sbc(p, price: float | None = None) -> float | None:
+    """(SEC FCF - SEC stock-based comp) / market cap at our price %: FCF yield after treating SBC as a real cost."""
     fcf, sbc = _f((p.lev or {}).get("fcf_ttm")), _f((p.lev or {}).get("sbc_ttm"))
-    cap = _f(p.info.get("marketCap"))
+    cap = _cap_at(p.info, price)
     if fcf is None or sbc is None or not cap or cap <= 0 or p.info.get("financialCurrency", "USD") != "USD":
         return None
     y = (fcf - sbc) / cap * 100
     return round(y, 1) if -100 < y < 100 else None
+
+
+def _cap_fx(info: dict, fx) -> float | None:
+    """Factor from the listing currency to the reporting currency (TSM trades in USD but reports in TWD).
+    None if either currency or its rate is unknown. `fx(cur)` gives a USD-per-unit series, None for USD."""
+    cur, fin = info.get("currency"), info.get("financialCurrency")
+    if not cur or not fin:
+        return None
+    if cur == fin:
+        return 1.0
+
+    def usd(c):
+        if c == "USD":
+            return 1.0
+        s = fx(c)
+        s = s.dropna() if s is not None else None
+        return _f(s.iloc[-1]) if s is not None and len(s) else None
+
+    a, b = usd(cur), usd(fin)
+    return a / b if a and b else None
+
+
+def _ev_cells(p: "Prep", price: float | None) -> tuple:
+    """(EV/EBITDA, source, short reason if blank, longer note).
+
+    EV = market cap at our price + net debt. SEC figures first, Yahoo fallback; when both exist and disagree the
+    higher multiple is shown, so a stock never looks cheaper than one of the sources says.
+    """
+    lev, info = p.lev or {}, p.info
+    if info.get("quoteType") == "ETF":
+        return None, None, "ETF", "a fund has no debt or operating profit of its own"
+    if info.get("sector") in LEVERAGE_SKIP_SECTORS:
+        kind = "real estate" if info["sector"] == "Real Estate" else "financial"
+        return None, None, kind, f"not meaningful for {info['sector']} companies"
+    if p.sym.yahoo in LEVERAGE_SKIP_TICKERS:
+        return None, None, "finance arm", "the finance arm's debt makes this not comparable"
+
+    cap, ref = _f(info.get("marketCap")), _f(info.get("regularMarketPrice")) or _f(info.get("currentPrice"))
+    if cap and cap > 0 and price and ref:
+        cap *= price / ref                      # Yahoo's market cap is at Yahoo's price; use the snapshot price
+    else:
+        cap = None
+    debt, cash = _f(info.get("totalDebt")), _f(info.get("totalCash"))
+    sources = [                                 # (source, market cap, net debt, EBITDA), each in one currency
+        ("SEC", cap if info.get("currency") == "USD" else None, _f(lev.get("net_debt")), _f(lev.get("ebitda_ttm"))),
+        ("Yahoo", cap * p.cap_fx if cap and p.cap_fx else None,
+         debt - cash if debt is not None and cash is not None else None, _f(info.get("ebitda"))),
+    ]
+    got, loss, net_cash = {}, False, False
+    for src, c, nd, ebitda in sources:
+        if c is None or nd is None or ebitda is None:
+            continue
+        if ebitda <= 0:
+            loss = True
+        elif c + nd <= 0:
+            net_cash = True
+        else:
+            got[src] = (c + nd) / ebitda
+    if not got:
+        if loss:
+            return None, None, "loss", "operating profit before depreciation (EBITDA) is negative"
+        if net_cash:
+            return None, None, "net cash", "cash is larger than market value plus debt"
+        return None, None, "no data", "market value, debt, cash or EBITDA is missing"
+    fy = "EBITDA on last fiscal year" if "SEC" in got and "last fiscal year" in (lev.get("note") or "") else None
+    if len(got) == 2:
+        lo, hi = sorted(got.values())
+        if 1 - lo / hi > EV_DISAGREE:
+            note = f"SEC {got['SEC']:.1f} vs Yahoo {got['Yahoo']:.1f} disagree; showing the higher"
+            return hi, "Both", None, "; ".join(filter(None, [note, fy]))
+    src = "SEC" if "SEC" in got else "Yahoo"
+    return got[src], src, None, fy
 
 
 def _info(sym: str) -> dict:
@@ -174,7 +261,7 @@ def prepare(symbols: list[watchlist.Symbol], log=print) -> list[Prep]:
             except Exception as ex:
                 log(f"  leverage {y}: {type(ex).__name__}: {ex} (using cache)")
                 lev = leverage.cached(y)
-        out.append(Prep(s, info, e, p, tr, fw, lev, notes[y]))
+        out.append(Prep(s, info, e, p, tr, fw, lev, _cap_fx(info, fx), notes[y]))
     return out
 
 
@@ -300,6 +387,7 @@ def finalize(preps: list[Prep], live: dict[str, tuple[float, str]]) -> list[dict
                 notes.append(n)
 
         lev_nd, lev_src, lev_note, lev_y = _leverage_cells(p)
+        ev, ev_src, ev_blank, ev_note = _ev_cells(p, price)
         if is_etf:
             notes = ["ETF: holdings-weighted P/E from Yahoo; no P/E history or company fundamentals"]
         rows.append({
@@ -319,10 +407,11 @@ def finalize(preps: list[Prep], live: dict[str, tuple[float, str]]) -> list[dict
             "fwd_10y_median": _r(fw.get("pe_10y", {}).get("median"), 1),
             "fwd_vs_5y_median_pct": _r(vs, 1),
             "fwd_hist_src": fw.get("source"),
+            "ev_ebitda": _r(ev, 1), "ev_src": ev_src, "ev_blank": ev_blank, "ev_note": ev_note,
             "net_debt_ebitda": _r(lev_nd, 1),
             "shares_chg_3y": _f((p.lev or {}).get("shares_chg_3y")),
-            "fcf_yield": _fcf_yield(p),
-            "fcf_yield_sbc": _fcf_yield_sbc(p),
+            "fcf_yield": _fcf_yield(p, price),
+            "fcf_yield_sbc": _fcf_yield_sbc(p, price),
             "roic": _f((p.lev or {}).get("roic")),
             "f_score": (p.lev or {}).get("f_score"),
             "lev_src": lev_src,
