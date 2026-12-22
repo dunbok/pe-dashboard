@@ -4,6 +4,9 @@ Goal: screen for value-investing opportunities and avoid stocks that aren't shar
 that lose money. Changes are small and incremental.
 
 ## Decisions so far
+- "New today" badge (Justin, 2026-12-21): yes. A stock gets it when it passes the page's default filters in today's table and did not in
+  the table from the trading day before (if that table is missing, the last saved one, and the badge names its date).
+- Remember filter settings between visits (Justin, 2026-12-21): no, the page always opens on its default filters.
 - P/E basics live: trailing and forward P/E, 5y/10y mean and median, "current vs median/mean" % columns,
   colour on the current P/E (green = below all four history figures, red = above all four), "cheaper than all history"
   filter, max trailing / max forward P/E filters. Frozen columns: Ticker through Forward.
