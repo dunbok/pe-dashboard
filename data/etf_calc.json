@@ -1,12 +1,12 @@
 {
  "ref_date": "2026-12-18",
- "generated": "2026-12-22T01:53:17+00:00",
+ "generated": "2026-12-22T02:12:22+00:00",
  "funds": {
   "QQQ": {
    "ref_price": 677.9,
    "trailing_pe": 27.18,
-   "forward_pe": 18.2,
-   "forward_fy1_check": 21.84,
+   "forward_pe": 18.26,
+   "forward_fy1_check": 21.22,
    "coverage": 94.0,
    "forward_coverage": 99.7,
    "holdings_date": "2026-09-30",
@@ -52,8 +52,8 @@
   "VTI": {
    "ref_price": 359.8,
    "trailing_pe": 23.81,
-   "forward_pe": 17.56,
-   "forward_fy1_check": 19.65,
+   "forward_pe": 17.58,
+   "forward_fy1_check": 19.48,
    "coverage": 89.3,
    "forward_coverage": 90.4,
    "holdings_date": "2026-09-30",
@@ -119,8 +119,8 @@
   "XLK": {
    "ref_price": 168.27,
    "trailing_pe": 26.98,
-   "forward_pe": 16.22,
-   "forward_fy1_check": 20.2,
+   "forward_pe": 16.3,
+   "forward_fy1_check": 19.46,
    "coverage": 99.5,
    "forward_coverage": 100.0,
    "holdings_date": "2026-09-30",
@@ -381,7 +381,7 @@
    "ref_price": 178.04,
    "trailing_pe": 34.24,
    "forward_pe": 18.45,
-   "forward_fy1_check": 22.36,
+   "forward_fy1_check": 22.3,
    "coverage": 99.8,
    "forward_coverage": 99.8,
    "holdings_date": "2026-09-30",
@@ -459,8 +459,8 @@
   "IGV": {
    "ref_price": 104.43,
    "trailing_pe": 124.76,
-   "forward_pe": 24.06,
-   "forward_fy1_check": 33.09,
+   "forward_pe": 24.07,
+   "forward_fy1_check": 32.68,
    "coverage": 98.2,
    "forward_coverage": 99.9,
    "holdings_date": "2026-09-30",
