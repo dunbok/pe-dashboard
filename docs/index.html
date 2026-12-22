@@ -58,6 +58,12 @@ td.est { font-style: italic; }
 dialog { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 10px;
   padding: 14px; width: min(860px, 96vw); }
 dialog::backdrop { background: rgba(0,0,0,.5); }
+.why { color: var(--muted); font-size: 11px; font-style: italic; }
+/* Phone: the five frozen columns are wider than the screen and would cover every other column, so only Ticker stays frozen. */
+@media (max-width: 600px) {
+  td.sticky:not(:first-child) { position: static; }
+  th.sticky:not(:first-child) { left: auto !important; z-index: 2; }
+}
 .dhead { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
 .dhead h3 { margin: 0; font-size: 17px; }
 .dhead .sub { color: var(--muted); font-size: 13px; }
@@ -91,6 +97,10 @@ button.on { border-color: var(--accent); color: var(--accent); }
       (Alpha Vantage free tier, 25 calls/day) hasn't reached it yet. GAAP EPS is usually lower than adjusted, so these medians run
       high and the comparison looks too cheap. It fixes itself within a few days.</li>
     <li><span class="dag">&dagger;</span> price is the last close, not the 9:35 ET / 4:00 PM ET snapshot (market closed, e.g. Tokyo or Seoul).</li>
+    <li><b>EV / EBITDA</b> = (market value + debt &minus; cash) &divide; trailing-12-month (operating income + D&amp;A). It is a P/E that counts debt: when it looks high next to a low P/E,
+      debt is hiding behind the P/E. Lower is cheaper. No colour and no filter. SEC filings first; <span class="dag">Y</span> = from Yahoo. <span class="dag">&ne;</span> = the two
+      differ by more than 25%, so the higher (more expensive) one is shown. When there is no number the cell says why: <i>financial</i> (banks, insurers, card companies) and <i>real estate</i>, where debt is
+      part of the business; <i>finance arm</i> (GM, Ford); <i>ETF</i>; <i>loss</i> (negative EBITDA); <i>net cash</i> (cash exceeds market value plus debt); <i>no data</i>.</li>
     <li><b>Debt safety</b> (SEC filings first, Yahoo fallback; banks, insurers and REITs are skipped): net debt / EBITDA = (debt &minus; cash &amp; short-term investments) &divide; trailing-12-month (operating income + D&amp;A). Negative = net cash.
       <span class="g">Green</span> at 1 or below (net cash included), <span class="r">red</span> above 3.
       <span class="dag">Y</span> = from Yahoo (used when SEC data is missing, e.g. non-US filers). Blank = no data or negative EBITDA, or a captive-finance parent (GM, Ford) whose finance-arm debt isn't comparable.</li>
@@ -100,7 +110,7 @@ button.on { border-color: var(--accent); color: var(--accent); }
       <b>Passes quality gate</b> (filter) needs ALL of ROIC &ge; 12%, FCF yield &minus; SBC &gt; 0, net debt / EBITDA &lt; 3 and F-score &ge; 6; a blank in any of them fails.</li>
     <li><b>FCF yield</b> = (operating cash flow &minus; capex, trailing 12 months, SEC) &divide; market cap; <b>FCF yield &minus; SBC</b> also subtracts stock-based compensation, treating it as a real cost
       (<span class="g">green</span> 5%+, <span class="r">red</span> below 0).</li>
-    <li><b>n/m</b> = not meaningful: a P/E above 200 (earnings are tiny, so the ratio says nothing). It is treated as blank in colours,
+    <li><b>n/m</b> = not meaningful: a P/E or EV / EBITDA above 200 (earnings are tiny, so the ratio says nothing). It is treated as blank in colours,
       filters and the "vs median" columns; hover the cell to see the raw number.</li>
     <li>5y/10y statistics are shown only when at least 80% of trading days in the window have a valid P/E.
       A mean is left blank when a spell of near-zero earnings blew it up (above 500, or more than 4.5 times its own median); the median is still shown.</li>
@@ -188,6 +198,7 @@ const COLS = [
   { k: "tr_vs_10y_median_pct", label: "Trailing vs 10y median", type: "pct" },
   { k: "fwd_vs_5y_median_pct", label: "Fwd vs 5y median", type: "pct" },
   { k: "fwd_vs_10y_median_pct", label: "Fwd vs 10y median", type: "pct" },
+  { k: "ev_ebitda", label: "EV / EBITDA", type: "lev" },
   { k: "net_debt_ebitda", label: "Net debt / EBITDA", type: "lev" },
   { k: "shares_chg_3y", label: "Shares 3y %", type: "pct" },
   { k: "fcf_yield", label: "FCF yield %", type: "pct" },
@@ -219,7 +230,7 @@ const redFlagList = (r) => Object.entries(BANDS).filter(([k, b]) => num(r[k]) &&
 
 function addDerived(r) {
   r.red_flags = redFlagList(r).length;
-  [["trailing_pe", "tr_nm"], ["forward_pe", "fwd_nm"]].forEach(([k, flag]) => {
+  [["trailing_pe", "tr_nm"], ["forward_pe", "fwd_nm"], ["ev_ebitda", "ev_nm"]].forEach(([k, flag]) => {
     r[flag] = null;
     if (typeof r[k] === "number" && r[k] > NM_PE) { r[flag] = r[k]; r[k] = null; }
   });
@@ -235,6 +246,7 @@ function fmt(col, v, row) {
   if ((v === null || v === undefined) && row) {
     if (col.k === "trailing_pe" && row.tr_nm) return "n/m";
     if (col.k === "forward_pe" && row.fwd_nm) return "n/m";
+    if (col.k === "ev_ebitda" && row.ev_nm) return "n/m";
   }
   if (v === null || v === undefined) return "";
   if (col.type === "price") return nf0.format(v);
@@ -249,7 +261,7 @@ function buildHeader() {
   // first five cells are one per frozen column so each can stick on its own
   [["", 0], ["", 0], ["", 0], ["Current", 0], ["Current", 1]].forEach(([t, e]) => {
     const th = document.createElement("th"); th.className = "sticky" + (e ? " edge" : ""); th.textContent = t; g.appendChild(th); });
-  [[4, "Trailing P/E history"], [4, "≈ Forward P/E history (est.)"], [4, "Current vs median (green = cheaper)"], [7, "Balance sheet, cash flow & quality (green = good, red = flag)"]]
+  [[4, "Trailing P/E history"], [4, "≈ Forward P/E history (est.)"], [4, "Current vs median (green = cheaper)"], [1, "Price incl. debt"], [7, "Balance sheet, cash flow & quality (green = good, red = flag)"]]
     .forEach(([n, t]) => { const th = document.createElement("th"); th.colSpan = n; th.textContent = t; g.appendChild(th); });
   COLS.forEach((col) => {
     const th = document.createElement("th");
@@ -360,6 +372,14 @@ function buildRow(r) {
       if (c.k === "price" && v !== null && r.price_basis && !["9:45", "open", "close"].includes(r.price_basis)) {
         const s = document.createElement("span"); s.className = "dag"; s.textContent = "†";
         s.title = "Price is the " + r.price_basis + ", not the " + (DATA.session === "close" ? "4:00 PM" : "9:35") + " ET snapshot"; td.appendChild(s);
+      }
+      if (c.k === "ev_ebitda") {
+        const mark = (cls, text) => { const s = document.createElement("span"); s.className = cls; s.textContent = text; td.appendChild(s); };
+        if (r.ev_nm) td.title = "Not meaningful: EV / EBITDA is " + r.ev_nm.toFixed(0) + " because EBITDA is tiny (above " + NM_PE + ")" + (r.ev_note ? ". " + r.ev_note : "");
+        else if (r.ev_note) td.title = r.ev_note;
+        if (num(v) && r.ev_src === "Yahoo") mark("dag", "Y");
+        if (num(v) && r.ev_src === "Both") mark("dag", "≠");
+        if (!num(v) && !r.ev_nm && r.ev_blank) mark("why", r.ev_blank);   // visible text, because a phone has no hover
       }
       if (c.k === "net_debt_ebitda" && v !== null && r.lev_src === "Yahoo") {
         const s = document.createElement("span"); s.className = "dag"; s.textContent = "Y";
