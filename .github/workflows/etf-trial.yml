@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        script: [etf_trial, foreign]
+        script: [yahoo_eps]
     steps:
       - uses: actions/checkout@v4
         with: { ref: claude/project-thread-2okynf }
