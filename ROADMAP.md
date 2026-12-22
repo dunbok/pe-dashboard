@@ -21,7 +21,7 @@ that lose money. Changes are small and incremental.
 | 11 | "New today" badge (12-18) | Yes | Done: merged with pull request 6 |
 | 12 | Remember filters between visits (12-19) | No, always open on the defaults | Already how the page works |
 | 13 | Personal notes per stock (12-17) | No | Dropped from the roadmap |
-| 14 | Group columns by theme (12-15) | Yes, after the new columns | Decided, not built. EV/EBITDA (10) is now in place |
+| 14 | Group columns by theme (12-15) | Yes, after the new columns | Done: merge approved by Justin 2026-12-21 (pull request 10) |
 
 ## Status check against the code, 2026-12-21
 The dated notes further down are a log of what was true on their day. Where they disagree with this list, this list is right.
@@ -40,6 +40,10 @@ The dated notes further down are a log of what was true on their day. Where they
 - P/E basics live: trailing and forward P/E, 5y/10y mean and median, "current vs median/mean" % columns,
   colour on the current P/E (green = below all four history figures, red = above at least one of them), "cheaper than all history"
   filter, max trailing / max forward P/E filters. Frozen columns: Ticker through Forward.
+- Column groups (Justin, 2026-12-21: yes to grouping; the groups themselves are Claude's proposal): Stock (Ticker, Name) | Price and P/E now
+  (Price, Trailing, Forward) | Trailing P/E history | Forward P/E history | P/E now vs its own history | Other price measures (EV/EBITDA,
+  FCF yield, FCF yield - SBC) | Quality (ROIC, F-score, Shares 3y) | Debt (Net debt/EBITDA) | Warnings (Red flags). Each column names its
+  group in docs/index.html, and the headings are built from that.
 - Quality filter and missing data (Justin, 2026-12-21): a stock passes only with all four measures present and good. One that
   clears every measure it has but is missing some is "not scored": it stays in the list with a tag ("1 of 4 checked") and is
   counted separately. A stock that misses any limit, or has none of the four (ETFs, banks), stays hidden by the filter.
