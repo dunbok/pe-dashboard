@@ -307,7 +307,7 @@ def _expected(y: str) -> dict:
 
 # ---------------------------------------------------------------- weekly: funds
 def refresh(funds=CALC_FUNDS, log=print) -> dict:
-    from .pipeline import _cap_fx
+    from .pipeline import _cap_fx, _fill_roic
 
     cik_map = edgar.ticker_to_cik()
     names = eh.name_map(json.loads(edgar.TICKER_MAP_CACHE.read_text(encoding="utf-8")))
@@ -389,6 +389,8 @@ def refresh(funds=CALC_FUNDS, log=print) -> dict:
         except Exception as e:
             log(f"[etf] earnings {y}: {type(e).__name__}: {e}")
 
+    with ThreadPoolExecutor(4) as ex:            # operating income from Yahoo where the SEC data has none, as on the Stocks tab
+        lev.update(ex.map(lambda y: (y, _fill_roic(y, lev[y])), [y for y in held if y in lev and (exp[y]["info"] or {}).get("sector") not in FIN]))
     cos = {y: company(exp[y]["info"], lev.get(y), _cap_fx(exp[y]["info"], fx)) for y in held if exp[y]["info"]}
     calc = {"ref_date": today.date().isoformat(), "generated": datetime.now(timezone.utc).isoformat(timespec="seconds"), "funds": {}}
     SERIES_DIR.mkdir(parents=True, exist_ok=True)
@@ -564,7 +566,9 @@ def daily_rows(rows: list[dict], calc: dict, bench: dict | None, day: str) -> li
             f = c.get("fwd") or {}
             o.update(source="foreign" if c.get("foreign") else "calc", trailing_pe=up(c["trailing_pe"]), forward_pe=up(c["forward_pe"]), tr_5y_mean=c.get("mean_5y"),
                      tr_5y_median=c.get("median_5y"), fwd_5y_mean=f.get("mean_5y"), fwd_5y_median=f.get("median_5y"),
-                     since=c.get("since"), coverage=c["coverage"], has_series=c.get("since") is not None, fwd_since=f.get("since"), calc_pe=up(c["trailing_pe"]))
+                     since=c.get("since"), coverage=c["coverage"], has_series=c.get("since") is not None, calc_pe=up(c["trailing_pe"]))
+            if c.get("since"):                   # the page marks 5-year figures that rest on less
+                o["hist_years"] = round((pd.Timestamp(day) - pd.Timestamp(c["since"])).days / 365.25, 1)
             ours, yahoo = o["trailing_pe"], o["yahoo_pe"]
             if ours and yahoo and abs(ours / yahoo - 1) > MAX_GAP:
                 # Usually a few very large one-off losses among the holdings. Neither figure can be trusted alone.
