@@ -1,0 +1,25 @@
+name: ETF history trial (temporary)
+on:
+  push:
+    branches: [claude/project-thread-2okynf]
+    paths: ["trial/etf_trial.py"]
+permissions:
+  contents: write
+concurrency: { group: etf-trial }
+jobs:
+  trial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt
+      - env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: python -u trial/etf_trial.py
+      - if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add trial/results.json && git commit -m "ETF trial results" && git push
