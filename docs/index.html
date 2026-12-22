@@ -25,6 +25,7 @@ h1 { font-size: 20px; margin: 0 0 2px; }
   background: var(--panel); color: var(--text); border: 1px solid var(--line);
   border-radius: 6px; padding: 7px 10px; font: inherit; min-width: 0; }
 .controls label { color: var(--muted); font-size: 13px; display: flex; gap: 6px; align-items: center; }
+#gatehidden { padding: 0 16px 8px; color: var(--muted); font-size: 13px; }
 #count { color: var(--muted); font-size: 13px; margin-left: auto; }
 .wrap { overflow: auto; max-height: calc(100vh - 150px); border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line); }
@@ -45,18 +46,21 @@ tbody tr.chartable { cursor: pointer; }
 tbody tr:hover td { background: var(--panel); }
 tr.benchrow td { font-weight: 600; border-bottom: 2px solid var(--line); background-color: var(--panel); }
 td.ticker { font-weight: 600; }
+.nstag { display: block; width: max-content; margin-top: 2px; padding: 0 4px; border: 1px solid var(--muted); border-radius: 3px;
+  color: var(--muted); font-size: 10px; line-height: 1.4; font-weight: 400; }
 td.name { max-width: 190px; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
 td.est { font-style: italic; }
 .newtag { display: block; width: max-content; margin-top: 2px; padding: 0 4px; border-radius: 3px; background: var(--accent); color: var(--bg);
   font-size: 10px; line-height: 1.4; font-weight: 600; }
 @media (max-width: 600px) { .newtag .long { display: none; } }   /* just "new" on phones: keeps the frozen column narrow */
 .dag { color: var(--muted); font-size: 11px; }
-.legend, .notes { padding: 10px 16px; color: var(--muted); font-size: 13px; }
+.legend, .notes { overflow-wrap: anywhere; padding: 10px 16px; color: var(--muted); font-size: 13px; }
 .notes h2 { font-size: 14px; color: var(--text); margin: 14px 0 6px; }
 .notes.top { padding-bottom: 0; } .notes.top h2 { margin-top: 4px; }
 .notes .g { background: rgba(var(--green), .35); padding: 0 4px; border-radius: 3px; }
 .notes .r { background: rgba(var(--red), .35); padding: 0 4px; border-radius: 3px; }
 .notes ul { margin: 6px 0; padding-left: 20px; }
+#archive { display: flex; flex-wrap: wrap; }   /* long lists of dates wrap instead of widening the page on a phone */
 #archive a { margin-right: 10px; white-space: nowrap; color: var(--accent); }
 dialog { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 10px;
   padding: 14px; width: min(860px, 96vw); }
@@ -72,7 +76,7 @@ button.on { border-color: var(--accent); color: var(--accent); }
 #tip { color: var(--muted); font-size: 13px; min-height: 20px; margin-top: 4px; }
 .key { display: flex; gap: 16px; flex-wrap: wrap; color: var(--muted); font-size: 12px; margin-top: 6px; }
 .key i { display: inline-block; width: 18px; height: 0; border-top: 2px solid; vertical-align: middle; margin-right: 4px; }
-@media (max-width: 600px) { td, th { padding: 6px 7px; } td.name { max-width: 120px; } }
+@media (max-width: 600px) { .nstag .long { display: none; } td, th { padding: 6px 7px; } td.name { max-width: 120px; } }
 </style>
 </head>
 <body>
@@ -100,7 +104,9 @@ button.on { border-color: var(--accent); color: var(--accent); }
     <li><b>Colour bands</b> (green = evidence of quality, red = a flag; most cells stay plain). Shares 3y: green &le; &minus;5%, red &ge; +5%. FCF yield: green &ge; 5%, red &lt; 0.
       FCF yield &minus; SBC: green &ge; 4%, red &lt; 0. ROIC: green &ge; 15%, red &lt; 8% (below the cost of capital). F-score: green &ge; 7, red &le; 4.
       <b>Red flags</b> = how many of those red conditions a stock trips (blank data never counts as a flag); hover for which ones; the ticker turns red at 2 or more.
-      <b>Passes quality gate</b> (filter) needs ALL of ROIC &ge; 12%, FCF yield &minus; SBC &gt; 0, net debt / EBITDA &lt; 3 and F-score &ge; 6; a blank in any of them fails.</li>
+      <b>Passes quality gate</b> (filter) needs ALL of ROIC &ge; 12%, FCF yield &minus; SBC &gt; 0, net debt / EBITDA &lt; 3 and F-score &ge; 6.
+      A stock that clears every measure it has but is missing some is <b>not scored</b>: the filter keeps it in the list with a tag such as
+      <span class="nstag" style="display:inline-block">1 of 4 checked</span> (on a phone, "1 of 4") under the ticker, and counts it separately. A stock that misses any limit, or has none of the four measures (ETFs, banks), is hidden by the filter; a line above the table counts how many of those match your other filters.</li>
     <li><b>FCF yield</b> = (operating cash flow &minus; capex, trailing 12 months, SEC) &divide; market cap; <b>FCF yield &minus; SBC</b> also subtracts stock-based compensation, treating it as a real cost
       (<span class="g">green</span> 5%+, <span class="r">red</span> below 0).</li>
     <li><span class="newtag" style="display:inline-block">new today</span> (on a phone, "new") under a ticker = the stock passes the filters this page opens with (cheaper than all history,
@@ -128,10 +134,11 @@ button.on { border-color: var(--accent); color: var(--accent); }
   <label title="Trailing P/E is below its 5y &amp; 10y mean and median, AND forward P/E is below its 5y &amp; 10y mean and median"><input type="checkbox" id="cheap"> cheaper than all history (trailing &amp; forward)</label>
   <label>max trailing P/E <input type="number" id="maxtr" min="0" step="any" placeholder="any"></label>
   <label>max forward P/E <input type="number" id="maxfwd" min="0" step="any" placeholder="any"></label>
-  <label title="Passes ALL of: ROIC >= 12%, FCF yield after SBC > 0, net debt / EBITDA < 3, F-score >= 6. A blank is skipped, not failed (at least one must be present)."><input type="checkbox" id="gate"> passes quality gate</label>
+  <label title="Passes ALL of: ROIC >= 12%, FCF yield after SBC > 0, net debt / EBITDA < 3, F-score >= 6. Stocks that clear every measure they have but are missing some stay in the list, tagged as not scored."><input type="checkbox" id="gate"> passes quality gate (or not scored)</label>
   <label><input type="checkbox" id="onlyfwd"> only with forward history</label>
   <span id="count"></span>
 </div>
+<div id="gatehidden" hidden></div>
 
 <div class="wrap">
   <table id="t">
@@ -218,9 +225,19 @@ const BANDS = {
   roic:            { label: "ROIC < 8% (below cost of capital)", green: (v) => v >= 15, red: (v) => v < 8 },
   f_score:         { label: "F-score <= 4", green: (v) => v >= 7, red: (v) => v <= 4 },
 };
-// Quality gate: every PRESENT metric must pass; a blank is skipped (exception), but at least one must be present.
+// Quality gate: "pass" = all four metrics present and good; "unscored" = every PRESENT metric is good but some are blank
+// (shown with a tag, counted separately); "fail" = any metric misses its limit; "nodata" = none present. The filter keeps
+// pass and unscored.
 const GATE = [["roic", (v) => v >= 12], ["fcf_yield_sbc", (v) => v > 0], ["net_debt_ebitda", (v) => v < 3], ["f_score", (v) => v >= 6]];
-const passesGate = (r) => GATE.some(([k]) => num(r[k])) && GATE.every(([k, f]) => !num(r[k]) || f(r[k]));
+const GATE_LABELS = { roic: "ROIC", fcf_yield_sbc: "FCF yield − SBC", net_debt_ebitda: "net debt / EBITDA", f_score: "F-score" };
+const gateChecked = (r) => GATE.filter(([k]) => num(r[k]));
+function gateStatus(r) {
+  const have = gateChecked(r);
+  if (!have.length) return "nodata";
+  if (!have.every(([k, f]) => f(r[k]))) return "fail";
+  return have.length === GATE.length ? "pass" : "unscored";
+}
+const passesGate = (r) => ["pass", "unscored"].includes(gateStatus(r));
 const redFlagList = (r) => Object.entries(BANDS).filter(([k, b]) => num(r[k]) && b.red(r[k])).map(([, b]) => b.label);
 
 function addDerived(r) {
@@ -360,9 +377,9 @@ function curColor(r, key) {
   return c ? `linear-gradient(rgba(${c},.45),rgba(${c},.45))` : "";   // gradient keeps the opaque frozen-cell background
 }
 
-function visibleRows() {
+function visibleRows(ignoreGate) {
   const q = $("#q").value.trim().toLowerCase(), sec = $("#sec").value, only = $("#onlyfwd").checked,
-    cheap = $("#cheap").checked, gate = $("#gate").checked;
+    cheap = $("#cheap").checked, gate = $("#gate").checked && !ignoreGate;
   const mt = parseFloat($("#maxtr").value), mf = parseFloat($("#maxfwd").value);
   return rows.filter((r) =>
     (isNaN(mt) || (num(r.trailing_pe) && r.trailing_pe <= mt)) &&
@@ -373,6 +390,11 @@ function visibleRows() {
 
 function render() {
   const list = visibleRows();
+  // Stocks that match every other filter but that the quality filter hides: count them so they are not lost silently.
+  const hid = visibleRows(true).length - list.length, noData = visibleRows(true).filter((r) => gateStatus(r) === "nodata").length;
+  $("#gatehidden").hidden = !$("#gate").checked || !hid;
+  $("#gatehidden").textContent = hid + " more " + (hid === 1 ? "stock matches" : "stocks match") + " your other filters but " + (hid === 1 ? "is" : "are") +
+    " hidden by the quality filter: " + [hid - noData && (hid - noData) + " missed a limit", noData && noData + " had no quality data"].filter(Boolean).join(", ") + ".";
   const col = COLS.find((c) => c.k === sortK);
   list.sort((a, b) => {
     const x = a[sortK], y = b[sortK];
@@ -389,7 +411,9 @@ function render() {
   tb.textContent = "";
   list.forEach((r) => tb.appendChild(buildRow(r)));
   renderBench();
-  $("#count").textContent = list.length + " of " + rows.length + " stocks";
+  const nPass = list.filter((r) => gateStatus(r) === "pass").length;
+  $("#count").textContent = list.length + " of " + rows.length + " stocks" +
+    ($("#gate").checked ? " · " + nPass + " pass, " + (list.length - nPass) + " not scored" : "");
   applyFrozen();
 }
 
@@ -415,6 +439,11 @@ function buildRow(r) {
       if (c.sticky) td.classList.add("sticky");
       if (c.edge) td.classList.add("edge");
       if (c.k === "ticker") td.classList.add("ticker");
+      if (c.k === "ticker" && gateStatus(r) === "unscored") {
+        const s = document.createElement("span"); s.className = "nstag"; s.textContent = gateChecked(r).length + " of " + GATE.length;
+        const w = document.createElement("span"); w.className = "long"; w.textContent = " checked"; s.appendChild(w);   // dropped on phones: keeps the frozen column narrow
+        s.title = "Not scored on quality: no data for " + GATE.filter(([k]) => !num(r[k])).map(([k]) => GATE_LABELS[k]).join(", "); td.appendChild(s);
+      }
       if (c.k === "name") td.classList.add("name");
       if (c.k === "ticker" && r.red_flags >= 2) td.style.backgroundImage = "linear-gradient(rgba(var(--red),.30),rgba(var(--red),.30))";   // 2+ red flags
       if (c.k === "ticker" && r.is_new) {
@@ -582,7 +611,7 @@ async function boot() {
   const secs = [...new Set(rows.map((r) => r.section).filter(Boolean))];
   secs.forEach((s) => { const o = document.createElement("option"); o.value = s; o.textContent = s; $("#sec").appendChild(o); });
   ["#q", "#sec", "#onlyfwd", "#cheap", "#gate", "#maxtr", "#maxfwd"].forEach((s) => $(s).addEventListener("input", render));
-  // Default view: cheaper than all of its own P/E history, trailing P/E <= 30, passes the quality gate.
+  // Default view: cheaper than all of its own P/E history, trailing P/E <= 30, passes the quality gate (or not scored).
   $("#cheap").checked = true;
   $("#maxtr").value = DEFAULT_MAX_TR;
   $("#gate").checked = true;
