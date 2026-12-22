@@ -53,7 +53,11 @@ jobs:
     outputs:
       publish: ${{ steps.commit.outputs.changed == 'true' || steps.check.outputs.behind == 'true' }}
     steps:
+      # Newest commit on the branch, not the one from when this run was requested: a run that queued
+      # behind another must see the table that one just saved, or it rebuilds it and the push is rejected.
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
 
       - uses: actions/setup-python@v5
         with:
