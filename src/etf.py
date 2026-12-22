@@ -35,7 +35,8 @@ OUT = ROOT / "docs" / "data" / "etfs.json"
 SERIES_DIR = ROOT / "docs" / "data" / "series"
 
 CALC_FUNDS = ["SPY", "QQQ", "VTI", "XLK", "XLC", "XLI", "XLE", "XLU", "XLF", "XLRE", "XLY", "XLP", "XLV", "XLB", "SMH", "IGV"]
-HOLDINGS_FROM = {"SPY": "IVV"}  # SPY files no holdings reports of this kind; IVV holds the same S&P 500 index
+# Same index, better reports: SPY files none of this kind (IVV: also the S&P 500), QQQ only since 2026 (QQQM: also the Nasdaq 100).
+HOLDINGS_FROM = {"SPY": "IVV", "QQQ": "QQQM"}
 TOP_N = 500                # largest holdings used per report (VTI holds ~3,500; the top 500 are most of its value)
 EPS_CARRY_WEEKS = 26
 MIN_COVER = 0.80           # share of the fund's value that must have earnings data, else that week is blank
@@ -555,6 +556,8 @@ def daily_rows(rows: list[dict], calc: dict, bench: dict | None, day: str) -> li
         if t == "SPY" and bench:
             o.update({k: bench.get(k) for k in PE_STATS}, source="spy", trailing_pe=bench.get("trailing_pe"),
                      forward_pe=bench.get("forward_pe"), pe_as_of=bench.get("multpl_date"), forward_as_of=bench.get("factset_date"))
+            if ok and o["fwd_5y_median"] is None:        # FactSet gives averages only; our average agrees with theirs
+                o["fwd_5y_median"] = (c.get("fwd") or {}).get("median_5y")
         elif ok:
             up = lambda v: None if v is None else round(v * move, 1)
             f = c.get("fwd") or {}

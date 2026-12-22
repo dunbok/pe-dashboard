@@ -208,14 +208,14 @@ tr.sec td span { position: sticky; left: 10px; }
         proportion to how much the fund owns, then calculate as on the Stocks tab. Colours mean the same too. Holdings come from the fund's own reports to the SEC.</li>
       <li><b>Trailing P/E</b> uses SEC earnings of the last four quarters; companies losing money count as negative. <b>Forward P/E</b> uses the earnings analysts expect over the next 12 months.
         The Stocks tab uses the next fiscal year instead, so its forward P/Es run a little lower.</li>
-      <li><b>&asymp; Forward P/E history</b> is an estimate, as on the Stocks tab: past prices &divide; the adjusted earnings companies went on to report. SPY uses FactSet's published average instead.</li>
+      <li><b>&asymp; Forward P/E history</b> is an estimate, as on the Stocks tab: past prices &divide; the adjusted earnings companies went on to report. SPY uses FactSet's published average instead, with our own median.</li>
       <li><b>EV / EBITDA, FCF yield, ROIC, F-score, Shares 3y, Net debt / EBITDA</b> leave out banks, insurers, card companies, real estate and GM and Ford, so they are blank for XLF and XLRE.
         <b>F-score</b> and <b>Shares 3y</b> are averages of the holdings, weighted by size. <b>Red flags</b> counts the fund's own red cells.</li>
       <li><b>Left out</b>: the 10-year columns, because funds' holdings reports only start in late 2019. SPY's 10-year figures are in the S&amp;P 500 row of the Stocks tab.</li>
       <li><b>Funds of foreign companies</b> (such as EWY and KWEB) use Yahoo's figures for each company, because those companies do not report to the SEC. They have no history.</li>
       <li><b>Blank</b> = less than 80% of the fund has the data. <b>sources disagree</b> = our figure and Yahoo's differ by more than 25%, so it is not shown. <b>not verified</b> = the fund could not be worked out.</li>
       <li>Company figures and holdings are refreshed once a week; the fund's price moves the figures every day in between. SPY's P/E comes from the same sources as the S&amp;P 500 row on the Stocks tab
-        (multpl.com and FactSet), and its other columns from IVV, a fund that holds the same index.</li>
+        (multpl.com and FactSet), and its other columns from the holdings of IVV, a fund on the same index. QQQ's come from QQQM, also the same index, because its reports go back further.</li>
     </ul>
   </div>
 </section>
@@ -286,7 +286,7 @@ function columnGroups(cols) {
 const withEdges = (cols) => { columnGroups(cols).forEach((g) => { g.cols[g.cols.length - 1].edge = true; }); return cols; };   // a line after the last column of each group
 withEdges(COLS);
 // The ETF tab: the same columns without the 10-year ones. Funds' holdings reports only start in late 2019.
-const ETF_COLS = withEdges(COLS.filter((c) => !c.k.includes("10y")).map((c) => ({ ...c, edge: false })));
+const ETF_COLS = withEdges(COLS.filter((c) => !c.k.includes("10y")).map((c) => ({ ...c, edge: false, group: c.group === "Stock" ? "Fund" : c.group })));
 // % difference of current P/E from its own median (negative = cheaper than usual)
 const pctVs = (cur, med) => (typeof cur === "number" && typeof med === "number" && med > 0)
   ? Math.round((cur / med - 1) * 1000) / 10 : null;
