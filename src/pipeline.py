@@ -72,20 +72,32 @@ class Prep:
     notes: list[str] = field(default_factory=list)
 
 
-def _fcf_yield(p) -> float | None:
-    """FCF yield % = SEC trailing free cash flow / Yahoo market cap (USD only; blank otherwise)."""
+def _cap_at(info: dict, price: float | None) -> float | None:
+    """Yahoo's market cap moved to our snapshot price: Yahoo is read before the open, so its cap is at the last close.
+    A gap that looks like a split (2-for-1 or bigger, either way) keeps Yahoo's own cap: a split changes the price,
+    not what the company is worth."""
+    cap, ref = _f(info.get("marketCap")), _f(info.get("regularMarketPrice")) or _f(info.get("currentPrice"))
+    if not cap or cap <= 0:
+        return None
+    if price and ref and 0.55 < price / ref < 1.8:
+        cap *= price / ref
+    return cap
+
+
+def _fcf_yield(p, price: float | None = None) -> float | None:
+    """FCF yield % = SEC trailing free cash flow / market cap at our price (USD only; blank otherwise)."""
     fcf = _f((p.lev or {}).get("fcf_ttm"))
-    cap = _f(p.info.get("marketCap"))
+    cap = _cap_at(p.info, price)
     if fcf is None or not cap or cap <= 0 or p.info.get("financialCurrency", "USD") != "USD":
         return None
     y = fcf / cap * 100
     return round(y, 1) if -100 < y < 100 else None
 
 
-def _fcf_yield_sbc(p) -> float | None:
-    """(SEC FCF - SEC stock-based comp) / Yahoo market cap %: FCF yield after treating SBC as a real cost."""
+def _fcf_yield_sbc(p, price: float | None = None) -> float | None:
+    """(SEC FCF - SEC stock-based comp) / market cap at our price %: FCF yield after treating SBC as a real cost."""
     fcf, sbc = _f((p.lev or {}).get("fcf_ttm")), _f((p.lev or {}).get("sbc_ttm"))
-    cap = _f(p.info.get("marketCap"))
+    cap = _cap_at(p.info, price)
     if fcf is None or sbc is None or not cap or cap <= 0 or p.info.get("financialCurrency", "USD") != "USD":
         return None
     y = (fcf - sbc) / cap * 100
@@ -398,8 +410,8 @@ def finalize(preps: list[Prep], live: dict[str, tuple[float, str]]) -> list[dict
             "ev_ebitda": _r(ev, 1), "ev_src": ev_src, "ev_blank": ev_blank, "ev_note": ev_note,
             "net_debt_ebitda": _r(lev_nd, 1),
             "shares_chg_3y": _f((p.lev or {}).get("shares_chg_3y")),
-            "fcf_yield": _fcf_yield(p),
-            "fcf_yield_sbc": _fcf_yield_sbc(p),
+            "fcf_yield": _fcf_yield(p, price),
+            "fcf_yield_sbc": _fcf_yield_sbc(p, price),
             "roic": _f((p.lev or {}).get("roic")),
             "f_score": (p.lev or {}).get("f_score"),
             "lev_src": lev_src,
