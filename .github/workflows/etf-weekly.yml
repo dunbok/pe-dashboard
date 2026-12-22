@@ -1,0 +1,40 @@
+name: Weekly ETF figures
+
+# Reworks each ETF's P/E, forward P/E and P/E history from its holdings (src/etf.py). Saturday morning, when the daily
+# table is idle. The page picks the new figures up with the next daily table.
+on:
+  schedule:
+    - cron: "23 14 * * 6"
+  workflow_dispatch:
+
+# Shares the daily table's group, so the two can never write at the same time.
+concurrency:
+  group: pe-dashboard
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  etf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Work out ETF figures
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: python -u -m src.etf
+      - name: Commit data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/etf_calc.json docs/data/series
+          git diff --cached --quiet || (git commit -m "Weekly ETF figures $(TZ=America/New_York date +'%Y-%m-%d')" && git push)

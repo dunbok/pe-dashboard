@@ -1,0 +1,507 @@
+{
+ "ref_date": "2026-12-18",
+ "generated": "2026-12-22T02:12:22+00:00",
+ "funds": {
+  "QQQ": {
+   "ref_price": 677.9,
+   "trailing_pe": 27.18,
+   "forward_pe": 18.26,
+   "forward_fy1_check": 21.22,
+   "coverage": 94.0,
+   "forward_coverage": 99.7,
+   "holdings_date": "2026-09-30",
+   "reports": 4,
+   "mean_5y": null,
+   "median_5y": null,
+   "mean_all": 35.2,
+   "median_all": 35.9,
+   "since": "2026-01-02",
+   "missing": [
+    [
+     "SPCX",
+     2.7
+    ],
+    [
+     "SHOP",
+     0.8
+    ],
+    [
+     "MNST",
+     0.3
+    ],
+    [
+     "?Warner Bros. Discovery, Inc.",
+     0.3
+    ],
+    [
+     "ABNB",
+     0.3
+    ],
+    [
+     "NXPI",
+     0.3
+    ]
+   ],
+   "missing_forward": [
+    [
+     "?Warner Bros. Discovery, Inc.",
+     0.3
+    ]
+   ]
+  },
+  "VTI": {
+   "ref_price": 359.8,
+   "trailing_pe": 23.81,
+   "forward_pe": 17.58,
+   "forward_fy1_check": 19.48,
+   "coverage": 89.3,
+   "forward_coverage": 90.4,
+   "holdings_date": "2026-09-30",
+   "reports": 29,
+   "mean_5y": 26.3,
+   "median_5y": 26.9,
+   "mean_all": 26.3,
+   "median_all": 26.9,
+   "since": "2021-12-31",
+   "missing": [
+    [
+     "?BlackRock Funding Inc/DE",
+     0.2
+    ],
+    [
+     "FCX",
+     0.1
+    ],
+    [
+     "SPCX",
+     0.1
+    ],
+    [
+     "?Warner Bros Discovery Inc",
+     0.1
+    ],
+    [
+     "ABNB",
+     0.1
+    ],
+    [
+     "KKR",
+     0.1
+    ]
+   ],
+   "missing_forward": [
+    [
+     "?BlackRock Funding Inc/DE",
+     0.2
+    ],
+    [
+     "?Warner Bros Discovery Inc",
+     0.1
+    ],
+    [
+     "?Falcon Topco Inc",
+     0.1
+    ],
+    [
+     "?Kenvue Inc",
+     0.0
+    ],
+    [
+     "?Hartford Financial Services Group Inc/The",
+     0.0
+    ],
+    [
+     "?Zoom Video Communications Inc",
+     0.0
+    ]
+   ]
+  },
+  "XLK": {
+   "ref_price": 168.27,
+   "trailing_pe": 26.98,
+   "forward_pe": 16.3,
+   "forward_fy1_check": 19.46,
+   "coverage": 99.5,
+   "forward_coverage": 100.0,
+   "holdings_date": "2026-09-30",
+   "reports": 29,
+   "mean_5y": 35.8,
+   "median_5y": 36.7,
+   "mean_all": 34.6,
+   "median_all": 34.9,
+   "since": "2019-10-04",
+   "missing": [
+    [
+     "NXPI",
+     0.3
+    ],
+    [
+     "VRSN",
+     0.1
+    ]
+   ],
+   "missing_forward": []
+  },
+  "XLC": {
+   "ref_price": 113.99,
+   "trailing_pe": 18.24,
+   "forward_pe": 14.8,
+   "forward_fy1_check": 15.66,
+   "coverage": 94.3,
+   "forward_coverage": 94.3,
+   "holdings_date": "2026-09-30",
+   "reports": 29,
+   "mean_5y": 23.0,
+   "median_5y": 23.1,
+   "mean_all": 23.0,
+   "median_all": 23.1,
+   "since": "2021-12-31",
+   "missing": [
+    [
+     "?Warner Bros Discovery Inc",
+     5.0
+    ],
+    [
+     "?Paramount Skydance Corp",
+     0.7
+    ]
+   ],
+   "missing_forward": [
+    [
+     "?Warner Bros Discovery Inc",
+     5.0
+    ],
+    [
+     "?Paramount Skydance Corp",
+     0.7
+    ]
+   ]
+  },
+  "XLI": {
+   "ref_price": 165.98,
+   "trailing_pe": 26.71,
+   "forward_pe": 21.55,
+   "forward_fy1_check": 24.74,
+   "coverage": 99.1,
+   "forward_coverage": 100.0,
+   "holdings_date": "2026-09-30",
+   "reports": 29,
+   "mean_5y": 26.8,
+   "median_5y": 26.9,
+   "mean_all": 30.2,
+   "median_all": 27.5,
+   "since": "2019-10-04",
+   "missing": [
+    [
+     "HONA",
+     0.9
+    ]
+   ],
+   "missing_forward": []
+  },
+  "XLE": {
+   "ref_price": 60.05,
+   "trailing_pe": 13.02,
+   "forward_pe": 11.75,
+   "forward_fy1_check": 10.49,
+   "coverage": 98.6,
+   "forward_coverage": 100.0,
+   "holdings_date": "2026-09-30",
+   "reports": 29,
+   "mean_5y": 14.5,
+   "median_5y": 13.4,
+   "mean_all": 14.7,
+   "median_all": 13.6,
+   "since": "2020-04-03",
+   "missing": [
+    [
+     "HAL",
+     1.4
+    ]
+   ],
+   "missing_forward": []
+  },
+  "XLU": {
+   "ref_price": 42.97,
+   "trailing_pe": 20.12,
+   "forward_pe": 16.69,
+   "forward_fy1_check": 17.87,
+   "coverage": 95.8,
+   "forward_coverage": 99.1,
+   "holdings_date": "2026-09-30",
+   "reports": 29,
+   "mean_5y": 22.5,
+   "median_5y": 21.9,
+   "mean_all": 23.3,
+   "median_all": 22.4,
+   "since": "2019-10-04",
+   "missing": [
+    [
+     "EXC",
+     3.4
+    ],
+    [
+     "?AES Corp/The",
+     0.9
+    ]
+   ],
+   "missing_forward": [
+    [
+     "?AES Corp/The",
+     0.9
+    ]
+   ]
+  },
+  "XLF": {
+   "ref_price": 54.91,
+   "trailing_pe": 16.09,
+   "forward_pe": 14.19,
+   "forward_fy1_check": 15.2,
+   "coverage": 98.7,
+   "forward_coverage": 100.0,
+   "holdings_date": "2026-09-30",
+   "reports": 29,
+   "mean_5y": 16.4,
+   "median_5y": 17.1,
+   "mean_all": 15.6,
+   "median_all": 16.3,
+   "since": "2019-10-04",
+   "missing": [
+    [
+     "KKR",
+     0.8
+    ],
+    [
+     "ARES",
+     0.3
+    ],
+    [
+     "ERIE",
+     0.1
+    ]
+   ],
+   "missing_forward": []
+  },
+  "XLRE": {
+   "ref_price": 44.3,
+   "trailing_pe": 35.42,
+   "forward_pe": 36.04,
+   "forward_fy1_check": 39.41,
+   "coverage": 96.8,
+   "forward_coverage": 100.0,
+   "holdings_date": "2026-09-30",
+   "reports": 29,
+   "mean_5y": 41.4,
+   "median_5y": 39.7,
+   "mean_all": 43.2,
+   "median_all": 41.6,
+   "since": "2020-10-02",
+   "missing": [
+    [
+     "KIM",
+     1.8
+    ],
+    [
+     "REG",
+     1.4
+    ]
+   ],
+   "missing_forward": []
+  },
+  "XLY": {
+   "ref_price": 117.67,
+   "trailing_pe": 28.38,
+   "forward_pe": 22.92,
+   "forward_fy1_check": 23.28,
+   "coverage": 97.7,
+   "forward_coverage": 100.0,
+   "holdings_date": "2026-09-30",
+   "reports": 29,
+   "mean_5y": 30.6,
+   "median_5y": 29.4,
+   "mean_all": 34.6,
+   "median_all": 30.3,
+   "since": "2019-10-04",
+   "missing": [
+    [
+     "ABNB",
+     1.9
+    ],
+    [
+     "LEN",
+     0.4
+    ]
+   ],
+   "missing_forward": []
+  },
+  "XLP": {
+   "ref_price": 89.14,
+   "trailing_pe": 27.15,
+   "forward_pe": 20.26,
+   "forward_fy1_check": 21.06,
+   "coverage": 88.8,
+   "forward_coverage": 97.8,
+   "holdings_date": "2026-09-30",
+   "reports": 29,
+   "mean_5y": 26.3,
+   "median_5y": 25.6,
+   "mean_all": 26.4,
+   "median_all": 25.8,
+   "since": "2019-10-04",
+   "missing": [
+    [
+     "MNST",
+     3.9
+    ],
+    [
+     "SYY",
+     2.5
+    ],
+    [
+     "?Kenvue Inc",
+     2.2
+    ],
+    [
+     "HSY",
+     1.5
+    ],
+    [
+     "STZ",
+     1.1
+    ]
+   ],
+   "missing_forward": [
+    [
+     "?Kenvue Inc",
+     2.2
+    ]
+   ]
+  },
+  "XLV": {
+   "ref_price": 178.04,
+   "trailing_pe": 34.24,
+   "forward_pe": 18.45,
+   "forward_fy1_check": 22.3,
+   "coverage": 99.8,
+   "forward_coverage": 99.8,
+   "holdings_date": "2026-09-30",
+   "reports": 29,
+   "mean_5y": 29.3,
+   "median_5y": 28.4,
+   "mean_all": 28.9,
+   "median_all": 28.0,
+   "since": "2019-10-04",
+   "missing": [
+    [
+     "?Bio-Techne Corp",
+     0.2
+    ]
+   ],
+   "missing_forward": [
+    [
+     "?Bio-Techne Corp",
+     0.2
+    ]
+   ]
+  },
+  "XLB": {
+   "ref_price": 48.96,
+   "trailing_pe": 37.32,
+   "forward_pe": 15.11,
+   "forward_fy1_check": 16.56,
+   "coverage": 90.0,
+   "forward_coverage": 100.0,
+   "holdings_date": "2026-09-30",
+   "reports": 29,
+   "mean_5y": 26.7,
+   "median_5y": 24.8,
+   "mean_all": 29.9,
+   "median_all": 29.0,
+   "since": "2019-10-04",
+   "missing": [
+    [
+     "FCX",
+     5.6
+    ],
+    [
+     "CRH",
+     4.4
+    ]
+   ],
+   "missing_forward": []
+  },
+  "SMH": {
+   "ref_price": 470.61,
+   "trailing_pe": 28.79,
+   "forward_pe": 12.89,
+   "forward_fy1_check": 18.42,
+   "coverage": 94.6,
+   "forward_coverage": 100.0,
+   "holdings_date": "2026-09-30",
+   "reports": 29,
+   "mean_5y": 40.2,
+   "median_5y": 43.5,
+   "mean_all": 36.8,
+   "median_all": 33.7,
+   "since": "2019-10-04",
+   "missing": [
+    [
+     "SKHY",
+     4.4
+    ],
+    [
+     "NXPI",
+     1.0
+    ]
+   ],
+   "missing_forward": []
+  },
+  "IGV": {
+   "ref_price": 104.43,
+   "trailing_pe": 124.76,
+   "forward_pe": 24.07,
+   "forward_fy1_check": 32.68,
+   "coverage": 98.2,
+   "forward_coverage": 99.9,
+   "holdings_date": "2026-09-30",
+   "reports": 29,
+   "mean_5y": 76.4,
+   "median_5y": 76.0,
+   "mean_all": 76.4,
+   "median_all": 76.0,
+   "since": "2022-07-01",
+   "missing": [
+    [
+     "TEAM",
+     1.0
+    ],
+    [
+     "DSGX",
+     0.2
+    ],
+    [
+     "BB",
+     0.2
+    ],
+    [
+     "YOU",
+     0.1
+    ],
+    [
+     "CLSK",
+     0.1
+    ],
+    [
+     "?LiveRamp Holdings, Inc.",
+     0.1
+    ]
+   ],
+   "missing_forward": [
+    [
+     "?LiveRamp Holdings, Inc.",
+     0.1
+    ]
+   ]
+  }
+ }
+}

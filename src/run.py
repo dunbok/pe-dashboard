@@ -74,6 +74,11 @@ def main() -> int:
             benchmark.run(asof, forced=forced)
         except Exception as e:
             print(f"[benchmark] skipped: {type(e).__name__}: {e}")
+        try:                                    # ETF section (after the benchmark: SPY reuses its figures)
+            from . import etf
+            etf.daily(rows, asof, forced=forced)
+        except Exception as e:
+            print(f"[etf] skipped: {type(e).__name__}: {e}")
     return 0
 
 

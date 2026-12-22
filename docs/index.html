@@ -84,6 +84,19 @@ button.on { border-color: var(--accent); color: var(--accent); }
 #tip { color: var(--muted); font-size: 13px; min-height: 20px; margin-top: 4px; }
 .key { display: flex; gap: 16px; flex-wrap: wrap; color: var(--muted); font-size: 12px; margin-top: 6px; }
 .key i { display: inline-block; width: 18px; height: 0; border-top: 2px solid; vertical-align: middle; margin-right: 4px; }
+.tabs { display: flex; gap: 8px; padding: 6px 16px 4px; }
+.tabs button { padding: 9px 16px; }
+[hidden] { display: none !important; }
+#etfs table { min-width: 0; width: 100%; max-width: 760px; }
+#etfs th { position: static; cursor: default; white-space: normal; vertical-align: bottom; }
+#etfs td { padding: 9px 10px; }
+#etfs td.fund b { display: block; }
+#etfs td small { display: block; color: var(--muted); font-size: 12px; white-space: normal; }
+#etfs td.none { color: var(--muted); font-size: 12px; white-space: normal; }
+#etfs tr.sec td { text-align: left; background: var(--panel); color: var(--muted); font-size: 12px; font-weight: 600; padding: 5px 10px; }
+#etfs tbody tr { cursor: pointer; } #etfs tbody tr.sec { cursor: default; }
+#ddetail { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+@media (max-width: 600px) { #etfs th, #etfs td { padding-left: 6px; padding-right: 6px; } #etfs th:first-child, #etfs td:first-child { padding-left: 14px; } }
 @media (max-width: 600px) { .nstag .long { display: none; } td, th { padding: 6px 7px; } td.name { max-width: 120px; } }
 </style>
 </head>
@@ -93,6 +106,11 @@ button.on { border-color: var(--accent); color: var(--accent); }
   <div id="updated">Loading&hellip;</div>
 </header>
 
+<div class="tabs" id="tabs" hidden>
+  <button id="tabstocks" class="on" aria-pressed="true">Stocks</button><button id="tabetfs" aria-pressed="false">ETFs</button>
+</div>
+
+<div id="stocks">
 <section class="notes top">
   <h2>Data notes</h2>
   <ul>
@@ -139,7 +157,9 @@ button.on { border-color: var(--accent); color: var(--accent); }
   </ul>
 </section>
 
+</div>
 <div id="stale" hidden style="margin:8px 16px;padding:8px 12px;border:1px solid rgba(var(--red),.6);border-radius:6px;font-size:13px;font-weight:600"></div>
+<div id="stocks2">
 <details id="health" hidden style="margin:8px 16px;padding:8px 12px;border:1px solid rgba(var(--red),.6);border-radius:6px;font-size:13px"><summary></summary><ul></ul></details>
 
 <div class="controls">
@@ -172,6 +192,33 @@ button.on { border-color: var(--accent); color: var(--accent); }
   Green = cheaper than that median, red = more expensive.
 </div>
 
+</div>
+
+<section id="etfs" hidden>
+  <div class="legend">Tap a fund for its price, sources and P/E chart. The stock filters do not apply here.</div>
+  <table>
+    <thead><tr><th class="left">Fund</th><th>P/E now</th><th>P/E vs 5-year average</th><th>Forward P/E</th></tr></thead>
+    <tbody id="etfbody"></tbody>
+  </table>
+  <div class="notes">
+    <h2>Where these numbers come from</h2>
+    <ul>
+      <li><b>P/E now</b> = what all the fund's holdings are worth &divide; what they earned over the last four quarters. Worked out here from the
+        fund's own holdings reports to the SEC and each company's SEC earnings. Companies losing money count as negative earnings.</li>
+      <li><b>P/E vs 5-year average</b> compares that with the same calculation for every week of the last five years.
+        <span class="g">Green</span> = cheaper than its average, <span class="r">red</span> = more expensive.</li>
+      <li><b>Forward P/E</b> uses the earnings analysts expect over the next 12 months. There is no free record of past forward P/Es for funds,
+        so this page saves its own from now on. SPY is the exception: FactSet publishes its 5- and 10-year averages.</li>
+      <li>Earnings and holdings are refreshed once a week; the fund's price moves the figures every day in between.
+        Figures are blank when earnings data covers less than 80% of the fund.</li>
+      <li><b>SPY</b> uses the same sources as the S&amp;P 500 row on the Stocks page (multpl.com and FactSet).</li>
+      <li><b>sources disagree</b>: our P/E and Yahoo's differ by more than 25%, so neither is shown. Tap the fund to see both.</li>
+      <li><b>not verified</b>: funds holding mostly foreign companies. The only free figure is Yahoo's, and it could not be confirmed
+        (for South Korea it was far from the fund manager's own number), so it is left out.</li>
+    </ul>
+  </div>
+</section>
+
 <section class="notes">
   <h2>Past days</h2>
   <div id="archive">Loading&hellip;</div>
@@ -187,11 +234,12 @@ button.on { border-color: var(--accent); color: var(--accent); }
   </div>
   <svg id="chart" viewBox="0 0 800 340" role="img" aria-label="P/E history chart"></svg>
   <div id="tip">&nbsp;</div>
+  <p id="ddetail" hidden></p>
   <div class="key">
     <span><i style="border-color:var(--trail)"></i>Trailing P/E</span>
-    <span><i style="border-color:var(--fwd)"></i>&asymp; Forward P/E (estimate)</span>
+    <span class="stockkey"><i style="border-color:var(--fwd)"></i>&asymp; Forward P/E (estimate)</span>
     <span><i style="border-top-style:dashed;border-color:var(--muted)"></i>5y median</span>
-    <span><i style="border-top-style:dotted;border-color:var(--muted)"></i>10y median</span>
+    <span class="stockkey"><i style="border-top-style:dotted;border-color:var(--muted)"></i>10y median</span>
   </div>
 </dialog>
 
@@ -537,9 +585,60 @@ function applyFrozen() {
 }
 window.addEventListener("resize", applyFrozen);
 
+/* ---------- ETF section ---------- */
+let ETFS = [];
+function showTab(etf) {
+  ["#stocks", "#stocks2"].forEach((s) => { $(s).hidden = etf; });
+  $("#etfs").hidden = !etf;
+  [["#tabstocks", !etf], ["#tabetfs", etf]].forEach(([s, on]) => { $(s).classList.toggle("on", on); $(s).setAttribute("aria-pressed", on); });
+  if (!etf) applyFrozen();
+}
+function etfDetail(r) {
+  const price = "Price " + nf0.format(r.price) + ". ", d = (x) => x || "unknown date";
+  if (r.source === "calc") return price + "Calculated from holdings reported for " + d(r.holdings_date) + " and earnings as of " + d(r.as_of) +
+    "; earnings data covers " + r.coverage + "% of the fund. History starts " + d(r.since) + ".";
+  if (r.source === "spy") return price + "P/E: multpl.com, read " + d(r.as_of) + ". Forward P/E: FactSet, " + d(r.forward_as_of) +
+    (num(r.fwd_mean) ? "; its 5-year average is " + r.fwd_mean + " and its 10-year average " + r.fwd_10y_mean : "") + ".";
+  if (r.source === "disagree") return price + "No P/E shown: our calculation (" + r.calc_pe + ") and Yahoo's figure (" + r.yahoo_pe +
+    ") are too far apart, usually because a few holdings had very large one-off losses. The forward P/E is not affected by those.";
+  if (r.source === "stale") return price + "P/E is blank because the weekly calculation is out of date.";
+  return price + "No P/E shown: this fund mostly holds foreign companies, and Yahoo's figure" + (num(r.yahoo_pe) ? " (" + r.yahoo_pe + ")" : "") + " could not be confirmed.";
+}
+function renderEtfs() {
+  const tb = $("#etfbody"); tb.textContent = ""; let sec = null;
+  const add = (tr, cls, text, small) => { const td = document.createElement("td"); td.className = cls; td.textContent = text;
+    if (small) { const s = document.createElement("small"); s.textContent = small; td.appendChild(s); } tr.appendChild(td); return td; };
+  ETFS.forEach((r) => {
+    if (r.section !== sec) { sec = r.section; const h = document.createElement("tr"); h.className = "sec"; add(h, "", sec || "").colSpan = 4; tb.appendChild(h); }
+    const tr = document.createElement("tr"), blank = r.source === "unverified" ? "not verified" : r.source === "disagree" ? "sources disagree" : "no data";
+    const f = add(tr, "left fund", ""), b = document.createElement("b"); b.textContent = r.ticker; f.appendChild(b);
+    const n = document.createElement("small"); n.textContent = ETF_NAMES[r.ticker] || r.name || ""; f.appendChild(n);
+    add(tr, num(r.trailing_pe) ? "" : "none", num(r.trailing_pe) ? r.trailing_pe.toFixed(1) : blank);
+    const v = pctVs(r.trailing_pe, r.tr_mean);
+    const c = add(tr, num(v) ? "" : "none", num(v) ? (v > 0 ? "+" : "") + Math.round(v) + "%" : ["unverified", "disagree"].includes(r.source) ? "" : r.since && r.source === "calc" ? "history from " + r.since.slice(0, 4) : "no data", num(v) ? "average " + r.tr_mean.toFixed(1) : "");
+    c.style.background = pctColor(v);
+    const fv = pctVs(r.forward_pe, r.fwd_mean);
+    add(tr, num(r.forward_pe) ? "" : "none", num(r.forward_pe) ? r.forward_pe.toFixed(1) : r.source === "unverified" ? "" : "no data",
+      num(fv) ? (fv > 0 ? "+" : "") + Math.round(fv) + "% vs 5y" : "").style.background = pctColor(fv);
+    tr.addEventListener("click", () => openChart({ ...r, isEtf: true, tr_5y_median: r.tr_median, tr_10y_median: null, fwd_5y_median: null, fwd_10y_median: null }));
+    tb.appendChild(tr);
+  });
+}
+const ETF_NAMES = { SPY: "S&P 500", QQQ: "Nasdaq 100", VTI: "Total US market", VXUS: "World outside the US", XLK: "Technology", XLC: "Communication",
+  XLI: "Industrials", XLE: "Energy", XLU: "Utilities", XLF: "Financials", XLRE: "Real estate", XLY: "Consumer discretionary", XLP: "Consumer staples",
+  XLV: "Health care", XLB: "Materials", EWY: "South Korea", KWEB: "China internet", DRAM: "Memory chips", SMH: "Semiconductors",
+  HUMN: "Humanoid robots", IGV: "Software", URNM: "Uranium miners" };
+$("#tabstocks").addEventListener("click", () => showTab(false));
+$("#tabetfs").addEventListener("click", () => showTab(true));
+
 /* ---------- chart ---------- */
 async function openChart(r) {
   current = r;
+  $("#ddetail").hidden = !r.isEtf; $("#ddetail").textContent = r.isEtf ? etfDetail(r) : "";
+  document.querySelectorAll(".stockkey").forEach((k) => { k.hidden = !!r.isEtf; });
+  const plain = r.isEtf && !r.has_series;      // a fund without history: details only
+  $("#chart").style.display = plain ? "none" : ""; $("#dlg .key").hidden = plain; $("#r5").hidden = $("#r10").hidden = plain;
+  if (plain) { series = null; $("#dtitle").textContent = r.ticker; $("#dsub").textContent = r.name || ""; $("#tip").textContent = ""; $("#dlg").showModal(); return; }
   $("#dtitle").textContent = r.ticker;
   $("#dsub").textContent = r.name || "";
   $("#tip").textContent = "Loading…";
@@ -631,6 +730,15 @@ async function boot() {
       s.textContent = "Stale data: this snapshot is from " + DATA.date + ", but the last trading day was " + expected + ". Prices and P/Es may be out of date.";
     }
   } catch (e) {}
+  try {      // ETFs get their own section; without etfs.json they simply stay in the stock table
+    const res = await fetch("data/etfs.json", { cache: "no-store" });
+    const e = res.ok ? await res.json() : null;
+    if (e && e.date === DATA.date && e.rows.length) {
+      ETFS = e.rows; const own = new Set(ETFS.map((r) => r.ticker));
+      rows = rows.filter((r) => !own.has(r.ticker));
+      renderEtfs(); $("#tabs").hidden = false;
+    }
+  } catch (e) {}
   rows.forEach(addDerived);
   try {
     const b = await (await fetch("data/benchmark.json", { cache: "no-store" })).json();
@@ -648,7 +756,7 @@ async function boot() {
     if (DATA.generated) built = "  ·  built at " + new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "2-digit",
       minute: "2-digit", hour12: false, month: "short", day: "numeric" }).format(new Date(DATA.generated)) + " ET";
   } catch (e) { built = ""; }
-  $("#updated").textContent = "Prices as of " + DATA.asof + built +"  ·  " + DATA.count + " stocks" +
+  $("#updated").textContent = "Prices as of " + DATA.asof + built +"  ·  " + rows.length + " stocks" + (ETFS.length ? " and " + ETFS.length + " ETFs" : "") +
     (DATA.session === "close" ? "  ·  after-close table" : "") +
     (DATA.forced ? "  ·  TEST RUN (not a real snapshot)" : "");
   const secs = [...new Set(rows.map((r) => r.section).filter(Boolean))];
