@@ -143,6 +143,8 @@ button.on { border-color: var(--accent); color: var(--accent); }
       <b>Passes quality gate</b> (filter) needs ALL of ROIC &ge; 12%, FCF yield &minus; SBC &gt; 0, net debt / EBITDA &lt; 3 and F-score &ge; 6.
       A stock that clears every measure it has but is missing some is <b>not scored</b>: the filter keeps it in the list with a tag such as
       <span class="nstag" style="display:inline-block">1 of 4 checked</span> (on a phone, "1 of 4") under the ticker, and counts it separately. A stock that misses any limit, or has none of the four measures (ETFs, banks), is hidden by the filter; a line above the table counts how many of those match your other filters.</li>
+    <li><b>ROIC</b> = operating income after tax &divide; (net debt + equity), SEC filings. Where a company's SEC data has no up-to-date operating income (e.g. GE, ETN, LLY),
+      that one input comes from Yahoo. SEC figures a company has stopped updating are never used: the cell falls back to Yahoo or stays blank.</li>
     <li><b>FCF yield</b> = (operating cash flow &minus; capex, trailing 12 months, SEC) &divide; market cap; <b>FCF yield &minus; SBC</b> also subtracts stock-based compensation, treating it as a real cost
       (<span class="g">green</span> 5%+, <span class="r">red</span> below 0).</li>
     <li><span class="newtag" style="display:inline-block">new today</span> (on a phone, "new") under a ticker = the stock passes the filters this page opens with (cheaper than all history,
@@ -150,6 +152,8 @@ button.on { border-color: var(--accent); color: var(--accent); }
       is used and the tag names its date. The tag stays the same when you change the filters.</li>
     <li><b>n/m</b> = not meaningful: a P/E or EV / EBITDA above 200 (earnings are tiny, so the ratio says nothing). It is treated as blank in colours,
       filters and the "vs median" columns; hover the cell to see the raw number.</li>
+    <li><b>only 2.8y</b> under a 5y or 10y figure = the stock has not traded that long, so the figure covers just that many years. A newly listed
+      stock's "history" says little about whether it is cheap. The filters still use these figures.</li>
     <li>5y/10y statistics are shown only when at least 80% of trading days in the window have a valid P/E.
       A mean is left blank when a spell of near-zero earnings blew it up (above 500, or more than 4.5 times its own median); the median is still shown.</li>
     <li>Fwd P/E is price &divide; Yahoo consensus EPS for the next fiscal year. Every day's real value is saved, so real history replaces the approximation over time.</li>
@@ -382,6 +386,12 @@ function pctColor(v) {
 }
 
 const num = (v) => typeof v === "number" && isFinite(v);
+
+// 5y/10y P/E figures of a stock that has traded for less than that: the years they really rest on, e.g. "0.5y". Else null.
+function shortHistory(r, k) {
+  const m = /^(?:tr|fwd)_(5|10)y_(?:mean|median)$/.exec(k);
+  return m && num(r[k]) && num(r.hist_years) && r.hist_years < m[1] - 0.2 ? r.hist_years.toFixed(1) + "y" : null;
+}
 const TR_STATS = ["tr_5y_mean", "tr_5y_median", "tr_10y_mean", "tr_10y_median"];
 const FWD_STATS = ["fwd_5y_mean", "fwd_5y_median", "fwd_10y_mean", "fwd_10y_median"];
 
@@ -539,6 +549,11 @@ function buildRow(r) {
         s.title = "Passes the default filters now; " + (r.was_listed ? "did not on " : "was not in the table on ") + shortDate(PREV_DATE); td.appendChild(s);
       }
       if (c.est) td.classList.add("est");
+      const short = shortHistory(r, c.k);
+      if (short) {        // visible text, because a phone has no hover
+        const s = document.createElement("small"); s.className = "when"; s.textContent = "only " + short; td.appendChild(s);
+        td.title = "The price history starts only " + short.replace("y", "") + " years ago, so this figure covers less than its label says";
+      }
       if (BANDS[c.k]) { if (num(v)) td.style.background = BANDS[c.k].red(v) ? "rgba(var(--red),.35)" : BANDS[c.k].green(v) ? "rgba(var(--green),.30)" : ""; }
       else if (c.k === "red_flags") { td.title = redFlagList(r).join("; ") || "no red flags among the available data"; if (v >= 2) td.style.background = "rgba(var(--red),.35)"; }
       else if (c.type === "pct" && !c.plain) td.style.background = pctColor(v);

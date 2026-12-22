@@ -39,6 +39,7 @@ COLUMNS = [
     "ma20_pct", "ma20_peak_pct", "ma20_peak_date", "ma20_since", "ma20_blank",
     "ev_ebitda", "ev_src", "ev_blank", "ev_note",
     "net_debt_ebitda", "shares_chg_3y", "fcf_yield", "fcf_yield_sbc", "roic", "f_score", "lev_src", "lev_note", "note",
+    "hist_years",
 ]
 # net debt / EBITDA is meaningless for banks, insurers and REITs
 LEVERAGE_SKIP_SECTORS = {"Financial Services", "Real Estate"}
@@ -189,6 +190,36 @@ def _info(sym: str) -> dict:
     return {}
 
 
+def yahoo_ebit_ttm(sym: str, balance_date: str) -> float | None:
+    """Operating income over the last 4 quarters from Yahoo; None unless they are 4 in a row ending with our balance sheet."""
+    import yfinance as yf
+
+    df = yf.Ticker(sym).get_income_stmt(freq="quarterly")
+    if df is None or "OperatingIncome" not in df.index:
+        return None
+    s = df.loc["OperatingIncome"].dropna().sort_index().iloc[-4:]
+    ends = [pd.Timestamp(x) for x in s.index]
+    if len(s) < 4 or not all(80 <= (b - a).days <= 100 for a, b in zip(ends, ends[1:])):
+        return None
+    return float(s.sum()) if abs((ends[-1] - pd.Timestamp(balance_date)).days) <= 20 else None
+
+
+def _fill_roic(sym: str, lev: dict | None, ebit_lookup=None) -> dict | None:
+    """ROIC for companies whose SEC data has no up-to-date operating income (GE, ETN, LLY): Yahoo's operating income,
+    everything else from the SEC. The saved file is not changed."""
+    if not lev or lev.get("roic") is not None or not lev.get("invested") or lev.get("roic_note") != "no equity/EBIT data":
+        return lev
+    try:
+        ebit = (ebit_lookup or yahoo_ebit_ttm)(sym, lev["balance_date"])
+    except Exception:
+        return lev
+    if ebit is None:
+        return lev
+    lev = dict(lev)
+    leverage.set_roic(lev, ebit)
+    return lev
+
+
 def prepare(symbols: list[watchlist.Symbol], log=print) -> list[Prep]:
     ysyms = [s.yahoo for s in symbols]
     cik_map = edgar.ticker_to_cik()
@@ -258,7 +289,8 @@ def prepare(symbols: list[watchlist.Symbol], log=print) -> list[Prep]:
         if e and e.get("facts") and not e.get("foreign") and not p.empty:
             gaapq = build_quarters(adjust_for_splits(e["facts"], prices.splits(p), p["Close"]))
         fw = forward_pe(y, p["Close"], av_mod.load(y), gaapq, _f(info.get("forwardEps")),
-                        _f(info.get("trailingEps"))) if not p.empty else \
+                        _f(info.get("trailingEps")), us_filer=bool(e and e.get("currency") == "USD" and not e.get("foreign")),
+                        splits=prices.splits(p)) if not p.empty else \
             {"source": None, "pe_series": None, "pe_5y": {}, "pe_10y": {}, "note": "no price history"}
         lev = None
         if info.get("sector") in LEVERAGE_SKIP_SECTORS:
@@ -269,6 +301,7 @@ def prepare(symbols: list[watchlist.Symbol], log=print) -> list[Prep]:
             except Exception as ex:
                 log(f"  leverage {y}: {type(ex).__name__}: {ex} (using cache)")
                 lev = leverage.cached(y)
+            lev = _fill_roic(y, lev)
         out.append(Prep(s, info, e, p, tr, fw, lev, _cap_fx(info, fx), notes[y], peaks.get(y)))
     return out
 
@@ -427,10 +460,18 @@ def finalize(preps: list[Prep], live: dict[str, tuple[float, str]], asof: dateti
             "lev_src": lev_src,
             "lev_note": lev_note,
             "note": "; ".join(notes) or None,
+            "hist_years": _hist_years(p.px, day),
             "_fwd_eps": _f(info.get("forwardEps")),
             "_lev_yahoo": lev_y,
         })
     return rows
+
+
+def _hist_years(px: pd.DataFrame, day) -> float | None:
+    """Years of price history behind the 5y/10y P/E figures (the page marks figures that rest on less than their label)."""
+    if px.empty:
+        return None
+    return round((pd.Timestamp(day) - px.index.min()).days / 365.25, 1)
 
 
 def _series_file(p: Prep, outdir) -> bool:
