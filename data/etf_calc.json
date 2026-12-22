@@ -1,21 +1,142 @@
 {
- "ref_date": "2026-12-18",
- "generated": "2026-12-22T02:12:22+00:00",
+ "ref_date": "2026-12-21",
+ "generated": "2026-12-22T16:44:38+00:00",
  "funds": {
+  "SPY": {
+   "ref_price": 731.48,
+   "trailing_pe": 23.12,
+   "forward_pe": 17.33,
+   "forward_fy1_check": 19.07,
+   "coverage": 98.2,
+   "forward_coverage": 99.3,
+   "holdings_date": "2026-09-30",
+   "reports": 29,
+   "mean_5y": 25.7,
+   "median_5y": 26.3,
+   "mean_all": 26.7,
+   "median_all": 26.6,
+   "since": "2019-10-04",
+   "fwd": {
+    "mean_5y": 21.7,
+    "median_5y": 21.5,
+    "mean_all": 22.0,
+    "median_all": 21.6,
+    "since": "2019-10-04"
+   },
+   "metrics": {
+    "left_out": 13.9,
+    "why": null,
+    "cover_ebitda": 99.1,
+    "nd": 0.07793,
+    "ebitda": 0.06648,
+    "cover_y_ebitda": 99.1,
+    "y_nd": 0.09219,
+    "y_ebitda": 0.06898,
+    "cover_fcf": 99.0,
+    "fcf": 0.0328,
+    "cover_sbc": 96.3,
+    "fcf_sbc": 0.02769,
+    "cover_invested": 88.2,
+    "roic": 18.55734,
+    "cover_f_score": 92.0,
+    "f_score": 6.20818,
+    "cover_shares": 95.4,
+    "shares_chg_3y": -1.21494
+   },
+   "missing": [
+    [
+     "?GE Aerospace",
+     0.5
+    ],
+    [
+     "FCX",
+     0.2
+    ],
+    [
+     "?Warner Bros Discovery, Inc.",
+     0.1
+    ],
+    [
+     "ABNB",
+     0.1
+    ],
+    [
+     "KKR",
+     0.1
+    ],
+    [
+     "NXPI",
+     0.1
+    ]
+   ],
+   "missing_forward": [
+    [
+     "?GE Aerospace",
+     0.5
+    ],
+    [
+     "?Warner Bros Discovery, Inc.",
+     0.1
+    ],
+    [
+     "?Kenvue, Inc.",
+     0.1
+    ],
+    [
+     "?Bio-Techne Corp.",
+     0.0
+    ],
+    [
+     "?AES Corp. (The)",
+     0.0
+    ],
+    [
+     "?Paramount Skydance Corp.",
+     0.0
+    ]
+   ]
+  },
   "QQQ": {
-   "ref_price": 677.9,
-   "trailing_pe": 27.18,
-   "forward_pe": 18.26,
-   "forward_fy1_check": 21.22,
+   "ref_price": 677.99,
+   "trailing_pe": 27.29,
+   "forward_pe": 18.32,
+   "forward_fy1_check": 21.3,
    "coverage": 94.0,
    "forward_coverage": 99.7,
    "holdings_date": "2026-09-30",
    "reports": 4,
    "mean_5y": null,
    "median_5y": null,
-   "mean_all": 35.2,
+   "mean_all": 35.0,
    "median_all": 35.9,
    "since": "2026-01-02",
+   "fwd": {
+    "mean_5y": null,
+    "median_5y": null,
+    "mean_all": 19.9,
+    "median_all": 20.0,
+    "since": "2026-01-02"
+   },
+   "metrics": {
+    "left_out": 0.2,
+    "why": null,
+    "cover_ebitda": 99.6,
+    "nd": 0.02586,
+    "ebitda": 0.05157,
+    "cover_y_ebitda": 99.6,
+    "y_nd": 0.03405,
+    "y_ebitda": 0.05488,
+    "cover_fcf": 94.4,
+    "fcf": 0.02803,
+    "cover_sbc": 94.2,
+    "fcf_sbc": 0.0237,
+    "cover_invested": 90.2,
+    "roic": 24.29765,
+    "cover_f_score": 89.4,
+    "f_score": 6.40906,
+    "cover_shares": 90.8,
+    "shares_chg_3y": 0.29406
+   },
    "missing": [
     [
      "SPCX",
@@ -50,10 +171,10 @@
    ]
   },
   "VTI": {
-   "ref_price": 359.8,
-   "trailing_pe": 23.81,
-   "forward_pe": 17.58,
-   "forward_fy1_check": 19.48,
+   "ref_price": 361.91,
+   "trailing_pe": 23.97,
+   "forward_pe": 17.7,
+   "forward_fy1_check": 19.61,
    "coverage": 89.3,
    "forward_coverage": 90.4,
    "holdings_date": "2026-09-30",
@@ -63,6 +184,33 @@
    "mean_all": 26.3,
    "median_all": 26.9,
    "since": "2021-12-31",
+   "fwd": {
+    "mean_5y": 22.1,
+    "median_5y": 21.9,
+    "mean_all": 22.1,
+    "median_all": 21.9,
+    "since": "2020-04-03"
+   },
+   "metrics": {
+    "left_out": 12.0,
+    "why": null,
+    "cover_ebitda": 88.6,
+    "nd": 0.07359,
+    "ebitda": 0.06434,
+    "cover_y_ebitda": 88.6,
+    "y_nd": 0.08774,
+    "y_ebitda": 0.06662,
+    "cover_fcf": 88.4,
+    "fcf": 0.03169,
+    "cover_sbc": 85.8,
+    "fcf_sbc": 0.02671,
+    "cover_invested": 78.7,
+    "roic": null,
+    "cover_f_score": 82.3,
+    "f_score": 6.1921,
+    "cover_shares": 84.8,
+    "shares_chg_3y": -1.09717
+   },
    "missing": [
     [
      "?BlackRock Funding Inc/DE",
@@ -117,10 +265,10 @@
    ]
   },
   "XLK": {
-   "ref_price": 168.27,
-   "trailing_pe": 26.98,
-   "forward_pe": 16.3,
-   "forward_fy1_check": 19.46,
+   "ref_price": 168.59,
+   "trailing_pe": 27.08,
+   "forward_pe": 16.35,
+   "forward_fy1_check": 19.53,
    "coverage": 99.5,
    "forward_coverage": 100.0,
    "holdings_date": "2026-09-30",
@@ -130,6 +278,33 @@
    "mean_all": 34.6,
    "median_all": 34.9,
    "since": "2019-10-04",
+   "fwd": {
+    "mean_5y": 27.5,
+    "median_5y": 28.1,
+    "mean_all": 26.7,
+    "median_all": 25.8,
+    "since": "2019-10-04"
+   },
+   "metrics": {
+    "left_out": 0.0,
+    "why": null,
+    "cover_ebitda": 100.0,
+    "nd": 0.01901,
+    "ebitda": 0.05113,
+    "cover_y_ebitda": 100.0,
+    "y_nd": 0.02161,
+    "y_ebitda": 0.05415,
+    "cover_fcf": 100.0,
+    "fcf": 0.03157,
+    "cover_sbc": 100.0,
+    "fcf_sbc": 0.02662,
+    "cover_invested": 94.1,
+    "roic": 33.85339,
+    "cover_f_score": 93.5,
+    "f_score": 6.59672,
+    "cover_shares": 97.6,
+    "shares_chg_3y": 1.19143
+   },
    "missing": [
     [
      "NXPI",
@@ -143,19 +318,46 @@
    "missing_forward": []
   },
   "XLC": {
-   "ref_price": 113.99,
-   "trailing_pe": 18.24,
-   "forward_pe": 14.8,
-   "forward_fy1_check": 15.66,
+   "ref_price": 115.23,
+   "trailing_pe": 18.48,
+   "forward_pe": 15.0,
+   "forward_fy1_check": 15.87,
    "coverage": 94.3,
    "forward_coverage": 94.3,
    "holdings_date": "2026-09-30",
    "reports": 29,
-   "mean_5y": 23.0,
+   "mean_5y": 22.9,
    "median_5y": 23.1,
-   "mean_all": 23.0,
+   "mean_all": 22.9,
    "median_all": 23.1,
    "since": "2021-12-31",
+   "fwd": {
+    "mean_5y": 20.5,
+    "median_5y": 18.0,
+    "mean_all": 20.5,
+    "median_all": 18.0,
+    "since": "2021-12-31"
+   },
+   "metrics": {
+    "left_out": 0.0,
+    "why": null,
+    "cover_ebitda": 94.5,
+    "nd": 0.2406,
+    "ebitda": 0.10349,
+    "cover_y_ebitda": 94.5,
+    "y_nd": 0.26893,
+    "y_ebitda": 0.11766,
+    "cover_fcf": 94.5,
+    "fcf": 0.04664,
+    "cover_sbc": 94.5,
+    "fcf_sbc": 0.03816,
+    "cover_invested": 86.1,
+    "roic": 10.20587,
+    "cover_f_score": 91.7,
+    "f_score": 5.8145,
+    "cover_shares": 83.1,
+    "shares_chg_3y": -6.50099
+   },
    "missing": [
     [
      "?Warner Bros Discovery Inc",
@@ -178,10 +380,10 @@
    ]
   },
   "XLI": {
-   "ref_price": 165.98,
-   "trailing_pe": 26.71,
-   "forward_pe": 21.55,
-   "forward_fy1_check": 24.74,
+   "ref_price": 166.75,
+   "trailing_pe": 26.94,
+   "forward_pe": 21.73,
+   "forward_fy1_check": 24.95,
    "coverage": 99.1,
    "forward_coverage": 100.0,
    "holdings_date": "2026-09-30",
@@ -191,6 +393,33 @@
    "mean_all": 30.2,
    "median_all": 27.5,
    "since": "2019-10-04",
+   "fwd": {
+    "mean_5y": 22.1,
+    "median_5y": 22.7,
+    "mean_all": 24.9,
+    "median_all": 23.6,
+    "since": "2019-10-04"
+   },
+   "metrics": {
+    "left_out": 0.0,
+    "why": null,
+    "cover_ebitda": 100.0,
+    "nd": 0.10921,
+    "ebitda": 0.06483,
+    "cover_y_ebitda": 100.0,
+    "y_nd": 0.12332,
+    "y_ebitda": 0.06319,
+    "cover_fcf": 99.0,
+    "fcf": 0.03942,
+    "cover_sbc": 97.8,
+    "fcf_sbc": 0.03698,
+    "cover_invested": 82.8,
+    "roic": 16.6716,
+    "cover_f_score": 83.8,
+    "f_score": 6.1268,
+    "cover_shares": 97.6,
+    "shares_chg_3y": -2.8454
+   },
    "missing": [
     [
      "HONA",
@@ -200,10 +429,10 @@
    "missing_forward": []
   },
   "XLE": {
-   "ref_price": 60.05,
-   "trailing_pe": 13.02,
-   "forward_pe": 11.75,
-   "forward_fy1_check": 10.49,
+   "ref_price": 60.55,
+   "trailing_pe": 13.21,
+   "forward_pe": 11.92,
+   "forward_fy1_check": 10.64,
    "coverage": 98.6,
    "forward_coverage": 100.0,
    "holdings_date": "2026-09-30",
@@ -211,8 +440,35 @@
    "mean_5y": 14.5,
    "median_5y": 13.4,
    "mean_all": 14.7,
-   "median_all": 13.6,
+   "median_all": 13.5,
    "since": "2020-04-03",
+   "fwd": {
+    "mean_5y": 12.0,
+    "median_5y": 11.6,
+    "mean_all": 11.7,
+    "median_all": 11.0,
+    "since": "2020-10-02"
+   },
+   "metrics": {
+    "left_out": 0.0,
+    "why": null,
+    "cover_ebitda": 100.0,
+    "nd": 0.13003,
+    "ebitda": 0.14868,
+    "cover_y_ebitda": 100.0,
+    "y_nd": 0.13408,
+    "y_ebitda": 0.15361,
+    "cover_fcf": 100.0,
+    "fcf": 0.09026,
+    "cover_sbc": 57.4,
+    "fcf_sbc": null,
+    "cover_invested": 40.6,
+    "roic": null,
+    "cover_f_score": 94.6,
+    "f_score": 5.2062,
+    "cover_shares": 64.2,
+    "shares_chg_3y": null
+   },
    "missing": [
     [
      "HAL",
@@ -222,19 +478,46 @@
    "missing_forward": []
   },
   "XLU": {
-   "ref_price": 42.97,
-   "trailing_pe": 20.12,
-   "forward_pe": 16.69,
-   "forward_fy1_check": 17.87,
+   "ref_price": 42.84,
+   "trailing_pe": 20.23,
+   "forward_pe": 16.77,
+   "forward_fy1_check": 17.96,
    "coverage": 95.8,
    "forward_coverage": 99.1,
    "holdings_date": "2026-09-30",
    "reports": 29,
    "mean_5y": 22.5,
    "median_5y": 21.9,
-   "mean_all": 23.3,
+   "mean_all": 23.2,
    "median_all": 22.4,
    "since": "2019-10-04",
+   "fwd": {
+    "mean_5y": 19.6,
+    "median_5y": 18.9,
+    "mean_all": 21.0,
+    "median_all": 19.9,
+    "since": "2019-10-04"
+   },
+   "metrics": {
+    "left_out": 0.0,
+    "why": null,
+    "cover_ebitda": 99.2,
+    "nd": 0.71529,
+    "ebitda": 0.1354,
+    "cover_y_ebitda": 99.2,
+    "y_nd": 0.7789,
+    "y_ebitda": 0.13891,
+    "cover_fcf": 99.2,
+    "fcf": -0.01565,
+    "cover_sbc": 90.0,
+    "fcf_sbc": -0.01302,
+    "cover_invested": 92.3,
+    "roic": 5.88485,
+    "cover_f_score": 71.4,
+    "f_score": null,
+    "cover_shares": 99.2,
+    "shares_chg_3y": 2.29951
+   },
    "missing": [
     [
      "EXC",
@@ -253,19 +536,30 @@
    ]
   },
   "XLF": {
-   "ref_price": 54.91,
-   "trailing_pe": 16.09,
-   "forward_pe": 14.19,
-   "forward_fy1_check": 15.2,
+   "ref_price": 54.95,
+   "trailing_pe": 16.16,
+   "forward_pe": 14.25,
+   "forward_fy1_check": 15.27,
    "coverage": 98.7,
    "forward_coverage": 100.0,
    "holdings_date": "2026-09-30",
    "reports": 29,
    "mean_5y": 16.4,
-   "median_5y": 17.1,
+   "median_5y": 17.0,
    "mean_all": 15.6,
    "median_all": 16.3,
    "since": "2019-10-04",
+   "fwd": {
+    "mean_5y": 14.5,
+    "median_5y": 14.4,
+    "mean_all": 13.7,
+    "median_all": 14.2,
+    "since": "2019-10-04"
+   },
+   "metrics": {
+    "left_out": 98.2,
+    "why": "financial"
+   },
    "missing": [
     [
      "KKR",
@@ -283,19 +577,30 @@
    "missing_forward": []
   },
   "XLRE": {
-   "ref_price": 44.3,
-   "trailing_pe": 35.42,
-   "forward_pe": 36.04,
-   "forward_fy1_check": 39.41,
+   "ref_price": 43.94,
+   "trailing_pe": 35.51,
+   "forward_pe": 36.11,
+   "forward_fy1_check": 39.49,
    "coverage": 96.8,
    "forward_coverage": 100.0,
    "holdings_date": "2026-09-30",
    "reports": 29,
    "mean_5y": 41.4,
    "median_5y": 39.7,
-   "mean_all": 43.2,
+   "mean_all": 43.1,
    "median_all": 41.6,
    "since": "2020-10-02",
+   "fwd": {
+    "mean_5y": 39.4,
+    "median_5y": 37.0,
+    "mean_all": 38.8,
+    "median_all": 36.5,
+    "since": "2020-01-03"
+   },
+   "metrics": {
+    "left_out": 100.0,
+    "why": "real estate"
+   },
    "missing": [
     [
      "KIM",
@@ -309,19 +614,46 @@
    "missing_forward": []
   },
   "XLY": {
-   "ref_price": 117.67,
-   "trailing_pe": 28.38,
-   "forward_pe": 22.92,
-   "forward_fy1_check": 23.28,
+   "ref_price": 117.54,
+   "trailing_pe": 28.42,
+   "forward_pe": 22.95,
+   "forward_fy1_check": 23.32,
    "coverage": 97.7,
    "forward_coverage": 100.0,
    "holdings_date": "2026-09-30",
    "reports": 29,
-   "mean_5y": 30.6,
+   "mean_5y": 30.5,
    "median_5y": 29.4,
    "mean_all": 34.6,
-   "median_all": 30.3,
+   "median_all": 30.2,
    "since": "2019-10-04",
+   "fwd": {
+    "mean_5y": 26.8,
+    "median_5y": 24.7,
+    "mean_all": 28.1,
+    "median_all": 25.9,
+    "since": "2019-10-04"
+   },
+   "metrics": {
+    "left_out": 0.0,
+    "why": null,
+    "cover_ebitda": 100.0,
+    "nd": 0.08944,
+    "ebitda": 0.06366,
+    "cover_y_ebitda": 100.0,
+    "y_nd": 0.17019,
+    "y_ebitda": 0.06542,
+    "cover_fcf": 100.0,
+    "fcf": 0.02763,
+    "cover_sbc": 100.0,
+    "fcf_sbc": 0.02317,
+    "cover_invested": 95.3,
+    "roic": 21.76793,
+    "cover_f_score": 94.6,
+    "f_score": 5.76117,
+    "cover_shares": 96.4,
+    "shares_chg_3y": -2.02093
+   },
    "missing": [
     [
      "ABNB",
@@ -335,10 +667,10 @@
    "missing_forward": []
   },
   "XLP": {
-   "ref_price": 89.14,
-   "trailing_pe": 27.15,
-   "forward_pe": 20.26,
-   "forward_fy1_check": 21.06,
+   "ref_price": 87.26,
+   "trailing_pe": 26.86,
+   "forward_pe": 20.03,
+   "forward_fy1_check": 20.82,
    "coverage": 88.8,
    "forward_coverage": 97.8,
    "holdings_date": "2026-09-30",
@@ -348,6 +680,33 @@
    "mean_all": 26.4,
    "median_all": 25.8,
    "since": "2019-10-04",
+   "fwd": {
+    "mean_5y": 24.6,
+    "median_5y": 24.1,
+    "mean_all": 24.0,
+    "median_all": 23.4,
+    "since": "2019-10-04"
+   },
+   "metrics": {
+    "left_out": 0.0,
+    "why": null,
+    "cover_ebitda": 97.9,
+    "nd": 0.14295,
+    "ebitda": 0.07104,
+    "cover_y_ebitda": 97.9,
+    "y_nd": 0.17533,
+    "y_ebitda": 0.07972,
+    "cover_fcf": 95.7,
+    "fcf": 0.04077,
+    "cover_sbc": 91.0,
+    "fcf_sbc": 0.03663,
+    "cover_invested": 86.9,
+    "roic": 13.7855,
+    "cover_f_score": 90.4,
+    "f_score": 6.13519,
+    "cover_shares": 92.2,
+    "shares_chg_3y": -2.4982
+   },
    "missing": [
     [
      "MNST",
@@ -378,10 +737,10 @@
    ]
   },
   "XLV": {
-   "ref_price": 178.04,
-   "trailing_pe": 34.24,
-   "forward_pe": 18.45,
-   "forward_fy1_check": 22.3,
+   "ref_price": 178.06,
+   "trailing_pe": 34.39,
+   "forward_pe": 18.52,
+   "forward_fy1_check": 22.4,
    "coverage": 99.8,
    "forward_coverage": 99.8,
    "holdings_date": "2026-09-30",
@@ -389,8 +748,35 @@
    "mean_5y": 29.3,
    "median_5y": 28.4,
    "mean_all": 28.9,
-   "median_all": 28.0,
+   "median_all": 28.1,
    "since": "2019-10-04",
+   "fwd": {
+    "mean_5y": 27.1,
+    "median_5y": 27.3,
+    "mean_all": 26.1,
+    "median_all": 26.1,
+    "since": "2019-10-04"
+   },
+   "metrics": {
+    "left_out": 0.0,
+    "why": null,
+    "cover_ebitda": 99.8,
+    "nd": 0.10313,
+    "ebitda": 0.06633,
+    "cover_y_ebitda": 99.8,
+    "y_nd": 0.10899,
+    "y_ebitda": 0.06897,
+    "cover_fcf": 99.8,
+    "fcf": 0.044,
+    "cover_sbc": 99.1,
+    "fcf_sbc": 0.04111,
+    "cover_invested": 71.1,
+    "roic": null,
+    "cover_f_score": 98.5,
+    "f_score": 6.1601,
+    "cover_shares": 99.5,
+    "shares_chg_3y": -3.32354
+   },
    "missing": [
     [
      "?Bio-Techne Corp",
@@ -405,19 +791,46 @@
    ]
   },
   "XLB": {
-   "ref_price": 48.96,
-   "trailing_pe": 37.32,
-   "forward_pe": 15.11,
-   "forward_fy1_check": 16.56,
+   "ref_price": 48.85,
+   "trailing_pe": 37.51,
+   "forward_pe": 15.2,
+   "forward_fy1_check": 16.66,
    "coverage": 90.0,
    "forward_coverage": 100.0,
    "holdings_date": "2026-09-30",
    "reports": 29,
    "mean_5y": 26.7,
-   "median_5y": 24.8,
+   "median_5y": 24.9,
    "mean_all": 29.9,
-   "median_all": 29.0,
+   "median_all": 29.2,
    "since": "2019-10-04",
+   "fwd": {
+    "mean_5y": 24.7,
+    "median_5y": 23.2,
+    "mean_all": 24.3,
+    "median_all": 21.0,
+    "since": "2019-10-04"
+   },
+   "metrics": {
+    "left_out": 0.0,
+    "why": null,
+    "cover_ebitda": 100.0,
+    "nd": 0.22564,
+    "ebitda": 0.11866,
+    "cover_y_ebitda": 100.0,
+    "y_nd": 0.24696,
+    "y_ebitda": 0.12338,
+    "cover_fcf": 100.0,
+    "fcf": 0.04052,
+    "cover_sbc": 94.7,
+    "fcf_sbc": 0.04134,
+    "cover_invested": 76.0,
+    "roic": null,
+    "cover_f_score": 82.5,
+    "f_score": 6.04257,
+    "cover_shares": 92.0,
+    "shares_chg_3y": -1.5766
+   },
    "missing": [
     [
      "FCX",
@@ -431,19 +844,46 @@
    "missing_forward": []
   },
   "SMH": {
-   "ref_price": 470.61,
-   "trailing_pe": 28.79,
-   "forward_pe": 12.89,
-   "forward_fy1_check": 18.42,
+   "ref_price": 465.93,
+   "trailing_pe": 28.62,
+   "forward_pe": 12.81,
+   "forward_fy1_check": 18.29,
    "coverage": 94.6,
    "forward_coverage": 100.0,
    "holdings_date": "2026-09-30",
    "reports": 29,
-   "mean_5y": 40.2,
-   "median_5y": 43.5,
+   "mean_5y": 40.1,
+   "median_5y": 43.4,
    "mean_all": 36.8,
-   "median_all": 33.7,
+   "median_all": 33.5,
    "since": "2019-10-04",
+   "fwd": {
+    "mean_5y": null,
+    "median_5y": null,
+    "mean_all": 21.9,
+    "median_all": 19.1,
+    "since": "2024-01-05"
+   },
+   "metrics": {
+    "left_out": 0.0,
+    "why": null,
+    "cover_ebitda": 100.0,
+    "nd": -0.00395,
+    "ebitda": 0.05573,
+    "cover_y_ebitda": 100.0,
+    "y_nd": -0.00518,
+    "y_ebitda": 0.05955,
+    "cover_fcf": 79.9,
+    "fcf": null,
+    "cover_sbc": 79.9,
+    "fcf_sbc": null,
+    "cover_invested": 79.9,
+    "roic": null,
+    "cover_f_score": 72.2,
+    "f_score": null,
+    "cover_shares": 74.5,
+    "shares_chg_3y": null
+   },
    "missing": [
     [
      "SKHY",
@@ -457,19 +897,46 @@
    "missing_forward": []
   },
   "IGV": {
-   "ref_price": 104.43,
-   "trailing_pe": 124.76,
-   "forward_pe": 24.07,
-   "forward_fy1_check": 32.68,
+   "ref_price": 104.61,
+   "trailing_pe": 125.25,
+   "forward_pe": 24.16,
+   "forward_fy1_check": 32.82,
    "coverage": 98.2,
    "forward_coverage": 99.9,
    "holdings_date": "2026-09-30",
    "reports": 29,
-   "mean_5y": 76.4,
+   "mean_5y": 76.6,
    "median_5y": 76.0,
-   "mean_all": 76.4,
+   "mean_all": 76.6,
    "median_all": 76.0,
    "since": "2022-07-01",
+   "fwd": {
+    "mean_5y": 49.3,
+    "median_5y": 53.1,
+    "mean_all": 49.3,
+    "median_all": 53.1,
+    "since": "2022-07-01"
+   },
+   "metrics": {
+    "left_out": 1.3,
+    "why": null,
+    "cover_ebitda": 99.9,
+    "nd": 0.03797,
+    "ebitda": 0.02995,
+    "cover_y_ebitda": 99.9,
+    "y_nd": 0.04595,
+    "y_ebitda": 0.03496,
+    "cover_fcf": 99.6,
+    "fcf": 0.02412,
+    "cover_sbc": 99.2,
+    "fcf_sbc": 0.0125,
+    "cover_invested": 78.2,
+    "roic": null,
+    "cover_f_score": 98.9,
+    "f_score": 5.81744,
+    "cover_shares": 92.8,
+    "shares_chg_3y": 6.40512
+   },
    "missing": [
     [
      "TEAM",
