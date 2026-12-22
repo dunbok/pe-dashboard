@@ -10,6 +10,7 @@ from __future__ import annotations
 import re
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
+from urllib.parse import quote
 
 import pandas as pd
 
@@ -18,6 +19,7 @@ from . import edgar
 MF_TICKERS_URL = "https://www.sec.gov/files/company_tickers_mf.json"
 FILINGS_URL = ("https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK={series}&type=NPORT-P"
                "&dateb=&owner=include&count=100&output=atom")
+SEARCH_URL = "https://efts.sec.gov/LATEST/search-index?q={name}&forms=NPORT-P"
 DOC_URL = "https://www.sec.gov/Archives/edgar/data/{cik}/{acc}/primary_doc.xml"
 
 # Same company, several share classes: the class whose price goes with the EPS the SEC data gives.
@@ -75,6 +77,18 @@ def filings(series: str) -> list[str]:
     """Accession numbers of the fund's N-PORT filings, newest first."""
     text = edgar._get(FILINGS_URL.format(series=series)).text
     return list(dict.fromkeys(re.findall(r"<accession-number>([\d-]+)</accession-number>", text)))
+
+
+def find_by_name(fund: str) -> tuple[int, list[str]]:
+    """(trust CIK, [newest N-PORT]) for a fund missing from the SEC's ticker list, by its exact name."""
+    hits = edgar._get(SEARCH_URL.format(name=quote(f'"{fund}"'))).json()["hits"]["hits"]
+    for h in sorted(hits, key=lambda h: h["_source"].get("period_ending") or "", reverse=True)[:12]:
+        acc, cik = h["_id"].split(":")[0], int(h["_source"]["ciks"][0])
+        xml = edgar._get(DOC_URL.format(cik=cik, acc=acc.replace("-", ""))).text
+        name = re.search(r"<seriesName>([^<]*)</seriesName>", xml)
+        if name and norm(name.group(1)) == norm(fund):
+            return cik, [acc]
+    raise LookupError(f"no holdings report found for {fund} ({len(hits)} search results)")
 
 
 def load(cik: int, accession: str) -> tuple[str, list[Holding]]:

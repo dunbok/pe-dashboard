@@ -67,6 +67,20 @@ def test_fund_metrics_add_up_the_holdings():
     assert etf.metric_cells({**one, "y_ebitda": 0.2}, 1.0)["ev_blank"] == "sources disagree"
 
 
+def test_reported_eps_is_placed_on_its_quarter():
+    ends = pd.date_range("2023-03-31", "2026-09-30", freq="QE")
+    rows = [((e + pd.Timedelta(days=28)).date().isoformat(), 1.0) for e in ends]
+    assert [d for d, _ in etf.reported_quarters(rows, list(ends), 4.0)] == list(ends)
+    assert etf.reported_quarters(rows, list(ends), 40.0) == []                  # another currency or share basis
+    assert len(etf.reported_quarters(rows[:3] + rows[4:], list(ends), 4.0)) == len(ends) - 4      # nothing from before a hole
+
+
+def test_foreign_fund_pe():
+    cos = {"A": {"ey": 0.2}, "B": {"ey": -0.1}, "C": {"ey": None}}
+    assert abs(etf.yield_pe({"A": 50, "B": 40, "C": 10}, 100, cos, "ey")[0] - 90 / (10 - 4)) < 1e-9
+    assert etf.yield_pe({"A": 50, "C": 50}, 100, cos, "ey")[0] is None
+
+
 def test_daily_rows():
     base = {"name": "n", "section": "s", "price_basis": "close", "trailing_eps_src": "Yahoo fund"}
     rows = [{**base, "ticker": t, "price": p, "trailing_pe": 21.0 if t == "XLK" else 9.0} for t, p in [("SPY", 700), ("XLK", 110), ("IGV", 110), ("EWY", 100)]]

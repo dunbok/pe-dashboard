@@ -4,13 +4,15 @@ Weekly (python -m src.etf, .github/workflows/etf-weekly.yml): work out P/E from 
   holdings       the fund's quarterly SEC N-PORT filings (src/etf_holdings.py), back to late 2019
   trailing P/E   value of the holdings / their last-four-quarters GAAP earnings (SEC), week by week
   forward P/E    value of the holdings / expected earnings for the next 12 months (Yahoo consensus, this and next
-                 fiscal year blended by date). There is no free history of it, so daily values are saved from now on.
+                 fiscal year blended by date). Its past is approximated from the adjusted EPS companies later reported,
+                 as on the Stocks tab.
   -> data/etf_calc.json and docs/data/series/{FUND}.json (chart)
 Daily (called by src/run.py): move the weekly figures with the fund's price since then; earnings only change weekly.
   -> docs/data/etfs.json and data/etf_pe_history.csv
 
-SPY keeps its existing sources (multpl.com and FactSet, src/benchmark.py). Funds that mostly hold foreign companies
-have no usable earnings data, and Yahoo's figure for them could not be confirmed, so their P/E stays blank.
+Debt, cash flow and quality columns are the holdings' figures added up as if the fund were one company (fund_metrics).
+SPY keeps its existing P/E sources (multpl.com and FactSet, src/benchmark.py). Funds of foreign companies get today's
+figures only, from Yahoo's company data (refresh_foreign); VXUS holds thousands of companies and stays blank.
 Rule everywhere: no data -> None. Never a guess.
 """
 from __future__ import annotations
@@ -37,6 +39,11 @@ HOLDINGS_FROM = {"SPY": "IVV"}  # SPY files no holdings reports of this kind; IV
 TOP_N = 500                # largest holdings used per report (VTI holds ~3,500; the top 500 are most of its value)
 EPS_CARRY_WEEKS = 26
 MIN_COVER = 0.80           # share of the fund's value that must have earnings data, else that week is blank
+# Funds of foreign companies: no SEC earnings, so today's figures only, from Yahoo's company data. No history.
+FOREIGN_FUNDS = {"EWY": None, "KWEB": None, "HUMN": None, "URNM": "Sprott Uranium Miners ETF", "DRAM": "Roundhill Memory ETF"}
+FOREIGN_TOP = 150
+SYMBOLS = DATA / "isin_symbols.json"
+MINOR = (".SG", ".DU", ".F", ".BE", ".MU", ".HM", ".HA", ".VI", ".XC", ".XD")   # German/Austrian side listings carry no company data
 CALC_MAX_AGE_DAYS = 21     # older weekly figures are not shown
 PE_MIN, PE_MAX = 3.0, 150.0
 MAX_GAP = 0.25             # our P/E and Yahoo's fund P/E must agree this closely, else the P/E is not shown
@@ -89,6 +96,9 @@ def company(info: dict, lev: dict | None, cap_fx: float | None) -> dict:
         for k, src in [("nd", "net_debt"), ("ebitda", "ebitda_ttm"), ("fcf", "fcf_ttm"), ("sbc", "sbc_ttm"), ("nopat", "nopat"), ("invested", "invested")]:
             v = _f(lev.get(src))
             out[k] = None if v is None else v / cap
+    ni, fpe = _f(info.get("netIncomeToCommon")), _f(info.get("forwardPE"))      # used for the foreign funds only
+    out["ey"] = ni / (cap * cap_fx) if ni is not None and cap_fx else None
+    out["fwd_ey"] = 1 / fpe if fpe else None
     debt, cash, ebitda = (_f(info.get(k)) for k in ("totalDebt", "totalCash", "ebitda"))
     if cap_fx and None not in (debt, cash, ebitda):
         out["y_nd"], out["y_ebitda"] = (debt - cash) / (cap * cap_fx), ebitda / (cap * cap_fx)
@@ -121,13 +131,21 @@ def fund_metrics(values: dict[str, float], total: float, cos: dict[str, dict]) -
     out["nd"], out["ebitda"] = add("nd", "ebitda")
     out["y_nd"], out["y_ebitda"] = add("y_nd", "y_ebitda")
     out["fcf"], = add("fcf")
-    f, s = add("fcf", "sbc")
-    out["fcf_sbc"] = None if f is None else f - s
+    s = add("fcf", "sbc")[1]
+    out["fcf_sbc"] = None if out["fcf"] is None or s is None else out["fcf"] - s
     n, i = add("nopat", "invested")
     out["roic"] = n / i * 100 if n is not None and i > 0 else None
     out["f_score"], = add("f_score")
     out["shares_chg_3y"], = add("shares")
     return out
+
+
+def yield_pe(values: dict[str, float], total: float, cos: dict[str, dict], key: str) -> tuple[float | None, float]:
+    """Fund P/E = 1 / (average earnings per dollar held). Losses count. (P/E, share of the fund covered)."""
+    ok = [t for t in values if cos.get(t, {}).get(key) is not None]
+    got = sum(values[t] for t in ok)
+    y = sum(values[t] * cos[t][key] for t in ok) / got if got else 0
+    return (1 / y if got >= MIN_COVER * total and 1 / PE_MAX <= y <= 0.5 else None), (got / total if total else 0.0)
 
 
 def metric_cells(m: dict | None, move: float) -> dict:
@@ -178,10 +196,44 @@ def _merged_facts(ciks: list[int]) -> dict:
     return {"facts": out}
 
 
+def reported_quarters(rows: list, quarter_ends: list, ref_ttm: float | None) -> list[tuple[pd.Timestamp, float]]:
+    """Yahoo's list of reported EPS [(announced, EPS)] -> [(quarter end, EPS)]. This is the adjusted EPS analysts forecast, so
+    it belongs with today's expected EPS; SEC (GAAP) EPS is usually lower and made past forward P/Es look too high.
+    Empty when it does not fit the company's own per-share figures (some foreign listings) or has holes."""
+    out: dict = {}
+    for day, eps in rows:
+        day = pd.Timestamp(day)
+        ends = [e for e in quarter_ends if 5 <= (day - e).days <= 100]
+        out[max(ends) if ends else day - pd.Timedelta(days=35)] = float(eps)
+    q = sorted(out.items())
+    last4 = sum(v for _, v in q[-4:])
+    if len(q) < 8 or (ref_ttm and ref_ttm > 0 and not 0.4 <= last4 / ref_ttm <= 2.5):
+        return []
+    # Use only the unbroken run up to today: a hole would silently pull in a later quarter.
+    k = len(q) - 1
+    while k and (q[k][0] - q[k - 1][0]).days <= 135:
+        k -= 1
+    return q[k:]
+
+
+def _yahoo_reported(y: str) -> list:
+    import yfinance as yf
+
+    for attempt in range(3):
+        try:
+            d = yf.Ticker(y).get_earnings_dates(limit=60)["Reported EPS"].dropna()
+            return [(i.date().isoformat(), float(v)) for i, v in d.items()]
+        except TypeError:                       # no list for this company
+            return []
+        except Exception:
+            time.sleep(2 * (attempt + 1))
+    return []
+
+
 def _ttm(y: str, cik: int, px: pd.DataFrame, info: dict, weeks: pd.DatetimeIndex, ratios: dict, fx,
-         ntm: float | None = None, lev: dict | None = None) -> tuple[pd.Series, pd.Series] | None:
+         ntm: float | None = None, lev: dict | None = None, reported: list = ()) -> tuple[pd.Series, pd.Series] | None:
     """(last-four-quarters EPS using only what had been filed by then, EPS reported for the four quarters after each week),
-    in USD per listed share. The second fills quarters not reported yet from `ntm`, today's expected EPS, as the Stocks tab does.
+    in USD per listed share. The second uses adjusted EPS where Yahoo has it, and fills quarters not reported yet from `ntm`, today's expected EPS, as the Stocks tab does.
     Also puts the company's balance-sheet figures in lev[y]."""
     raw = _merged_facts([cik] + ([FORMER_CIK[y]] if y in FORMER_CIK else []))
     if lev is not None:
@@ -214,9 +266,12 @@ def _ttm(y: str, cik: int, px: pd.DataFrame, info: dict, weeks: pd.DatetimeIndex
     s = trailing.ttm_series(weeks, quarters, trailing.build_annuals(per))["ttm_eps"] * ratio
     if rate is not None:
         s = s * rate.reindex(weeks, method="ffill")
-    if e["foreign"] or rate is not None:            # quarterly figures are not filed in the same form
-        return s, pd.Series(float("nan"), index=weeks)
-    return s, forward.forward_series(pd.Series(1.0, index=weeks), forward.quarters_from_edgar(quarters), ntm)["fwd_eps"]
+    gaap = [] if e["foreign"] or rate is not None else forward.quarters_from_edgar(quarters)
+    ref = _f(info.get("trailingEps")) if info.get("financialCurrency") == info.get("currency") else _f(s.iloc[-1])
+    later = reported_quarters(reported, [d for d, _ in gaap], ref) or gaap
+    if later and gaap and later is not gaap:        # before Yahoo's list starts
+        later = [x for x in gaap if x[0] < later[0][0] - pd.Timedelta(days=45)] + later
+    return s, forward.forward_series(pd.Series(1.0, index=weeks), later, ntm)["fwd_eps"]
 
 
 def _expected(y: str) -> dict:
@@ -297,6 +352,8 @@ def refresh(funds=CALC_FUNDS, log=print) -> dict:
         # Expected earnings are only needed for what the funds hold now.
         held = sorted({y for s in snaps.values() if s for y in s[-1][1][0] if y in set(need)} | (NET_INCOME_TICKERS & set(need)))
         exp = dict(zip(held, ex.map(_expected, held)))
+        reported = dict(zip(need, ex.map(_yahoo_reported, need)))
+    log(f"[etf] adjusted EPS history from Yahoo: {sum(len(v) >= 8 for v in reported.values())} of {len(need)}")
     failed = [y for y in held if exp[y]["ntm"] is None or exp[y]["why"]]
     log(f"[etf] expected earnings: {len(held) - len(failed)} of {len(held)}; retrying the rest slowly")
     for y in failed:                                # Yahoo limits bursts of requests: once more, one at a time
@@ -319,7 +376,7 @@ def refresh(funds=CALC_FUNDS, log=print) -> dict:
         if y not in px:
             continue
         try:
-            s = _ttm(y, cik_map[y], frames[y], exp.get(y, {}).get("info") or {}, weeks, ratios, fx, exp.get(y, {}).get("ntm"), lev)
+            s = _ttm(y, cik_map[y], frames[y], exp.get(y, {}).get("info") or {}, weeks, ratios, fx, exp.get(y, {}).get("ntm"), lev, reported.get(y) or ())
             if s is not None:
                 later[y] = s[1]
                 ttm[y] = s[0].ffill(limit=EPS_CARRY_WEEKS)      # bridge short gaps in a company's filings, never long ones
@@ -368,12 +425,92 @@ def refresh(funds=CALC_FUNDS, log=print) -> dict:
     return calc
 
 
+def _symbols(hs: list, names: dict, cik_map: dict) -> dict[str, str]:
+    """Holding name -> Yahoo symbol. US-listed companies by the SEC's list, others by ISIN (looked up once, then kept on file)."""
+    import yfinance as yf
+
+    known = json.loads(SYMBOLS.read_text(encoding="utf-8")) if SYMBOLS.exists() else {}
+    out = {}
+    for h in hs:
+        us = (h.isin or "").startswith("US")
+        y = eh.match(h, names, cik_map) if us else known.get(h.isin)
+        if not y and h.isin and h.isin not in known:
+            try:
+                got = [q.get("symbol") for q in yf.Search(h.isin, max_results=8, news_count=0).quotes if q.get("quoteType") == "EQUITY"]
+                y = next((g for g in got if g and not g.endswith(MINOR)), None)
+                if y:
+                    known[h.isin] = y
+            except Exception:
+                pass
+            time.sleep(0.3)
+        if y:
+            out[h.name] = y
+    SYMBOLS.write_text(json.dumps(known, indent=0, sort_keys=True), encoding="utf-8")
+    return out
+
+
+def refresh_foreign(funds: dict = FOREIGN_FUNDS, log=print) -> dict:
+    """Today's P/E, forward P/E, EV/EBITDA and debt for funds of foreign companies, from Yahoo's data on each holding."""
+    from .pipeline import _cap_fx, _info
+
+    cik_map, ids, out = edgar.ticker_to_cik(), eh.series_ids(), {}
+    names = eh.name_map(json.loads(edgar.TICKER_MAP_CACHE.read_text(encoding="utf-8")))
+    fx_cache: dict = {}
+
+    def fx(cur):
+        if cur not in fx_cache:
+            fx_cache[cur] = None if cur == "USD" else prices.fx_to_usd(cur)
+        return fx_cache[cur]
+
+    infos: dict = {}
+    start = (pd.Timestamp.now() - pd.Timedelta(days=270)).date().isoformat()
+    for t, full_name in funds.items():
+        try:
+            cik, accs = (ids[t][0], eh.filings(ids[t][1])) if t in ids else eh.find_by_name(full_name)
+            d, hs = eh.load(cik, accs[0])
+            tot, hs = sum(h.value for h in hs), sorted(hs, key=lambda h: -h.value)[:FOREIGN_TOP]
+            sym = _symbols(hs, names, cik_map)
+            now: dict[str, float] = defaultdict(float)
+            for h in hs:
+                y, move = sym.get(h.name), None
+                if y:
+                    if y not in infos:
+                        info = _info(y) or {}
+                        infos[y] = (info, prices._download(y, start)["Close"].dropna() if info else pd.Series(dtype=float))
+                    info, px = infos[y]
+                    if len(px) and info.get("currency"):
+                        rate = fx(info["currency"])
+                        at = lambda w: _f(px.asof(w)) and px.asof(w) * (1 if info["currency"] == "USD" else rate.asof(w))
+                        a, b = _f(at(pd.Timestamp(d))), _f(at(px.index[-1]))
+                        move = b / a if a and b else None
+                now[y or "?" + h.name] += h.value * (move or 1)
+            total = sum(now.values()) + tot - sum(h.value for h in hs)
+            lev = {}
+            for y in now:
+                if y in cik_map and infos.get(y, ({},))[0].get("financialCurrency") == "USD":
+                    lev[y] = leverage.compute(_merged_facts([cik_map[y]]))
+            cos = {y: company(infos[y][0], lev.get(y), _cap_fx(infos[y][0], fx)) for y in now if y in infos and infos[y][0]}
+            pe, cov = yield_pe(now, total, cos, "ey")
+            fwd, fcov = yield_pe(now, total, cos, "fwd_ey")
+            ref = prices._download(t, start)["Close"].dropna()
+            rd = lambda v, n=2: None if v is None or pd.isna(v) else round(float(v), n)
+            m = fund_metrics(now, total, cos)
+            out[t] = {"foreign": True, "ref_price": rd(ref.iloc[-1], 4), "trailing_pe": rd(pe), "forward_pe": rd(fwd), "coverage": rd(cov * 100, 1),
+                      "forward_coverage": rd(fcov * 100, 1), "holdings_date": d, "since": None,
+                      "metrics": {k: rd(v, 5) if isinstance(v, float) else v for k, v in m.items()},
+                      "missing": [[y, round(v / total * 100, 1)] for y, v in sorted(now.items(), key=lambda x: -x[1]) if cos.get(y, {}).get("ey") is None][:8]}
+            log(f"[etf] {t}: {out[t]}")
+        except Exception as e:
+            log(f"[etf] {t}: not worked out: {type(e).__name__}: {e}")
+    return out
+
+
 def main() -> int:
     calc = refresh()
-    old = json.loads(CALC_FILE.read_text(encoding="utf-8"))["funds"] if CALC_FILE.exists() else {}
-    if len(calc["funds"]) < 0.8 * max(len(old), len(CALC_FUNDS)):
+    if len(calc["funds"]) < 0.8 * len(CALC_FUNDS):
         print(f"[etf] only {len(calc['funds'])} funds worked: keeping last week's figures")
         return 1
+    calc["funds"].update(refresh_foreign())
     CALC_FILE.write_text(json.dumps(calc, indent=1), encoding="utf-8")
     return 0
 
@@ -414,9 +551,9 @@ def daily_rows(rows: list[dict], calc: dict, bench: dict | None, day: str) -> li
         elif ok:
             up = lambda v: None if v is None else round(v * move, 1)
             f = c.get("fwd") or {}
-            o.update(source="calc", trailing_pe=up(c["trailing_pe"]), forward_pe=up(c["forward_pe"]), tr_5y_mean=c.get("mean_5y"),
+            o.update(source="foreign" if c.get("foreign") else "calc", trailing_pe=up(c["trailing_pe"]), forward_pe=up(c["forward_pe"]), tr_5y_mean=c.get("mean_5y"),
                      tr_5y_median=c.get("median_5y"), fwd_5y_mean=f.get("mean_5y"), fwd_5y_median=f.get("median_5y"),
-                     since=c.get("since"), coverage=c["coverage"], has_series=c.get("since") is not None, calc_pe=up(c["trailing_pe"]))
+                     since=c.get("since"), coverage=c["coverage"], has_series=c.get("since") is not None, fwd_since=f.get("since"), calc_pe=up(c["trailing_pe"]))
             ours, yahoo = o["trailing_pe"], o["yahoo_pe"]
             if ours and yahoo and abs(ours / yahoo - 1) > MAX_GAP:
                 # Usually a few very large one-off losses among the holdings. Neither figure can be trusted alone.
