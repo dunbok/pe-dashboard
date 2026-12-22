@@ -147,6 +147,8 @@ def _expected(y: str) -> dict:
             end = _f(info.get("nextFiscalYearEnd"))
             left = (end - datetime.now(timezone.utc).timestamp()) / 86400 if end else None
             out["fy1"], out["ntm"] = fy1, blend_12m(fy1, fy2, left)
+            if out["ntm"] is None:
+                out["why"] = "incomplete estimates"
         except Exception as e:
             out["why"] = type(e).__name__
     if out["ntm"] is None:                      # next fiscal year's consensus, on the listed share's price basis
@@ -206,12 +208,13 @@ def refresh(funds=CALC_FUNDS, log=print) -> dict:
         # Expected earnings are only needed for what the funds hold now.
         held = sorted({y for s in snaps.values() if s for y in s[-1][1][0] if y in set(need)} | (NET_INCOME_TICKERS & set(need)))
         exp = dict(zip(held, ex.map(_expected, held)))
-    failed = [y for y in held if exp[y]["ntm"] is None]
+    failed = [y for y in held if exp[y]["ntm"] is None or exp[y]["why"]]
     log(f"[etf] expected earnings: {len(held) - len(failed)} of {len(held)}; retrying the rest slowly")
     for y in failed:                                # Yahoo limits bursts of requests: once more, one at a time
         time.sleep(1)
         exp[y] = _expected(y)
     left = [f"{y} ({exp[y]['why'] or 'no estimate'})" for y in held if exp[y]["ntm"] is None]
+    log(f"[etf] using next fiscal year's estimate instead of the 12-month one: {sum(bool(exp[y]['why']) for y in held)}")
     log(f"[etf] still without expected earnings: {len(left)}: {', '.join(left[:60])}")
     for y in [y for y in need if frames[y].empty]:
         time.sleep(1)
