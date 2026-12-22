@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        script: [yahoo_eps]
+        script: [etf_trial]
     steps:
       - uses: actions/checkout@v4
         with: { ref: claude/project-thread-2okynf }
@@ -26,6 +26,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add trial/*.json trial/*.log data/etf_calc.json docs/data/series
+          git add trial/*.json trial/*.log data/etf_calc.json docs/data/series data/isin_symbols.json
           git commit -m "Trial output ${{ matrix.script }}"
           for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
