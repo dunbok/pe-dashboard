@@ -47,6 +47,26 @@ def test_stats_need_five_years():
     assert etf.stats(long[-100:])["mean_5y"] is None and etf.stats(long[-100:])["mean_all"] == 20.0
 
 
+def test_fund_metrics_add_up_the_holdings():
+    inf = {"currency": "USD", "marketCap": 100, "sector": "Technology", "totalDebt": 30, "totalCash": 10, "ebitda": 10}
+    lev = {"net_debt": 20, "ebitda_ttm": 10, "fcf_ttm": 5, "sbc_ttm": 1, "nopat": 6, "invested": 60, "f_score": 8, "shares_chg_3y": -3.0}
+    a, bank = etf.company(inf, lev, 1.0), etf.company({**inf, "sector": "Financial Services"}, lev, 1.0)
+    twd = etf.company({**inf, "financialCurrency": "TWD", "marketCap": 10}, {}, 10.0)       # reports in another currency: Yahoo's figures
+    assert twd["nd"] == 0.2 and twd["ebitda"] == 0.1 and twd.get("fcf") is None
+    loss = {"skip": None, "nd": 0.0, "ebitda": -0.02, "fcf": 0.0, "sbc": 0.0, "nopat": -0.02, "invested": 0.2, "f_score": 2.0, "shares": 9.0}
+    m = etf.fund_metrics({"A": 60, "L": 20, "B": 20}, 100, {"A": a, "L": loss, "B": bank})
+    assert m["left_out"] == 20 and abs(m["ebitda"] - (60 * .1 - 20 * .02) / 80) < 1e-9 and m["f_score"] == (60 * 8 + 20 * 2) / 80
+    assert abs(m["roic"] - (60 * .06 - 20 * .02) / (60 * .6 + 20 * .2) * 100) < 1e-9
+    assert m["y_ebitda"] is None                                                        # Yahoo covers 60 of 80: too little to check with
+    assert etf.fund_metrics({"B": 100}, 100, {"B": bank})["why"] == "financial"
+    assert etf.fund_metrics({"A": 50}, 100, {"A": a})["fcf"] is None                     # half the fund has no data
+    one = etf.fund_metrics({"A": 100}, 100, {"A": a})
+    c = etf.metric_cells(one, 1.0)
+    assert (c["ev_ebitda"], c["net_debt_ebitda"], c["fcf_yield"], c["fcf_yield_sbc"], c["roic"]) == (12.0, 2.0, 5.0, 4.0, 10.0)
+    assert etf.metric_cells(one, 2.0)["ev_ebitda"] == 22.0 and etf.metric_cells(one, 2.0)["fcf_yield"] == 2.5   # the price doubled
+    assert etf.metric_cells({**one, "y_ebitda": 0.2}, 1.0)["ev_blank"] == "sources disagree"
+
+
 def test_daily_rows():
     base = {"name": "n", "section": "s", "price_basis": "close", "trailing_eps_src": "Yahoo fund"}
     rows = [{**base, "ticker": t, "price": p, "trailing_pe": 21.0 if t == "XLK" else 9.0} for t, p in [("SPY", 700), ("XLK", 110), ("IGV", 110), ("EWY", 100)]]
@@ -57,7 +77,7 @@ def test_daily_rows():
     spy, xlk, igv, ewy = etf.daily_rows(rows, calc, {"trailing_pe": 23.6, "forward_pe": 16.9, "fwd_5y_mean": 19.7}, "2026-12-21")
     assert (xlk["trailing_pe"], xlk["forward_pe"], xlk["source"]) == (22.0, 11.0, "calc")
     assert igv["trailing_pe"] is None and igv["source"] == "disagree" and igv["forward_pe"] == 11.0   # 22 vs Yahoo's 9
-    assert spy["forward_pe"] == 16.9 and spy["fwd_mean"] == 19.7
+    assert spy["forward_pe"] == 16.9 and spy["fwd_5y_mean"] == 19.7
     assert ewy["trailing_pe"] is None and ewy["source"] == "unverified" and ewy["yahoo_pe"] == 9.0
     assert etf.daily_rows(rows, calc, None, "2027-02-01")[1]["trailing_pe"] is None      # weekly figures too old
     split = [{**rows[1], "price": 30}]

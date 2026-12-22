@@ -32,7 +32,8 @@ HISTORY = DATA / "etf_pe_history.csv"
 OUT = ROOT / "docs" / "data" / "etfs.json"
 SERIES_DIR = ROOT / "docs" / "data" / "series"
 
-CALC_FUNDS = ["QQQ", "VTI", "XLK", "XLC", "XLI", "XLE", "XLU", "XLF", "XLRE", "XLY", "XLP", "XLV", "XLB", "SMH", "IGV"]
+CALC_FUNDS = ["SPY", "QQQ", "VTI", "XLK", "XLC", "XLI", "XLE", "XLU", "XLF", "XLRE", "XLY", "XLP", "XLV", "XLB", "SMH", "IGV"]
+HOLDINGS_FROM = {"SPY": "IVV"}  # SPY files no holdings reports of this kind; IVV holds the same S&P 500 index
 TOP_N = 500                # largest holdings used per report (VTI holds ~3,500; the top 500 are most of its value)
 EPS_CARRY_WEEKS = 26
 MIN_COVER = 0.80           # share of the fund's value that must have earnings data, else that week is blank
@@ -253,7 +254,7 @@ def refresh(funds=CALC_FUNDS, log=print) -> dict:
     snaps: dict[str, list] = {}
     for t in funds:
         try:
-            cik, series = ids[t]
+            cik, series = ids[HOLDINGS_FROM.get(t, t)]
             reps = {}
             for acc in eh.filings(series):          # newest first: an amendment replaces the original
                 d, hs = eh.load(cik, acc)
@@ -361,7 +362,8 @@ def refresh(funds=CALC_FUNDS, log=print) -> dict:
                             "missing_forward": [[y, round(v / tot * 100, 1)] for y, v in sorted(vals.items(), key=lambda x: -x[1])
                                                 if _f(exp.get(y, {}).get("ntm")) is None][:6]}
         doc = {"dates": [w.date().isoformat() for w in weeks], "trailing": [rd(v, 1) for v in s], "forward": [rd(v, 1) for v in fs]}
-        (SERIES_DIR / f"{t}.json").write_text(json.dumps(doc, separators=(",", ":")), encoding="utf-8")
+        if t != "SPY":                          # SPY's P/E comes from multpl.com and FactSet, so it has no chart here
+            (SERIES_DIR / f"{t}.json").write_text(json.dumps(doc, separators=(",", ":")), encoding="utf-8")
         log(f"[etf] {t}: {calc['funds'][t]}")
     return calc
 
@@ -381,6 +383,10 @@ def is_etf(r: dict) -> bool:
     return r.get("trailing_eps_src") == "Yahoo fund" or str(r.get("note") or "").startswith("ETF:")
 
 
+MA20 = ("ma20_pct", "ma20_peak_pct", "ma20_peak_date", "ma20_since", "ma20_blank")
+PE_STATS = [f"{a}_{y}_{b}" for a in ("tr", "fwd") for y in ("5y", "10y") for b in ("mean", "median")]
+
+
 def daily_rows(rows: list[dict], calc: dict, bench: dict | None, day: str) -> list[dict]:
     """One dict per ETF for the page. `rows` = the day's table (src/pipeline.py)."""
     age = (pd.Timestamp(day) - pd.Timestamp(calc["ref_date"])).days if calc.get("ref_date") else None
@@ -391,31 +397,32 @@ def daily_rows(rows: list[dict], calc: dict, bench: dict | None, day: str) -> li
             continue
         t = r["ticker"]
         o = {k: r.get(k) for k in ("ticker", "name", "section", "price", "price_basis")}
-        o.update(trailing_pe=None, forward_pe=None, tr_mean=None, tr_median=None, fwd_mean=None, fwd_10y_mean=None,
-                 since=None, source=None, as_of=None, holdings_date=None, coverage=None, has_series=False,
-                 yahoo_pe=r.get("trailing_pe"))
+        o.update({k: r.get(k) for k in MA20})
+        o.update(dict.fromkeys(["trailing_pe", "forward_pe", *PE_STATS, "since", "source", "as_of", "holdings_date", "coverage"]))
+        o.update(has_series=False, yahoo_pe=r.get("trailing_pe"))
         c = (calc.get("funds") or {}).get(t)
-        if t == "SPY" and bench:
-            o.update(source="spy", trailing_pe=bench.get("trailing_pe"), forward_pe=bench.get("forward_pe"),
-                     tr_mean=bench.get("tr_5y_mean"), tr_median=bench.get("tr_5y_median"), fwd_mean=bench.get("fwd_5y_mean"),
-                     fwd_10y_mean=bench.get("fwd_10y_mean"), as_of=bench.get("multpl_date"), forward_as_of=bench.get("factset_date"))
-        elif c and fresh and r.get("price") and c.get("ref_price"):
-            move = r["price"] / c["ref_price"]
-            if not 0.5 < move < 2:                   # a fund split since the weekly run: wait for the next one
-                o["source"] = "stale"
-            else:
-                up = lambda v: None if v is None else round(v * move, 1)
-                o.update(source="calc", trailing_pe=up(c["trailing_pe"]), forward_pe=up(c["forward_pe"]), tr_mean=c.get("mean_5y"),
-                         tr_median=c.get("median_5y"), since=c.get("since"), as_of=calc["ref_date"], holdings_date=c["holdings_date"],
-                         coverage=c["coverage"], has_series=c.get("since") is not None, calc_pe=up(c["trailing_pe"]))
-                ours, yahoo = o["trailing_pe"], o["yahoo_pe"]
-                if ours and yahoo and abs(ours / yahoo - 1) > MAX_GAP:
-                    # Usually a few very large one-off losses among the holdings. Neither figure can be trusted alone.
-                    o.update(source="disagree", trailing_pe=None, tr_mean=None, tr_median=None, has_series=False)
-        elif c:
-            o["source"] = "stale"
+        move = r["price"] / c["ref_price"] if c and fresh and r.get("price") and c.get("ref_price") else None
+        ok = move is not None and 0.5 < move < 2         # outside: the fund split since the weekly run, wait for the next one
+        if ok:
+            o.update(metric_cells(c.get("metrics"), move), as_of=calc["ref_date"], holdings_date=c["holdings_date"],
+                     left_out=(c.get("metrics") or {}).get("left_out"))
         else:
-            o["source"] = "unverified"
+            o.update(metric_cells(None, 1), ev_blank="out of date" if c else "not verified")
+        if t == "SPY" and bench:
+            o.update({k: bench.get(k) for k in PE_STATS}, source="spy", trailing_pe=bench.get("trailing_pe"),
+                     forward_pe=bench.get("forward_pe"), pe_as_of=bench.get("multpl_date"), forward_as_of=bench.get("factset_date"))
+        elif ok:
+            up = lambda v: None if v is None else round(v * move, 1)
+            f = c.get("fwd") or {}
+            o.update(source="calc", trailing_pe=up(c["trailing_pe"]), forward_pe=up(c["forward_pe"]), tr_5y_mean=c.get("mean_5y"),
+                     tr_5y_median=c.get("median_5y"), fwd_5y_mean=f.get("mean_5y"), fwd_5y_median=f.get("median_5y"),
+                     since=c.get("since"), coverage=c["coverage"], has_series=c.get("since") is not None, calc_pe=up(c["trailing_pe"]))
+            ours, yahoo = o["trailing_pe"], o["yahoo_pe"]
+            if ours and yahoo and abs(ours / yahoo - 1) > MAX_GAP:
+                # Usually a few very large one-off losses among the holdings. Neither figure can be trusted alone.
+                o.update(dict.fromkeys(["trailing_pe", *PE_STATS]), source="disagree", has_series=False)
+        else:
+            o["source"] = "stale" if c else "unverified"
         out.append(o)
     return out
 
