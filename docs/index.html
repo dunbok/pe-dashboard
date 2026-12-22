@@ -67,6 +67,7 @@ td.est { font-style: italic; }
 dialog { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 10px;
   padding: 14px; width: min(860px, 96vw); }
 dialog::backdrop { background: rgba(0,0,0,.5); }
+.when { display: block; color: var(--muted); font-size: 11px; }
 .why { color: var(--muted); font-size: 11px; font-style: italic; }
 /* Phone: the five frozen columns are wider than the screen and would cover every other column, so only Ticker stays frozen. */
 @media (max-width: 600px) {
@@ -114,7 +115,7 @@ button.on { border-color: var(--accent); color: var(--accent); }
 <section class="notes top">
   <h2>Data notes</h2>
   <ul>
-    <li><b>Column groups</b>: <b>Price and P/E now</b>, then its P/E history and how today compares with it; <b>Other price measures</b> (price against cash earnings and cash flow);
+    <li><b>Column groups</b>: <b>Price and P/E now</b>, then its P/E history and how today compares with it; <b>Price vs its 20-month average</b>; <b>Other price measures</b> (price against cash earnings and cash flow);
       <b>Quality</b> (return on capital, F-score, share count); <b>Debt</b>; <b>Warnings</b> (the red-flag count).</li>
     <li><b>Blank</b> = no data. Nothing is filled with zeros or guesses. Negative P/Es are blank and excluded from means and medians.</li>
     <li><b>&asymp; italic</b> = approximation. True point-in-time analyst consensus history isn't free, so historical forward P/E is
@@ -126,6 +127,9 @@ button.on { border-color: var(--accent); color: var(--accent); }
       (Alpha Vantage free tier, 25 calls/day) hasn't reached it yet. GAAP EPS is usually lower than adjusted, so these medians run
       high and the comparison looks too cheap. It fixes itself within a few days.</li>
     <li><span class="dag">&dagger;</span> price is the last close, not the 9:35 ET / 4:00 PM ET snapshot (market closed, e.g. Tokyo or Seoul).</li>
+    <li><b>Price vs its 20-month average</b>: the average is the last 19 month-end prices plus today's price, divided by 20. <b>Now vs average</b> = how far today's price is above (+) or below (&minus;) it.
+      <b>Highest ever above</b> = the furthest the price has closed above that average in all the price history Yahoo has, with the month it happened and the year the history starts. Closing prices,
+      adjusted for splits, not dividends. No colour and no filter. <i>under 20 months</i> = the stock is too new; <i>price jump</i> = the price moved so much in a day that it may be a split, so it waits a day.</li>
     <li><b>EV / EBITDA</b> = (market value + debt &minus; cash) &divide; trailing-12-month (operating income + D&amp;A). It is a P/E that counts debt: when it looks high next to a low P/E,
       debt is hiding behind the P/E. Lower is cheaper. No colour and no filter. SEC filings first; <span class="dag">Y</span> = from Yahoo. <span class="dag">&ne;</span> = the two
       differ by more than 25%, so the higher (more expensive) one is shown. When there is no number the cell says why: <i>financial</i> (banks, insurers, card companies) and <i>real estate</i>, where debt is
@@ -265,6 +269,8 @@ const COLS = [
   { k: "tr_vs_10y_median_pct", label: "Trailing vs 10y median", type: "pct", group: "P/E now vs its own history" },
   { k: "fwd_vs_5y_median_pct", label: "Fwd vs 5y median", type: "pct", group: "P/E now vs its own history" },
   { k: "fwd_vs_10y_median_pct", label: "Fwd vs 10y median", type: "pct", group: "P/E now vs its own history" },
+  { k: "ma20_pct", label: "Now vs average", type: "pct", group: "Price vs its 20-month average", plain: true },
+  { k: "ma20_peak_pct", label: "Highest ever above", type: "pct", group: "Price vs its 20-month average", plain: true },
   { k: "ev_ebitda", label: "EV / EBITDA", type: "lev", group: "Other price measures" },
   { k: "fcf_yield", label: "FCF yield %", type: "pct", group: "Other price measures" },
   { k: "fcf_yield_sbc", label: "FCF yield − SBC %", type: "pct", group: "Other price measures" },
@@ -362,7 +368,7 @@ function buildHeader() {
     if (col.edge) th.classList.add("edge");
     th.dataset.k = col.k;
     th.addEventListener("click", () => {
-      if (sortK === col.k) sortDir = -sortDir; else { sortK = col.k; sortDir = col.type === "str" ? 1 : (col.type === "pct" ? 1 : -1); }
+      if (sortK === col.k) sortDir = -sortDir; else { sortK = col.k; sortDir = col.type === "str" ? 1 : (col.type === "pct" && !col.plain ? 1 : -1); }
       render();
     });
     c.appendChild(th);
@@ -404,7 +410,7 @@ function prevTradingDay(iso) {
 }
 
 // A saved day's CSV -> rows shaped like latest.json (numbers as numbers, blanks as null).
-const TEXT_COLS = ["ticker", "tv_symbol", "name", "section", "price_basis", "trailing_eps_src", "fwd_hist_src", "lev_src", "lev_note", "note"];
+const TEXT_COLS = ["ticker", "tv_symbol", "name", "section", "price_basis", "trailing_eps_src", "fwd_hist_src", "ev_src", "ev_blank", "ev_note", "lev_src", "lev_note", "note", "ma20_peak_date", "ma20_since", "ma20_blank"];
 function parseCsv(text) {
   const recs = [[]]; let cell = "", quoted = false;
   const endCell = () => { recs[recs.length - 1].push(cell); cell = ""; };
@@ -432,6 +438,7 @@ function markNew(now, before) {
 }
 
 const shortDate = (iso) => new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "short", day: "numeric" }).format(new Date(iso + "T12:00:00Z"));
+const monthYear = (iso) => new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "short", year: "numeric" }).format(new Date(iso + "T12:00:00Z"));
 let NEW_LABEL = "new today", PREV_DATE = null;
 async function loadNew(dates) {
   const prev = dates.filter((d) => d < DATA.date && !isWeekend(d)).sort().pop();   // a weekend file is only ever a test run
@@ -534,7 +541,7 @@ function buildRow(r) {
       if (c.est) td.classList.add("est");
       if (BANDS[c.k]) { if (num(v)) td.style.background = BANDS[c.k].red(v) ? "rgba(var(--red),.35)" : BANDS[c.k].green(v) ? "rgba(var(--green),.30)" : ""; }
       else if (c.k === "red_flags") { td.title = redFlagList(r).join("; ") || "no red flags among the available data"; if (v >= 2) td.style.background = "rgba(var(--red),.35)"; }
-      else if (c.type === "pct") td.style.background = pctColor(v);
+      else if (c.type === "pct" && !c.plain) td.style.background = pctColor(v);
       else if (c.k === "trailing_pe" || c.k === "forward_pe") td.style.backgroundImage = curColor(r, c.k);
       if (c.k === "price" && v !== null && r.price_basis && !["9:45", "open", "close"].includes(r.price_basis)) {
         const s = document.createElement("span"); s.className = "dag"; s.textContent = "†";
@@ -547,6 +554,12 @@ function buildRow(r) {
         if (num(v) && r.ev_src === "Yahoo") mark("dag", "Y");
         if (num(v) && r.ev_src === "Both") mark("dag", "≠");
         if (!num(v) && !r.ev_nm && r.ev_blank) mark("why", r.ev_blank);   // visible text, because a phone has no hover
+      }
+      if (c.k === "ma20_pct" && !num(v) && r.ma20_blank) { const s = document.createElement("span"); s.className = "why"; s.textContent = r.ma20_blank; td.appendChild(s); }
+      if (c.k === "ma20_peak_pct" && num(v)) {      // when it happened, and how far back the prices go: visible, because a phone has no hover
+        const s = document.createElement("small"); s.className = "when";
+        s.textContent = monthYear(r.ma20_peak_date) + " · since " + r.ma20_since.slice(0, 4); td.appendChild(s);
+        td.title = "Reached on " + r.ma20_peak_date + ". Price history starts " + r.ma20_since + ".";
       }
       if (c.k === "net_debt_ebitda" && v !== null && r.lev_src === "Yahoo") {
         const s = document.createElement("span"); s.className = "dag"; s.textContent = "Y";
@@ -743,6 +756,8 @@ async function boot() {
   try {
     const b = await (await fetch("data/benchmark.json", { cache: "no-store" })).json();
     BENCH = b.row; addDerived(BENCH);
+    const spy = DATA.rows.find((r) => r.ticker === "SPY") || {};     // the daily table has SPY's 20-month figures
+    ["ma20_pct", "ma20_peak_pct", "ma20_peak_date", "ma20_since", "ma20_blank"].forEach((k) => { BENCH[k] = spy[k]; });
     const bits = [];
     if (BENCH.multpl_date) bits.push("trailing P/E and its history: multpl.com monthly S&P 500 P/E (" + BENCH.multpl_date + ")");
     if (BENCH.factset_date) bits.push("forward P/E and its 5y/10y averages: FactSet Earnings Insight (" + BENCH.factset_date + "; averages only, so forward medians are blank)");
