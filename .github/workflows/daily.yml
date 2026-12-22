@@ -51,7 +51,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 150
     outputs:
-      changed: ${{ steps.commit.outputs.changed }}
+      publish: ${{ steps.commit.outputs.changed == 'true' || steps.check.outputs.behind == 'true' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -91,9 +91,16 @@ jobs:
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
+      # Safety net: if an earlier publish failed, publish now even though there is no new data.
+      - name: Check whether the live site is behind
+        id: check
+        if: steps.commit.outputs.changed != 'true'
+        continue-on-error: true
+        run: echo "behind=$(python -m src.publish_check)" >> "$GITHUB_OUTPUT"
+
   deploy:
     needs: build
-    if: needs.build.outputs.changed == 'true'
+    if: needs.build.outputs.publish == 'true'
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -101,14 +108,10 @@ jobs:
       contents: read
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.publish.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.repository.default_branch }}
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: docs
-      - id: deployment
-        uses: actions/deploy-pages@v4
+      - id: publish
+        uses: ./.github/actions/publish
