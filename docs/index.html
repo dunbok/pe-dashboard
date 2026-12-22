@@ -102,7 +102,8 @@ button.on { border-color: var(--accent); color: var(--accent); }
       (<span class="g">green</span> 5%+, <span class="r">red</span> below 0).</li>
     <li><b>n/m</b> = not meaningful: a P/E above 200 (earnings are tiny, so the ratio says nothing). It is treated as blank in colours,
       filters and the "vs median" columns; hover the cell to see the raw number.</li>
-    <li>5y/10y statistics are shown only when at least 80% of trading days in the window have a valid P/E.</li>
+    <li>5y/10y statistics are shown only when at least 80% of trading days in the window have a valid P/E.
+      A mean is left blank when a spell of near-zero earnings blew it up (above 500, or more than 4.5 times its own median); the median is still shown.</li>
     <li>Fwd P/E is price &divide; Yahoo consensus EPS for the next fiscal year. Every day's real value is saved, so real history replaces the approximation over time.</li>
     <li><b>Colours on the current Trailing / Forward P/E</b>: <span class="g">green</span> = lower than all four of its own history
       figures that exist (5y &amp; 10y mean and median), <span class="r">red</span> = higher than at least one of them. Blank history figures are ignored;

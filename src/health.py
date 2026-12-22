@@ -59,6 +59,34 @@ def explained_by_split(old: float, cur: float, split: str) -> bool:
     return abs(cur * new_shares / old_shares / old - 1) <= PRICE_JUMP
 
 
+# An average is "distorted" when it is above MAX_MEAN, or more than MEAN_VS_MEDIAN times its own median: a spell
+# of near-zero EPS gave P/Es in the thousands (HPE, Sep 2017 - Feb 2018). 4.5 sits in a gap in the saved tables (ratios are <= 4.1 or >= 5.0),
+# so a cell doesn't appear and vanish from day to day.
+MAX_MEAN = 500
+MEAN_VS_MEDIAN = 4.5
+MEANS = [(f"{side}_{w}", f"{w} {label} mean") for side, label in (("tr", "trailing"), ("fwd", "forward"))
+         for w in ("5y", "10y")]
+
+
+def scrub_means(r: dict) -> list[str]:
+    """Blank distorted historical P/E averages in place and say so in the row's note (the page's hover text).
+
+    Medians are never touched. Whenever the current P/E is above a distorted mean it is also above the median, so
+    the colours and the "cheaper than all history" filter give the same answer with or without the blanked cell.
+    """
+    out = []
+    for key, label in MEANS:
+        mean, med = r.get(f"{key}_mean"), r.get(f"{key}_median")
+        if mean is None or med is None or not (mean > MAX_MEAN or mean > MEAN_VS_MEDIAN * med):
+            continue
+        r[f"{key}_mean"] = None
+        shown = f"{mean:.1f}" if mean < 1e5 else f"{mean:.1e}"
+        out.append(f"{label} left blank: {shown} is distorted by a spell of near-zero earnings (median {med})")
+    if out:
+        r["note"] = "; ".join(filter(None, [r.get("note"), *out]))
+    return out
+
+
 def _previous(day: str) -> pd.DataFrame | None:
     files = sorted(p for p in DAILY_DIR.glob("*.csv") if p.stem < day)
     return pd.read_csv(files[-1]) if files else None
