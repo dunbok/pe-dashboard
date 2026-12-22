@@ -1,0 +1,54 @@
+name: Publish the site
+description: >
+  Publishes docs/ to GitHub Pages, trying up to 3 times. GitHub sometimes answers "No artifacts named
+  github-pages were found" right after the upload succeeded (Nov 23, Dec 4, Dec 7, Dec 16 2026).
+
+outputs:
+  page_url:
+    description: Address of the published site
+    value: ${{ steps.try1.outputs.page_url || steps.try2.outputs.page_url || steps.try3.outputs.page_url }}
+
+runs:
+  using: composite
+  steps:
+    # Marks which version of docs/ is being published, so src/publish_check.py can later tell
+    # whether the live site is behind. Not committed.
+    - shell: bash
+      run: git rev-parse HEAD:docs > docs/version.txt
+
+    - uses: actions/configure-pages@v5
+
+    # The name includes the attempt number: "Re-run failed jobs" uploads a second copy, and two
+    # copies with the same name make deploy-pages fail.
+    - uses: actions/upload-pages-artifact@v3
+      with:
+        name: github-pages-${{ github.run_attempt }}
+        path: docs
+
+    - id: try1
+      continue-on-error: true
+      uses: actions/deploy-pages@v4
+      with:
+        artifact_name: github-pages-${{ github.run_attempt }}
+
+    - if: steps.try1.outcome == 'failure'
+      shell: bash
+      run: echo "::warning::Publish try 1 failed, trying again in 30 seconds" && sleep 30
+
+    - id: try2
+      if: steps.try1.outcome == 'failure'
+      continue-on-error: true
+      uses: actions/deploy-pages@v4
+      with:
+        artifact_name: github-pages-${{ github.run_attempt }}
+
+    - if: steps.try2.outcome == 'failure'
+      shell: bash
+      run: echo "::warning::Publish try 2 failed, trying again in 2 minutes" && sleep 120
+
+    # Last try: a failure here fails the job.
+    - id: try3
+      if: steps.try2.outcome == 'failure'
+      uses: actions/deploy-pages@v4
+      with:
+        artifact_name: github-pages-${{ github.run_attempt }}
