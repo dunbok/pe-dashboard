@@ -17,3 +17,4 @@ etf.company, etf.fund_metrics = company, fund_metrics
 rc = etf.main()
 json.dump(rec, open("trial/calc_inputs.json", "w"), default=float)
 sys.exit(rc)
+# run 2
