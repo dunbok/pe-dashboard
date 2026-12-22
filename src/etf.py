@@ -24,7 +24,7 @@ from datetime import datetime, timezone
 
 import pandas as pd
 
-from . import edgar, etf_holdings as eh, prices, trailing
+from . import edgar, etf_holdings as eh, forward, leverage, prices, trailing
 from .config import DATA, ROOT
 
 CALC_FILE = DATA / "etf_calc.json"
@@ -74,6 +74,82 @@ def fund_pe(values: dict[str, float], total: float, price0: dict, price: dict, e
     return (pe if good else None), cover
 
 
+FIN = {"Financial Services": "financial", "Real Estate": "real estate"}    # left out, as on the Stocks tab
+
+
+def company(info: dict, lev: dict | None, cap_fx: float | None) -> dict:
+    """One company's debt, cash flow and quality figures per dollar of its market value, so holdings can be added up.
+    SEC filings first; Yahoo for net debt and EBITDA where SEC has none (foreign companies). y_* = Yahoo's, for the check."""
+    cap, lev = _f(info.get("marketCap")), lev or {}
+    out = {"skip": FIN.get(info.get("sector")), "f_score": _f(lev.get("f_score")), "shares": _f(lev.get("shares_chg_3y"))}
+    if not cap or cap <= 0:
+        return out
+    if info.get("currency") == "USD":
+        for k, src in [("nd", "net_debt"), ("ebitda", "ebitda_ttm"), ("fcf", "fcf_ttm"), ("sbc", "sbc_ttm"), ("nopat", "nopat"), ("invested", "invested")]:
+            v = _f(lev.get(src))
+            out[k] = None if v is None else v / cap
+    debt, cash, ebitda = (_f(info.get(k)) for k in ("totalDebt", "totalCash", "ebitda"))
+    if cap_fx and None not in (debt, cash, ebitda):
+        out["y_nd"], out["y_ebitda"] = (debt - cash) / (cap * cap_fx), ebitda / (cap * cap_fx)
+        if out.get("nd") is None or out.get("ebitda") is None:
+            out["nd"], out["ebitda"] = out["y_nd"], out["y_ebitda"]
+    return out
+
+
+def fund_metrics(values: dict[str, float], total: float, cos: dict[str, dict]) -> dict:
+    """The Stocks tab's debt, cash flow and quality columns for a fund, as if it were one company made of its holdings.
+    `values` = USD value of each holding now, `total` = the whole fund. Banks, insurers, card companies and real estate are
+    left out; each figure needs data for MIN_COVER of what remains, else it is blank."""
+    skipped: dict[str, float] = defaultdict(float)
+    for t, v in values.items():
+        if cos.get(t, {}).get("skip"):
+            skipped[cos[t]["skip"]] += v
+    base = total - sum(skipped.values())
+    out = {"left_out": round(sum(skipped.values()) / total * 100, 1) if total else None, "why": None}
+    if base < 0.5 * total:
+        return {**out, "why": max(skipped, key=skipped.get)}
+    use = {t: v for t, v in values.items() if t in cos and not cos[t]["skip"]}
+
+    def add(*keys):
+        """[average of each key per dollar held], or None when too little of the fund has all of them."""
+        ok = [t for t in use if all(cos[t].get(k) is not None for k in keys)]
+        got = sum(use[t] for t in ok)
+        out["cover_" + keys[-1]] = round(got / base * 100, 1)
+        return [sum(use[t] * cos[t][k] for t in ok) / got for k in keys] if got >= MIN_COVER * base else [None] * len(keys)
+
+    out["nd"], out["ebitda"] = add("nd", "ebitda")
+    out["y_nd"], out["y_ebitda"] = add("y_nd", "y_ebitda")
+    out["fcf"], = add("fcf")
+    f, s = add("fcf", "sbc")
+    out["fcf_sbc"] = None if f is None else f - s
+    n, i = add("nopat", "invested")
+    out["roic"] = n / i * 100 if n is not None and i > 0 else None
+    out["f_score"], = add("f_score")
+    out["shares_chg_3y"], = add("shares")
+    return out
+
+
+def metric_cells(m: dict | None, move: float) -> dict:
+    """Weekly figures -> today's cells. `move` = the fund's price now / at the weekly run; debt and earnings do not move."""
+    out = dict.fromkeys(["ev_ebitda", "ev_blank", "net_debt_ebitda", "fcf_yield", "fcf_yield_sbc", "roic", "f_score", "shares_chg_3y"])
+    if not m:
+        return {**out, "ev_blank": "not verified"}
+    if m.get("why"):
+        return {**out, "ev_blank": m["why"]}
+    rd = lambda v, n=1: None if v is None else round(v, n)
+    ev = lambda nd, e: (move + nd) / e if nd is not None and e and e > 0 else None
+    ours, yahoo = ev(m["nd"], m["ebitda"]), ev(m["y_nd"], m["y_ebitda"])
+    if ours is None:
+        out["ev_blank"] = "no data"
+    elif yahoo and abs(ours / yahoo - 1) > MAX_GAP:
+        out["ev_blank"] = "sources disagree"
+    else:
+        out.update(ev_ebitda=rd(ours), net_debt_ebitda=rd(m["nd"] / m["ebitda"]))
+    out.update({k: rd(None if m[s] is None else m[s] / move * 100) for k, s in [("fcf_yield", "fcf"), ("fcf_yield_sbc", "fcf_sbc")]})
+    out.update({k: rd(m[k]) for k in ("roic", "f_score", "shares_chg_3y")})
+    return out
+
+
 def stats(series: pd.Series) -> dict:
     """5-year mean/median (blank under 80% coverage) plus the same over everything we have, with its start date."""
     s = series.dropna()
@@ -101,9 +177,14 @@ def _merged_facts(ciks: list[int]) -> dict:
     return {"facts": out}
 
 
-def _ttm(y: str, cik: int, px: pd.DataFrame, info: dict, weeks: pd.DatetimeIndex, ratios: dict, fx) -> pd.Series | None:
-    """Last-four-quarters EPS in USD per listed share, week by week, using only what had been filed by then."""
+def _ttm(y: str, cik: int, px: pd.DataFrame, info: dict, weeks: pd.DatetimeIndex, ratios: dict, fx,
+         ntm: float | None = None, lev: dict | None = None) -> tuple[pd.Series, pd.Series] | None:
+    """(last-four-quarters EPS using only what had been filed by then, EPS reported for the four quarters after each week),
+    in USD per listed share. The second fills quarters not reported yet from `ntm`, today's expected EPS, as the Stocks tab does.
+    Also puts the company's balance-sheet figures in lev[y]."""
     raw = _merged_facts([cik] + ([FORMER_CIK[y]] if y in FORMER_CIK else []))
+    if lev is not None:
+        lev[y] = leverage.compute(raw)
     if y in NET_INCOME_TICKERS:
         cap, p = _f(info.get("marketCap")), _f(info.get("regularMarketPrice"))
         rows = raw["facts"].get("us-gaap", {}).get("NetIncomeLoss", {}).get("units", {}).get("USD", [])
@@ -128,8 +209,13 @@ def _ttm(y: str, cik: int, px: pd.DataFrame, info: dict, weeks: pd.DatetimeIndex
         if rate is None:
             return None
     per = trailing.adjust_for_splits(e["facts"], splits, None if e["foreign"] else px["Close"])
-    s = trailing.ttm_series(weeks, trailing.build_quarters(per), trailing.build_annuals(per))["ttm_eps"] * ratio
-    return s * rate.reindex(weeks, method="ffill") if rate is not None else s
+    quarters = trailing.build_quarters(per)
+    s = trailing.ttm_series(weeks, quarters, trailing.build_annuals(per))["ttm_eps"] * ratio
+    if rate is not None:
+        s = s * rate.reindex(weeks, method="ffill")
+    if e["foreign"] or rate is not None:            # quarterly figures are not filed in the same form
+        return s, pd.Series(float("nan"), index=weeks)
+    return s, forward.forward_series(pd.Series(1.0, index=weeks), forward.quarters_from_edgar(quarters), ntm)["fwd_eps"]
 
 
 def _expected(y: str) -> dict:
@@ -159,6 +245,8 @@ def _expected(y: str) -> dict:
 
 # ---------------------------------------------------------------- weekly: funds
 def refresh(funds=CALC_FUNDS, log=print) -> dict:
+    from .pipeline import _cap_fx
+
     cik_map = edgar.ticker_to_cik()
     names = eh.name_map(json.loads(edgar.TICKER_MAP_CACHE.read_text(encoding="utf-8")))
     ids, ratios = eh.series_ids(), trailing.load_adr_ratios()
@@ -224,45 +312,55 @@ def refresh(funds=CALC_FUNDS, log=print) -> dict:
     today = max(s.index.max() for t, s in px.items() if t in funds)
     weeks = weeks[weeks < today].append(pd.DatetimeIndex([today]))
     ttm: dict[str, pd.Series] = {}
+    later: dict[str, pd.Series] = {}
+    lev: dict[str, dict] = {}
     for y in need:
         if y not in px:
             continue
         try:
-            s = _ttm(y, cik_map[y], frames[y], exp.get(y, {}).get("info") or {}, weeks, ratios, fx)
+            s = _ttm(y, cik_map[y], frames[y], exp.get(y, {}).get("info") or {}, weeks, ratios, fx, exp.get(y, {}).get("ntm"), lev)
             if s is not None:
-                ttm[y] = s.ffill(limit=EPS_CARRY_WEEKS)      # bridge short gaps in a company's filings, never long ones
+                later[y] = s[1]
+                ttm[y] = s[0].ffill(limit=EPS_CARRY_WEEKS)      # bridge short gaps in a company's filings, never long ones
         except Exception as e:
             log(f"[etf] earnings {y}: {type(e).__name__}: {e}")
 
+    cos = {y: company(exp[y]["info"], lev.get(y), _cap_fx(exp[y]["info"], fx)) for y in held if exp[y]["info"]}
     calc = {"ref_date": today.date().isoformat(), "generated": datetime.now(timezone.utc).isoformat(timespec="seconds"), "funds": {}}
     SERIES_DIR.mkdir(parents=True, exist_ok=True)
     for t, reps in snaps.items():
         if not reps or t not in px:
             continue
-        pes, cov = [], 0.0
+        pes, fwds, cov = [], [], 0.0
         for w in weeks:
             prior = [r for r in reps if pd.Timestamp(r[0]) <= w]
             if not prior:
                 pes.append(None)
+                fwds.append(None)
                 continue
             d, (vals, tot) = prior[-1]
             at = lambda when: {y: px[y].asof(when) for y in vals if y in px}
-            pe, cov = fund_pe(vals, tot, at(pd.Timestamp(d)), at(w), {y: ttm[y].loc[w] for y in vals if y in ttm})
+            p0, p1 = at(pd.Timestamp(d)), at(w)
+            pe, cov = fund_pe(vals, tot, p0, p1, {y: ttm[y].loc[w] for y in vals if y in ttm})
             pes.append(pe)
-        s = pd.Series(pes, index=weeks, dtype=float)
+            fwds.append(fund_pe(vals, tot, p0, p1, {y: later[y].loc[w] for y in vals if y in later})[0])
+        s, fs = (pd.Series(x, index=weeks, dtype=float) for x in (pes, fwds))
         d, (vals, tot) = reps[-1]
         p0, p1 = ({y: px[y].asof(x) for y in vals if y in px} for x in (pd.Timestamp(d), today))
         fwd, fcov = fund_pe(vals, tot, p0, p1, {y: exp[y]["ntm"] for y in vals if y in exp})
         fy1, _ = fund_pe(vals, tot, p0, p1, {y: exp[y]["fy1"] for y in vals if y in exp})
+        now = {y: v * (p1[y] / p0[y] if _f(p0.get(y)) and _f(p1.get(y)) else 1) for y, v in vals.items()}
+        metrics = fund_metrics(now, sum(now.values()) + tot - sum(vals.values()), cos)
         miss = sorted(((v / tot, y) for y, v in vals.items() if y not in ttm or pd.isna(ttm[y].iloc[-1])), reverse=True)
         rd = lambda v, n=2: None if v is None or pd.isna(v) else round(float(v), n)
         calc["funds"][t] = {"ref_price": rd(px[t].asof(today), 4), "trailing_pe": rd(s.iloc[-1]), "forward_pe": rd(fwd),
                             "forward_fy1_check": rd(fy1), "coverage": rd(cov * 100, 1), "forward_coverage": rd(fcov * 100, 1),
                             "holdings_date": d, "reports": len(reps), **stats(s),
+                            "fwd": stats(fs), "metrics": {k: rd(v, 5) if isinstance(v, float) else v for k, v in metrics.items()},
                             "missing": [[y, round(v * 100, 1)] for v, y in miss[:6]],
                             "missing_forward": [[y, round(v / tot * 100, 1)] for y, v in sorted(vals.items(), key=lambda x: -x[1])
                                                 if _f(exp.get(y, {}).get("ntm")) is None][:6]}
-        doc = {"dates": [w.date().isoformat() for w in weeks], "trailing": [rd(v, 1) for v in s], "forward": [None] * len(weeks)}
+        doc = {"dates": [w.date().isoformat() for w in weeks], "trailing": [rd(v, 1) for v in s], "forward": [rd(v, 1) for v in fs]}
         (SERIES_DIR / f"{t}.json").write_text(json.dumps(doc, separators=(",", ":")), encoding="utf-8")
         log(f"[etf] {t}: {calc['funds'][t]}")
     return calc

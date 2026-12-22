@@ -306,6 +306,7 @@ def compute(facts_json: dict) -> dict:
     out = {"schema": SCHEMA, "net_debt": None, "ebitda_ttm": None, "net_debt_ebitda": None,
            "balance_date": None, "note": None,
            "shares_chg_3y": None, "shares_note": None, "sbc_ttm": None, "sbc_note": None, "fcf_ttm": None, "fcf_note": None, "roic": None, "roic_note": None,
+           "nopat": None, "invested": None,      # the two halves of ROIC, summed over holdings for funds (src/etf.py)
            "f_score": None, "f_signals": 0, "f_note": None}
     if not gaap:
         out["note"] = "no US-GAAP data"
@@ -378,6 +379,7 @@ def compute(facts_json: dict) -> dict:
         if tax is not None and pre is not None and pre[0] > 0:
             rate = min(max(tax[0] / pre[0], 0.0), 0.35)
         invested = net_debt + eq
+        out["nopat"], out["invested"] = round(ebit[0] * (1 - rate)), round(invested)
         if invested > 0:
             roic = ebit[0] * (1 - rate) / invested * 100
             if -100 < roic < 200:
