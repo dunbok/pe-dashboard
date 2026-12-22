@@ -54,6 +54,7 @@ td.est { font-style: italic; }
 .notes .g { background: rgba(var(--green), .35); padding: 0 4px; border-radius: 3px; }
 .notes .r { background: rgba(var(--red), .35); padding: 0 4px; border-radius: 3px; }
 .notes ul { margin: 6px 0; padding-left: 20px; }
+#archive { display: flex; flex-wrap: wrap; }   /* long lists of dates wrap instead of widening the page on a phone */
 #archive a { margin-right: 10px; white-space: nowrap; color: var(--accent); }
 dialog { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 10px;
   padding: 14px; width: min(860px, 96vw); }
@@ -210,9 +211,9 @@ button.on { border-color: var(--accent); color: var(--accent); }
   <p id="ddetail" hidden></p>
   <div class="key">
     <span><i style="border-color:var(--trail)"></i>Trailing P/E</span>
-    <span><i style="border-color:var(--fwd)"></i>&asymp; Forward P/E (estimate)</span>
+    <span class="stockkey"><i style="border-color:var(--fwd)"></i>&asymp; Forward P/E (estimate)</span>
     <span><i style="border-top-style:dashed;border-color:var(--muted)"></i>5y median</span>
-    <span><i style="border-top-style:dotted;border-color:var(--muted)"></i>10y median</span>
+    <span class="stockkey"><i style="border-top-style:dotted;border-color:var(--muted)"></i>10y median</span>
   </div>
 </dialog>
 
@@ -493,6 +494,7 @@ $("#tabetfs").addEventListener("click", () => showTab(true));
 async function openChart(r) {
   current = r;
   $("#ddetail").hidden = !r.isEtf; $("#ddetail").textContent = r.isEtf ? etfDetail(r) : "";
+  document.querySelectorAll(".stockkey").forEach((k) => { k.hidden = !!r.isEtf; });
   const plain = r.isEtf && !r.has_series;      // a fund without history: details only
   $("#chart").style.display = plain ? "none" : ""; $("#dlg .key").hidden = plain; $("#r5").hidden = $("#r10").hidden = plain;
   if (plain) { series = null; $("#dtitle").textContent = r.ticker; $("#dsub").textContent = r.name || ""; $("#tip").textContent = ""; $("#dlg").showModal(); return; }

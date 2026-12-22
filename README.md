@@ -13,6 +13,7 @@ See the original plan for the full spec. How it works:
 | Trailing P/E history (point-in-time, split-adjusted) | `src/trailing.py` |
 | Alpha Vantage adjusted EPS, 25 calls/day budget | `src/alphavantage.py` -> `data/eps_av/`, `data/av_backfill_state.json` |
 | Approximate forward P/E history | `src/forward.py` |
+| ETF section: P/E from fund holdings (weekly), moved with the price (daily) | `src/etf.py`, `src/etf_holdings.py`, `.github/workflows/etf-weekly.yml` -> `data/etf_calc.json`, `docs/data/etfs.json` |
 | Table assembly | `src/pipeline.py` -> `data/daily/*.csv`, `data/fwd_pe_history.csv`, `docs/data/` |
 | Run-time gating (DST-safe, NYSE calendar, waits for 9:45) | `src/schedule.py`, `tests/test_schedule.py` |
 | Dashboard | `docs/index.html` |
