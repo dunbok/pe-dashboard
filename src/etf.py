@@ -88,8 +88,11 @@ FIN = {"Financial Services": "financial", "Real Estate": "real estate"}    # lef
 def company(info: dict, lev: dict | None, cap_fx: float | None) -> dict:
     """One company's debt, cash flow and quality figures per dollar of its market value, so holdings can be added up.
     SEC filings first; Yahoo for net debt and EBITDA where SEC has none (foreign companies). y_* = Yahoo's, for the check."""
+    from .pipeline import LEVERAGE_SKIP_TICKERS
+
     cap, lev = _f(info.get("marketCap")), lev or {}
-    out = {"skip": FIN.get(info.get("sector")), "f_score": _f(lev.get("f_score")), "shares": _f(lev.get("shares_chg_3y"))}
+    skip = "finance arm" if info.get("symbol") in LEVERAGE_SKIP_TICKERS else FIN.get(info.get("sector"))
+    out = {"skip": skip, "f_score": _f(lev.get("f_score")), "shares": _f(lev.get("shares_chg_3y"))}
     if not cap or cap <= 0:
         return out
     if info.get("currency") == "USD":
@@ -98,7 +101,7 @@ def company(info: dict, lev: dict | None, cap_fx: float | None) -> dict:
             out[k] = None if v is None else v / cap
     ni, fpe = _f(info.get("netIncomeToCommon")), _f(info.get("forwardPE"))      # used for the foreign funds only
     out["ey"] = ni / (cap * cap_fx) if ni is not None and cap_fx else None
-    out["fwd_ey"] = 1 / fpe if fpe else None
+    out["fwd_ey"] = 1 / fpe if fpe and not 0 < fpe < 1 else None      # under 1: Yahoo mixed up two currencies
     debt, cash, ebitda = (_f(info.get(k)) for k in ("totalDebt", "totalCash", "ebitda"))
     if cap_fx and None not in (debt, cash, ebitda):
         out["y_nd"], out["y_ebitda"] = (debt - cash) / (cap * cap_fx), ebitda / (cap * cap_fx)
@@ -109,8 +112,8 @@ def company(info: dict, lev: dict | None, cap_fx: float | None) -> dict:
 
 def fund_metrics(values: dict[str, float], total: float, cos: dict[str, dict]) -> dict:
     """The Stocks tab's debt, cash flow and quality columns for a fund, as if it were one company made of its holdings.
-    `values` = USD value of each holding now, `total` = the whole fund. Banks, insurers, card companies and real estate are
-    left out; each figure needs data for MIN_COVER of what remains, else it is blank."""
+    `values` = USD value of each holding now, `total` = the whole fund. Banks, insurers, card companies, real estate and
+    car makers with a finance arm are left out; each figure needs data for MIN_COVER of what remains, else it is blank."""
     skipped: dict[str, float] = defaultdict(float)
     for t, v in values.items():
         if cos.get(t, {}).get("skip"):
@@ -163,7 +166,9 @@ def metric_cells(m: dict | None, move: float) -> dict:
     elif yahoo and abs(ours / yahoo - 1) > MAX_GAP:
         out["ev_blank"] = "sources disagree"
     else:
-        out.update(ev_ebitda=rd(ours), net_debt_ebitda=rd(m["nd"] / m["ebitda"]))
+        out["ev_ebitda"], nd = rd(ours), m["nd"] / m["ebitda"]
+        y_nd = m["y_nd"] / m["y_ebitda"] if yahoo else nd
+        out["net_debt_ebitda"] = rd(nd) if abs(nd - y_nd) <= max(1.5, 0.5 * max(abs(nd), abs(y_nd))) else None     # the Stocks tab's test
     out.update({k: rd(None if m[s] is None else m[s] / move * 100) for k, s in [("fcf_yield", "fcf"), ("fcf_yield_sbc", "fcf_sbc")]})
     out.update({k: rd(m[k]) for k in ("roic", "f_score", "shares_chg_3y")})
     return out
@@ -435,14 +440,16 @@ def _symbols(hs: list, names: dict, cik_map: dict) -> dict[str, str]:
         us = (h.isin or "").startswith("US")
         y = eh.match(h, names, cik_map) if us else known.get(h.isin)
         if not y and h.isin and h.isin not in known:
-            try:
-                got = [q.get("symbol") for q in yf.Search(h.isin, max_results=8, news_count=0).quotes if q.get("quoteType") == "EQUITY"]
+            for n in (8, 1):                    # Yahoo sometimes answers with nothing the first time
+                try:
+                    got = [q.get("symbol") for q in yf.Search(h.isin, max_results=n, news_count=0).quotes]
+                except Exception:
+                    got = []
                 y = next((g for g in got if g and not g.endswith(MINOR)), None)
+                time.sleep(0.4)
                 if y:
                     known[h.isin] = y
-            except Exception:
-                pass
-            time.sleep(0.3)
+                    break
         if y:
             out[h.name] = y
     SYMBOLS.write_text(json.dumps(known, indent=0, sort_keys=True), encoding="utf-8")
@@ -557,7 +564,7 @@ def daily_rows(rows: list[dict], calc: dict, bench: dict | None, day: str) -> li
             ours, yahoo = o["trailing_pe"], o["yahoo_pe"]
             if ours and yahoo and abs(ours / yahoo - 1) > MAX_GAP:
                 # Usually a few very large one-off losses among the holdings. Neither figure can be trusted alone.
-                o.update(dict.fromkeys(["trailing_pe", *PE_STATS]), source="disagree", has_series=False)
+                o.update(dict.fromkeys(["trailing_pe", "tr_5y_mean", "tr_5y_median"]), source="disagree", has_series=False)
         else:
             o["source"] = "stale" if c else "unverified"
         out.append(o)

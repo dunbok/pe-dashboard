@@ -76,6 +76,8 @@ def test_reported_eps_is_placed_on_its_quarter():
 
 
 def test_foreign_fund_pe():
+    gm = etf.company({"symbol": "GM", "marketCap": 10, "currency": "USD", "forwardPE": 0.02}, {}, 1.0)
+    assert gm["skip"] == "finance arm" and gm["fwd_ey"] is None
     cos = {"A": {"ey": 0.2}, "B": {"ey": -0.1}, "C": {"ey": None}}
     assert abs(etf.yield_pe({"A": 50, "B": 40, "C": 10}, 100, cos, "ey")[0] - 90 / (10 - 4)) < 1e-9
     assert etf.yield_pe({"A": 50, "C": 50}, 100, cos, "ey")[0] is None
