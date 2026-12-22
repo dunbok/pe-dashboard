@@ -18,7 +18,7 @@ that lose money. Changes are small and incremental.
 | 8 | What ETFs show (12-20) | Add history and forward P/E | Decided, not built |
 | 9 | Compare P/E with sector peers (12-21) | No, own history only | Already how the page works |
 | 10 | Next measure (12-12) | EV/EBITDA | Merged 2026-12-21 (pull request 8); fills in at the next daily update |
-| 11 | "New today" badge (12-18) | Yes | Built in pull request 6; live only once that is merged |
+| 11 | "New today" badge (12-18) | Yes | Done: merged with pull request 6 |
 | 12 | Remember filters between visits (12-19) | No, always open on the defaults | Already how the page works |
 | 13 | Personal notes per stock (12-17) | No | Dropped from the roadmap |
 | 14 | Group columns by theme (12-15) | Yes, after the new columns | Decided, not built. EV/EBITDA (10) is now in place |
@@ -35,6 +35,8 @@ The dated notes further down are a log of what was true on their day. Where they
 - **Still open from the health notes:** make an update fail visibly when it should have saved data but didn't.
 
 ## Decisions so far
+- "New today" badge (Justin, 2026-12-21): yes. A stock gets it when it passes the page's default filters in today's table and did not in
+  the table from the trading day before (if that table is missing, the last saved one, and the badge names its date).
 - P/E basics live: trailing and forward P/E, 5y/10y mean and median, "current vs median/mean" % columns,
   colour on the current P/E (green = below all four history figures, red = above at least one of them), "cheaper than all history"
   filter, max trailing / max forward P/E filters. Frozen columns: Ticker through Forward.
