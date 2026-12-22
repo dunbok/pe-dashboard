@@ -10,6 +10,7 @@ import pandas as pd
 from .config import DATA
 
 DAILY_DIR = DATA / "daily"
+PRICE_JUMP = 0.4        # a price change bigger than this vs the last run gets a warning
 
 
 # (new shares per old share) ratios that real splits use
@@ -52,6 +53,12 @@ def yahoo_recent_split(ticker: str, days: int = 10) -> str | None:
         return None
 
 
+def explained_by_split(old: float, cur: float, split: str) -> bool:
+    """True if undoing `split` ('8-for-1', '1-for-8') leaves a move small enough not to be flagged by itself."""
+    new_shares, old_shares = (float(x) for x in split.split("-for-"))
+    return abs(cur * new_shares / old_shares / old - 1) <= PRICE_JUMP
+
+
 def _previous(day: str) -> pd.DataFrame | None:
     files = sorted(p for p in DAILY_DIR.glob("*.csv") if p.stem < day)
     return pd.read_csv(files[-1]) if files else None
@@ -79,13 +86,16 @@ def check(rows: list[dict], day: str, subset: bool = False, split_lookup=None) -
         pp = dict(zip(prev["ticker"], prev["price"]))
         for r in rows:
             old, cur = pp.get(r["ticker"]), r["price"]
-            if old and cur and old > 0 and abs(cur / old - 1) > 0.4:
+            if old and cur and old > 0 and abs(cur / old - 1) > PRICE_JUMP:
                 chg = f"{100 * (cur / old - 1):+.0f}%"
                 real = split_lookup(r["ticker"])           # confirmed by Yahoo's own split events
                 guess = None if real else split_ratio(old, cur)
-                if real:
+                if real and explained_by_split(old, cur, real):
                     warn.append(f"{r['ticker']}: price {chg} vs last run is a {real} stock split (confirmed by Yahoo), "
                                 f"not a crash; EPS-based P/Es may be off until the next run")
+                elif real:
+                    warn.append(f"{r['ticker']}: price moved {chg} vs last run, which does not match its recent {real} "
+                                f"stock split (bad quote?)")
                 elif guess:
                     warn.append(f"{r['ticker']}: price {chg} vs last run is close to a {guess} split ratio but Yahoo lists "
                                 f"no split, so it may be a real move or a bad quote")
