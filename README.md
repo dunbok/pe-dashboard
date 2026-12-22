@@ -42,6 +42,7 @@ $env:SEC_USER_AGENT = "pe-dashboard you@example.com"      # required by the SEC
 $env:ALPHAVANTAGE_API_KEY = "..."
 python -m src.run --force --only NVDA,AAPL                # test run (flagged as a test, never blocks the real run)
 python tests/test_schedule.py                             # cron / DST / holiday simulations
+python tests/test_new_today.py                            # "new today" tag rules (needs Node.js)
 ```
 
 ## Repo settings it relies on

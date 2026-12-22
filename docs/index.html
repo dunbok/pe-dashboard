@@ -50,6 +50,9 @@ td.ticker { font-weight: 600; }
   color: var(--muted); font-size: 10px; line-height: 1.4; font-weight: 400; }
 td.name { max-width: 190px; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
 td.est { font-style: italic; }
+.newtag { display: block; width: max-content; margin-top: 2px; padding: 0 4px; border-radius: 3px; background: var(--accent); color: var(--bg);
+  font-size: 10px; line-height: 1.4; font-weight: 600; }
+@media (max-width: 600px) { .newtag .long { display: none; } }   /* just "new" on phones: keeps the frozen column narrow */
 .dag { color: var(--muted); font-size: 11px; }
 .legend, .notes { overflow-wrap: anywhere; padding: 10px 16px; color: var(--muted); font-size: 13px; }
 .notes h2 { font-size: 14px; color: var(--text); margin: 14px 0 6px; }
@@ -106,6 +109,9 @@ button.on { border-color: var(--accent); color: var(--accent); }
       <span class="nstag" style="display:inline-block">1 of 4 checked</span> (on a phone, "1 of 4") under the ticker, and counts it separately. A stock that misses any limit, or has none of the four measures (ETFs, banks), is hidden by the filter; a line above the table counts how many of those match your other filters.</li>
     <li><b>FCF yield</b> = (operating cash flow &minus; capex, trailing 12 months, SEC) &divide; market cap; <b>FCF yield &minus; SBC</b> also subtracts stock-based compensation, treating it as a real cost
       (<span class="g">green</span> 5%+, <span class="r">red</span> below 0).</li>
+    <li><span class="newtag" style="display:inline-block">new today</span> (on a phone, "new") under a ticker = the stock passes the filters this page opens with (cheaper than all history,
+      trailing P/E of 30 or less, quality gate) in this table and did not in the table from the trading day before. If that day's table is missing, the last one saved
+      is used and the tag names its date. The tag stays the same when you change the filters.</li>
     <li><b>n/m</b> = not meaningful: a P/E above 200 (earnings are tiny, so the ratio says nothing). It is treated as blank in colours,
       filters and the "vs median" columns; hover the cell to see the raw number.</li>
     <li>5y/10y statistics are shown only when at least 80% of trading days in the window have a valid P/E.
@@ -303,6 +309,65 @@ function cheapVsHistory(r) {
     tr.every((k) => r.trailing_pe < r[k]) && fw.every((k) => r.forward_pe < r[k]);
 }
 
+// The filters the page opens with (boot() sets the same ones). The "new today" tag compares days on these, whatever the
+// visitor has the filters set to. passesGate is shared with the filter, so a change to the gate applies to both days.
+const DEFAULT_MAX_TR = 30;
+const passesDefaults = (r) => cheapVsHistory(r) && r.trailing_pe <= DEFAULT_MAX_TR && passesGate(r);
+
+// Last NYSE trading day before an ISO date. Holiday list is approximate.
+const HOL = ["2026-12-25", "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2027-05-31", "2027-06-18", "2027-07-05", "2027-09-06", "2027-11-25", "2027-12-24"];
+const isWeekend = (iso) => [0, 6].includes(new Date(iso + "T12:00:00Z").getUTCDay());
+function prevTradingDay(iso) {
+  const d = new Date(iso + "T12:00:00Z"); let out;
+  do { d.setUTCDate(d.getUTCDate() - 1); out = d.toISOString().slice(0, 10); } while (isWeekend(out) || HOL.includes(out));
+  return out;
+}
+
+// A saved day's CSV -> rows shaped like latest.json (numbers as numbers, blanks as null).
+const TEXT_COLS = ["ticker", "tv_symbol", "name", "section", "price_basis", "trailing_eps_src", "fwd_hist_src", "lev_src", "lev_note", "note"];
+function parseCsv(text) {
+  const recs = [[]]; let cell = "", quoted = false;
+  const endCell = () => { recs[recs.length - 1].push(cell); cell = ""; };
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quoted) { if (ch !== '"') cell += ch; else if (text[i + 1] === '"') { cell += ch; i++; } else quoted = false; }
+    else if (ch === '"') quoted = true;
+    else if (ch === ",") endCell();
+    else if (ch === "\n") { endCell(); recs.push([]); }
+    else if (ch !== "\r") cell += ch;
+  }
+  if (cell || recs[recs.length - 1].length) endCell(); else recs.pop();
+  const head = recs.shift();
+  return recs.map((rec) => Object.fromEntries(head.map((k, i) => {
+    const v = rec[i];
+    return [k, v === undefined || v === "" ? null : TEXT_COLS.includes(k) ? v : Number(v)];
+  })));
+}
+
+// Tag rows that pass the default filters now but did not in the previous table. Both lists must have been through addDerived.
+function markNew(now, before) {
+  const passed = new Set(before.filter(passesDefaults).map((r) => r.ticker)), known = new Set(before.map((r) => r.ticker));
+  now.forEach((r) => { r.is_new = passesDefaults(r) && !passed.has(r.ticker); r.was_listed = known.has(r.ticker); });
+  return now.filter((r) => r.is_new).length;
+}
+
+const shortDate = (iso) => new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "short", day: "numeric" }).format(new Date(iso + "T12:00:00Z"));
+let NEW_LABEL = "new today", PREV_DATE = null;
+async function loadNew(dates) {
+  const prev = dates.filter((d) => d < DATA.date && !isWeekend(d)).sort().pop();   // a weekend file is only ever a test run
+  if (!prev) return;
+  const res = await fetch("archive/" + prev + ".csv", { cache: "no-store" });
+  if (!res.ok) return;
+  const before = parseCsv(await res.text());
+  if (!before.length) return;
+  before.forEach(addDerived);
+  PREV_DATE = prev;
+  if (prev !== prevTradingDay(DATA.date)) NEW_LABEL = "new since " + shortDate(prev);
+  const n = markNew(rows, before);
+  $("#updated").textContent += "  ·  " + (n || "none") + " " + NEW_LABEL + (NEW_LABEL === "new today" ? " (compared with " + shortDate(prev) + ")" : "");
+  render();
+}
+
 // Current P/E cell: red = above at least one history figure (5y/10y mean & median); green = below every figure that
 // exists. Blank figures are ignored; with no history at all the cell stays plain.
 function curColor(r, key) {
@@ -381,6 +446,11 @@ function buildRow(r) {
       }
       if (c.k === "name") td.classList.add("name");
       if (c.k === "ticker" && r.red_flags >= 2) td.style.backgroundImage = "linear-gradient(rgba(var(--red),.30),rgba(var(--red),.30))";   // 2+ red flags
+      if (c.k === "ticker" && r.is_new) {
+        const s = document.createElement("span"); s.className = "newtag"; s.textContent = "new";
+        const w = document.createElement("span"); w.className = "long"; w.textContent = NEW_LABEL.slice(3); s.appendChild(w);
+        s.title = "Passes the default filters now; " + (r.was_listed ? "did not on " : "was not in the table on ") + shortDate(PREV_DATE); td.appendChild(s);
+      }
       if (c.est) td.classList.add("est");
       if (BANDS[c.k]) { if (num(v)) td.style.background = BANDS[c.k].red(v) ? "rgba(var(--red),.35)" : BANDS[c.k].green(v) ? "rgba(var(--green),.30)" : ""; }
       else if (c.k === "red_flags") { td.title = redFlagList(r).join("; ") || "no red flags among the available data"; if (v >= 2) td.style.background = "rgba(var(--red),.35)"; }
@@ -509,14 +579,10 @@ async function boot() {
   { const w = DATA.warnings || [], h = $("#health");
     if (w.length) { h.hidden = false; h.querySelector("summary").textContent = "Data check: " + w.length + " item" + (w.length > 1 ? "s" : "") + " to review";
       w.forEach((t) => { const li = document.createElement("li"); li.textContent = t; h.querySelector("ul").appendChild(li); }); } }
-  // Stale-data banner: data date older than the last NYSE trading day before today (ET). Holiday list is approximate.
+  // Stale-data banner: data date older than the last NYSE trading day before today (ET).
   try {
-    const HOL = ["2026-12-25", "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2027-05-31", "2027-06-18", "2027-07-05", "2027-09-06", "2027-11-25", "2027-12-24"];
-    const iso = (d) => d.toISOString().slice(0, 10);
     const etToday = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date());
-    const d = new Date(etToday + "T12:00:00Z");
-    do { d.setUTCDate(d.getUTCDate() - 1); } while (d.getUTCDay() === 0 || d.getUTCDay() === 6 || HOL.includes(iso(d)));
-    const expected = iso(d);
+    const expected = prevTradingDay(etToday);
     if (DATA.date && DATA.date < expected) {
       const s = $("#stale"); s.hidden = false;
       s.textContent = "Stale data: this snapshot is from " + DATA.date + ", but the last trading day was " + expected + ". Prices and P/Es may be out of date.";
@@ -547,7 +613,7 @@ async function boot() {
   ["#q", "#sec", "#onlyfwd", "#cheap", "#gate", "#maxtr", "#maxfwd"].forEach((s) => $(s).addEventListener("input", render));
   // Default view: cheaper than all of its own P/E history, trailing P/E <= 30, passes the quality gate (or not scored).
   $("#cheap").checked = true;
-  $("#maxtr").value = 30;
+  $("#maxtr").value = DEFAULT_MAX_TR;
   $("#gate").checked = true;
   render();
   try {
@@ -555,6 +621,7 @@ async function boot() {
     const box = $("#archive"); box.textContent = "";
     dates.slice().reverse().slice(0, 60).forEach((d) => { const a = document.createElement("a"); a.href = "archive/" + d + ".csv"; a.textContent = d; box.appendChild(a); });
     if (!dates.length) box.textContent = "None yet.";
+    await loadNew(dates).catch(() => {});   // no tags is fine; the table itself must never depend on this
   } catch (e) { $("#archive").textContent = "None yet."; }
 }
 boot();
