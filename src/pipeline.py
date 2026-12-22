@@ -19,7 +19,7 @@ from zoneinfo import ZoneInfo
 
 import pandas as pd
 
-from . import alphavantage as av_mod, edgar, leverage, prices, watchlist
+from . import alphavantage as av_mod, edgar, leverage, ma20, prices, watchlist
 from .config import DATA, ROOT
 from .forward import forward_pe
 from .trailing import adjust_for_splits, build_quarters, load_adr_ratios, trailing_pe
@@ -36,6 +36,7 @@ COLUMNS = [
     "tr_5y_mean", "tr_5y_median", "tr_10y_mean", "tr_10y_median",
     "fwd_5y_mean", "fwd_5y_median", "fwd_10y_mean", "fwd_10y_median",
     "fwd_vs_5y_median_pct", "fwd_hist_src",
+    "ma20_pct", "ma20_peak_pct", "ma20_peak_date", "ma20_since", "ma20_blank",
     "ev_ebitda", "ev_src", "ev_blank", "ev_note",
     "net_debt_ebitda", "shares_chg_3y", "fcf_yield", "fcf_yield_sbc", "roic", "f_score", "lev_src", "lev_note", "note",
 ]
@@ -70,6 +71,7 @@ class Prep:
     lev: dict | None = None
     cap_fx: float | None = None      # market cap x this = market cap in the currency the company reports in
     notes: list[str] = field(default_factory=list)
+    peak20: dict | None = None       # highest ever distance above the 20-month average (src/ma20.py)
 
 
 def _cap_at(info: dict, price: float | None) -> float | None:
@@ -225,6 +227,12 @@ def prepare(symbols: list[watchlist.Symbol], log=print) -> list[Prep]:
     with ThreadPoolExecutor(4) as ex:
         infos = dict(zip(ysyms, ex.map(_info, ysyms)))
 
+    try:
+        peaks = ma20.refresh_peaks(px, log=log)
+    except Exception as e:
+        log(f"[ma20] skipped: {type(e).__name__}: {e}")
+        peaks = {}
+
     fx_cache: dict = {}
 
     def fx(cur):
@@ -261,7 +269,7 @@ def prepare(symbols: list[watchlist.Symbol], log=print) -> list[Prep]:
             except Exception as ex:
                 log(f"  leverage {y}: {type(ex).__name__}: {ex} (using cache)")
                 lev = leverage.cached(y)
-        out.append(Prep(s, info, e, p, tr, fw, lev, _cap_fx(info, fx), notes[y]))
+        out.append(Prep(s, info, e, p, tr, fw, lev, _cap_fx(info, fx), notes[y], peaks.get(y)))
     return out
 
 
@@ -338,8 +346,9 @@ def _leverage_cells(p: "Prep") -> tuple:
     return None, None, note, None
 
 
-def finalize(preps: list[Prep], live: dict[str, tuple[float, str]]) -> list[dict]:
+def finalize(preps: list[Prep], live: dict[str, tuple[float, str]], asof: datetime | None = None) -> list[dict]:
     rows = []
+    day = (asof or datetime.now(NY)).date()
     for p in preps:
         y, info, tr, fw = p.sym.yahoo, p.info, p.tr, p.fw
         notes = list(p.notes)
@@ -407,6 +416,7 @@ def finalize(preps: list[Prep], live: dict[str, tuple[float, str]]) -> list[dict
             "fwd_10y_median": _r(fw.get("pe_10y", {}).get("median"), 1),
             "fwd_vs_5y_median_pct": _r(vs, 1),
             "fwd_hist_src": fw.get("source"),
+            **ma20.cells(p.px, price, y in live, day, p.peak20),
             "ev_ebitda": _r(ev, 1), "ev_src": ev_src, "ev_blank": ev_blank, "ev_note": ev_note,
             "net_debt_ebitda": _r(lev_nd, 1),
             "shares_chg_3y": _f((p.lev or {}).get("shares_chg_3y")),

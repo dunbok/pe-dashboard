@@ -53,7 +53,7 @@ def main() -> int:
         asof = schedule.price_asof(day, mode)   # 9:35:00 / 16:00:00 ET, also when this run started late
     print(f"[run] fetching prices as of {asof:%Y-%m-%d %H:%M:%S %Z}")
     live = pipeline.live_prices([p.sym.yahoo for p in preps], asof, "open" if mode == "open" else "close")
-    rows = pipeline.finalize(preps, live)
+    rows = pipeline.finalize(preps, live, asof)
     # A test run (forced / subset / no wait) must never count as today's real run.
     forced = args.force or args.no_wait or bool(args.only)
     for r in rows:                              # logged only: a known quirk, not a daily banner on the page
