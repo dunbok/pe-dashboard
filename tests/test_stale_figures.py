@@ -105,6 +105,28 @@ def test_splits():
     check("adjusted far above GAAP: foreign listing is still rejected", forward.av_consistent(av, 0.3), False)
 
 
+def test_yahoo_ebit_gap():
+    import types
+    ends = pd.to_datetime(["2025-12-31", "2026-03-31", "2026-06-30", "2026-09-30"])
+    def fake(trailing, quarters):
+        t = {"trailing": trailing, "quarterly": quarters}
+        return types.SimpleNamespace(Ticker=lambda s: types.SimpleNamespace(get_income_stmt=lambda freq: t[freq]))
+    frame = lambda e, v: pd.DataFrame([v], index=["OperatingIncome"], columns=e)
+    gap, full = frame(ends, [1.0, 2.0, None, 4.0]), frame(ends, [1.0, 2.0, 3.0, 4.0])
+    now, old = frame(ends[3:], [11.0]), frame(ends[:1], [99.0])
+    saved = sys.modules.get("yfinance")
+    try:
+        for name, tr, q, want in [("a quarter missing: Yahoo's 12-month total is used (ETN)", now, gap, 11.0),
+                                  ("a 12-month total for another date is not used", old, gap, None),
+                                  ("no 12-month total: the 4 quarters are added", None, full, 10.0)]:
+            sys.modules["yfinance"] = fake(tr, q)
+            check(name, pipeline.yahoo_ebit_ttm("X", "2026-09-30"), want)
+    finally:
+        sys.modules.pop("yfinance", None)
+        if saved is not None:
+            sys.modules["yfinance"] = saved
+
+
 def test_short_history():
     page = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
     fn = re.search(r"^function shortHistory.*?^}", page, re.M | re.S).group(0)
@@ -121,5 +143,6 @@ def test_short_history():
 if __name__ == "__main__":
     test_leverage()
     test_splits()
+    test_yahoo_ebit_gap()
     test_short_history()
     print("All stale-figure checks passed")

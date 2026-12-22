@@ -191,10 +191,18 @@ def _info(sym: str) -> dict:
 
 
 def yahoo_ebit_ttm(sym: str, balance_date: str) -> float | None:
-    """Operating income over the last 4 quarters from Yahoo; None unless they are 4 in a row ending with our balance sheet."""
+    """Operating income over the last 4 quarters from Yahoo: its 12-month total, or 4 quarters in a row. Either must end with
+    our balance sheet, else None."""
     import yfinance as yf
 
-    df = yf.Ticker(sym).get_income_stmt(freq="quarterly")
+    # Yahoo's own 12-month total first: it can be there when one of the quarters is missing (ETN, Jun 2026).
+    tk = yf.Ticker(sym)
+    df = tk.get_income_stmt(freq="trailing")
+    if df is not None and "OperatingIncome" in df.index:
+        for end, v in df.loc["OperatingIncome"].dropna().items():
+            if abs((pd.Timestamp(end) - pd.Timestamp(balance_date)).days) <= 20:
+                return float(v)
+    df = tk.get_income_stmt(freq="quarterly")
     if df is None or "OperatingIncome" not in df.index:
         return None
     s = df.loc["OperatingIncome"].dropna().sort_index().iloc[-4:]
