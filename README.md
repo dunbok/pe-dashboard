@@ -18,6 +18,19 @@ See the original plan for the full spec. How it works:
 | Dashboard | `docs/index.html` |
 | Workflow | `.github/workflows/daily.yml` |
 
+## The quality filter
+
+"Passes quality gate" checks four measures: ROIC of at least 12%, free cash flow yield after stock-based pay above 0,
+net debt / EBITDA below 3, and an F-score of at least 6.
+
+- **Pass**: all four are available and good.
+- **Not scored**: every available measure is good, but some are missing (common for non-US companies). The stock stays in
+  the list with a tag such as "1 of 4 checked".
+- **Hidden**: any measure misses its limit, or none of the four is available (ETFs, banks). A line above the
+  table counts how many of these match your other filters.
+
+`python tests/test_quality_gate.py` checks these rules using the page's own code (needs Node.js).
+
 ## Run locally
 
 ```powershell
