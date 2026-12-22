@@ -17,6 +17,7 @@ See the original plan for the full spec. How it works:
 | Run-time gating (DST-safe, NYSE calendar, waits for 9:45) | `src/schedule.py`, `tests/test_schedule.py` |
 | Dashboard | `docs/index.html` |
 | Workflow | `.github/workflows/daily.yml` |
+| Publishing (up to 3 tries; later runs publish if the live site is behind) | `.github/actions/publish/action.yml`, `src/publish_check.py`, `tests/test_publish_check.py` |
 
 ## The quality filter
 
