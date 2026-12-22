@@ -63,8 +63,8 @@ def fix_unscaled_splits(quarters: list[tuple[pd.Timestamp, float]], gaap: list[t
                         splits: pd.Series | None) -> tuple[list[tuple[pd.Timestamp, float]], list[str]]:
     """Alpha Vantage normally restates old EPS after a split, but not always: APH's Sep 2026 2-for-1 left every earlier
     quarter at the old size, which halved its past forward P/Es. The SEC quarters (already split-adjusted) show it: AV / SEC
-    is then larger before the split than after it by the split ratio, in nearly every quarter. Needs 6 quarters before
-    and 1 after. Spin-off "splits" (1.327 and the like) are left alone. Returns (quarters, dates of the splits applied)."""
+    is then larger before the split than after it by the split ratio, in nearly every quarter, or in each of the last 4
+    (SNDK's older quarters are near zero, so their ratios are noise). Needs 6 quarters before and 1 after. Spin-off "splits" (1.327 and the like) are left alone. Returns (quarters, dates of the splits applied)."""
     fixed = []
     if splits is None or not len(splits) or not gaap:
         return quarters, fixed
@@ -82,11 +82,17 @@ def fix_unscaled_splits(quarters: list[tuple[pd.Timestamp, float]], gaap: list[t
         if len(before) < 6 or not after:
             continue
         base = sorted(after)[len(after) // 2]
-        hits = sum(abs(x / base / f - 1) < 0.2 for x in before)
-        if hits >= 0.8 * len(before):
+        hits = [abs(x / base / f - 1) < 0.2 for x in before]
+        if sum(hits) >= 0.8 * len(hits) or all(hits[-4:]):
             quarters = [(e, v / f if e < day else v) for e, v in quarters]
             fixed.append(day.date().isoformat())
     return quarters, fixed
+
+
+def split_untested(quarters: list[tuple[pd.Timestamp, float]], splits: pd.Series | None) -> bool:
+    """True if the newest split came after the last reported quarter, so nothing shows yet whether AV restated for it (SNDK)."""
+    real = splits[splits >= 1.5] if splits is not None and len(splits) else []
+    return bool(len(real) and quarters and real.index.max() > max(e for e, _ in quarters))
 
 
 def av_consistent(av: dict | None, ref_ttm_eps: float | None, us_filer: bool = False) -> bool:
@@ -107,7 +113,7 @@ def av_consistent(av: dict | None, ref_ttm_eps: float | None, us_filer: bool = F
 def forward_pe(ticker: str, close: pd.Series, av: dict | None, gaap_quarters,
                fwd_eps_now: float | None, ref_ttm_eps: float | None = None,
                us_filer: bool = False, splits: pd.Series | None = None) -> dict:
-    av_ok = av_consistent(av, ref_ttm_eps, us_filer)
+    av_ok = av_consistent(av, ref_ttm_eps, us_filer and not split_untested(quarters_from_av(av), splits))
     if av and av.get("quarters") and not av_ok:
         av = None
         rejected = "AV EPS doesn't match Yahoo's per-share basis; "

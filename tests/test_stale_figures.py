@@ -90,7 +90,15 @@ def test_splits():
     got, fixed = forward.fix_unscaled_splits(wrong, gaap, split)
     check("old quarters left at the pre-split size (APH) are found", fixed, ["2026-05-01"])
     assert all(abs(a[1] - b[1]) < 1e-9 for a, b in zip(got, right))
-    check("correctly restated quarters are left alone", forward.fix_unscaled_splits(right, gaap, split), (right, []))
+    assert forward.fix_unscaled_splits(right, gaap, split) == (right, [])
+    print("ok   correctly restated quarters are left alone")
+    noisy = [(e, v * 3 if i < 9 else v) for i, (e, v) in enumerate(wrong)]
+    check("noisy old quarters, last 4 clear (SNDK later on)", forward.fix_unscaled_splits(noisy, gaap, split)[1], ["2026-05-01"])
+    late = pd.Series([8.0], index=[pd.Timestamp("2026-11-20")])
+    close = pd.Series(90.0, index=pd.bdate_range("2024-01-01", "2026-11-19"))
+    av8 = {"quarters": [{"end": e.date().isoformat(), "eps": v * 8} for e, v in right]}
+    out = forward.forward_pe("SNDK", close, av8, [type("P", (), {"end": e, "val": v}) for e, v in gaap], 12.0, 8.2, True, late)
+    check("split newer than the last quarter (SNDK now): the unproven history is not used", out["source"], "edgar_gaap")
     check("spin-off factors are left alone", forward.fix_unscaled_splits(wrong, gaap, pd.Series([1.973], index=[day]))[1], [])
     av = {"quarters": [{"end": "2026-06-30", "eps": 0.4}] * 4}
     check("adjusted far above GAAP: US company keeps its history", forward.av_consistent(av, 0.3, us_filer=True), True)
