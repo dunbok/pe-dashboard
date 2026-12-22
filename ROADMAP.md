@@ -21,7 +21,7 @@ that lose money. Changes are small and incremental.
 | 11 | "New today" badge (12-18) | Yes | Done: merged with pull request 6 |
 | 12 | Remember filters between visits (12-19) | No, always open on the defaults | Already how the page works |
 | 13 | Personal notes per stock (12-17) | No | Dropped from the roadmap |
-| 14 | Group columns by theme (12-15) | Yes, after the new columns | Built 2026-12-21; goes live when Justin approves the merge |
+| 14 | Group columns by theme (12-15) | Yes, after the new columns | Done: merge approved by Justin 2026-12-21 (pull request 10) |
 
 ## Status check against the code, 2026-12-21
 The dated notes further down are a log of what was true on their day. Where they disagree with this list, this list is right.
