@@ -16,8 +16,10 @@ from . import edgar
 from .config import DATA
 
 LEVERAGE_DIR = DATA / "leverage"
-SCHEMA = 9
+SCHEMA = 10
 FORMS = {"10-K", "10-Q", "10-K/A", "10-Q/A"}
+CURRENT_DAYS = 45       # a tag is up to date if its last period ends this close to the newest filing's
+FY_ONLY_DAYS = 400      # tags given only once a year may lag by up to this much; anything older is abandoned
 
 
 def _facts(gaap: dict, concept: str, instant: bool) -> list[dict]:
@@ -68,12 +70,20 @@ def _by_freshness(gaap: dict, concepts: list[str], upto: str | None = None) -> l
     return sorted(concepts, key=last, reverse=True)
 
 
+def _newest_period(gaap: dict) -> str:
+    """End of the newest period the company has reported (net income or operating cash flow, which everyone tags)."""
+    return max((r["end"] for c in NET_INCOME + OCF for r in _facts(gaap, c, False)), default="")
+
+
 def _ttm(gaap: dict, concepts: list[str], upto: str | None = None) -> tuple[float, bool] | None:
     """Trailing-twelve-month flow. Returns (value, is_fy_fallback).
 
     10-Q cash-flow / income facts are year-to-date, so TTM = last FY + current YTD - prior-year YTD.
-    The freshest tag wins (see _by_freshness).
+    The freshest tag wins (see _by_freshness). A tag the company stopped using is skipped: GE last tagged operating
+    income in 2014, and that figure must not pass for today's. One that is only behind by the quarters since the
+    last annual report gives that fiscal year (is_fy_fallback = True).
     """
+    newest = min(filter(None, [upto, _newest_period(gaap)]), default="")
     for c in _by_freshness(gaap, concepts, upto):
         rows = _facts(gaap, c, False)
         if not rows:
@@ -88,6 +98,13 @@ def _ttm(gaap: dict, concepts: list[str], upto: str | None = None) -> tuple[floa
         if not ends:
             continue
         latest_end = ends[-1]
+        behind = _days(latest_end, newest) if newest else 0
+        if behind > CURRENT_DAYS:
+            last_fy = [(k, v) for k, v in per.items() if k[1] in ends and 350 <= _days(k[0], k[1]) <= 380
+                       and _days(k[1], newest) <= FY_ONLY_DAYS]
+            if last_fy:
+                return max(last_fy, key=lambda kv: kv[0][1])[1], True
+            continue
         cur = [(s, v) for (s, e), v in per.items() if e == latest_end]
         if not cur:
             continue
@@ -111,7 +128,6 @@ def _ttm(gaap: dict, concepts: list[str], upto: str | None = None) -> tuple[floa
 
 DEBT_TOTAL = ["LongTermDebt", "DebtLongtermAndShorttermCombinedAmount"]
 DEBT_NONCURRENT = ["LongTermDebtNoncurrent", "LongTermDebtAndCapitalLeaseObligations", "ConvertibleNotesPayableNoncurrent", "SeniorNotesNoncurrent"]
-DEBT_CURRENT = ["LongTermDebtCurrent", "DebtCurrent", "ShortTermBorrowings", "LongTermDebtAndCapitalLeaseObligationsCurrent"]
 CASH = ["CashAndCashEquivalentsAtCarryingValue", "CashCashEquivalentsAndShortTermInvestments"]
 # Used only when none of CASH is tagged (e.g. GEV tags just the restricted-cash-inclusive line).
 CASH_FALLBACK = ["CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents"]
@@ -122,7 +138,8 @@ DA = ["DepreciationDepletionAndAmortization", "DepreciationAndAmortization",
 
 
 OCF = ["NetCashProvidedByUsedInOperatingActivities", "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations"]
-CAPEX = ["PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireProductiveAssets", "PaymentsForCapitalImprovements"]
+CAPEX = ["PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireProductiveAssets", "PaymentsForCapitalImprovements",
+         "PaymentsToAcquireOtherPropertyPlantAndEquipment"]      # the last one: LLY since 2022
 
 NET_INCOME = ["NetIncomeLoss", "ProfitLoss"]
 
@@ -203,7 +220,9 @@ def fcf_ttm(gaap: dict) -> tuple[float | None, str | None]:
     if ocf is None:
         return None, "no operating cash flow data"
     cap = _ttm(gaap, CAPEX)
-    capex = cap[0] if cap is not None else 0.0   # no capex tagged: treat as zero
+    if cap is None and any(_facts(gaap, c, False) for c in CAPEX):
+        return None, "capex tag no longer used"      # it has capex, we just can't see it: blank beats too high
+    capex = cap[0] if cap is not None else 0.0   # never tagged capex: treat as zero
     if _days(max(_last_end(gaap, c) for c in OCF), date.today().isoformat()) > 600:
         return None, "cash flow data stale"
     return round(ocf[0] - capex), (None if cap is not None else "capex not tagged; FCF = OCF")
@@ -212,7 +231,7 @@ def fcf_ttm(gaap: dict) -> tuple[float | None, str | None]:
 ASSETS = ["Assets"]
 CUR_ASSETS = ["AssetsCurrent"]
 CUR_LIAB = ["LiabilitiesCurrent"]
-LT_DEBT = ["LongTermDebtNoncurrent", "LongTermDebtAndCapitalLeaseObligations", "LongTermDebt"]
+LT_DEBT = ["LongTermDebtNoncurrent", "LongTermDebtAndCapitalLeaseObligations", "LongTermDebt", "UnsecuredLongTermDebt"]
 GROSS = ["GrossProfit"]
 COGS = ["CostOfRevenue", "CostOfGoodsAndServicesSold", "CostOfGoodsSold"]
 
@@ -273,10 +292,11 @@ def piotroski(gaap: dict) -> tuple[int | None, int, str | None]:
 
     roa_t, roa_p = ratio(ni_t, a_t), ratio(ni_p, a_p)
     cr_t, cr_p = ratio(inst(CUR_ASSETS, t), inst(CUR_LIAB, t)), ratio(inst(CUR_ASSETS, p), inst(CUR_LIAB, p))
-    # long-term debt: a missing tag counts as zero only if the company reports total assets that year
+    # long-term debt: a missing tag counts as zero only if the company reports total assets that year. If only the earlier
+    # year is missing, it may be a changed tag and not new debt, so the signal is left out.
     ld_t, ld_p = inst(LT_DEBT, t), inst(LT_DEBT, p)
     lev_t = ratio(ld_t if ld_t is not None else (0.0 if a_t else None), a_t)
-    lev_p = ratio(ld_p if ld_p is not None else (0.0 if a_p else None), a_p)
+    lev_p = None if ld_p is None and ld_t else ratio(ld_p if ld_p is not None else (0.0 if a_p else None), a_p)
     gm_t, gm_p = gm(t, rev_t), gm(p, rev_p)
     at_t, at_p = ratio(rev_t, a_t), ratio(rev_p, a_p)
 
@@ -301,12 +321,62 @@ def piotroski(gaap: dict) -> tuple[int | None, int, str | None]:
     return sum(have), len(have), note
 
 
+def _latest_cash(gaap: dict) -> tuple[float, str] | None:
+    """Latest cash value. The restricted-cash-inclusive line is used only when the plain one is missing or was
+    abandoned (LULU last tagged plain cash in Feb 2019)."""
+    a, b = _latest_instant(gaap, CASH), _latest_instant(gaap, CASH_FALLBACK)
+    if a and b:
+        return b if _days(a[1], b[1]) > 120 else a
+    return a or b
+
+
+def _current_debt(gaap: dict, end: str) -> float:
+    """Debt due within a year: the all-in line if tagged, else current part of long-term debt + short-term borrowings."""
+    total = _instant_at(gaap, ["DebtCurrent"], end)
+    if total is not None:
+        return total
+    long_part = _instant_at(gaap, ["LongTermDebtCurrent", "LongTermDebtAndCapitalLeaseObligationsCurrent"], end) or 0.0
+    short = _instant_at(gaap, ["ShortTermBorrowings"], end) or 0.0
+    # Some filers put the current part of long-term debt inside "ShortTermBorrowings" (AMAT 1,299 incl. 1,200; ADI 1,681
+    # incl. 1,343), others keep them apart (RTX 210 + 5,679; ETN 1,594 + 710). Just above it = included: don't count twice.
+    if long_part <= short <= 1.5 * long_part:
+        return short
+    return long_part + short
+
+
+def _tax_rate(gaap: dict, end: str) -> float:
+    """Tax rate 0-35% from tax and pretax income over the SAME period (21% if unknown)."""
+    tax, pre = _ttm(gaap, TAX, end), _ttm(gaap, PRETAX, end)
+    if tax and pre and tax[1] != pre[1]:      # one of them is annual only: use the last fiscal year for both
+        fys = sorted({r["end"] for c in PRETAX for r in _facts(gaap, c, False)
+                      if r["end"] <= end and 350 <= _days(r["start"], r["end"]) <= 380})
+        t, p = (_fy(gaap, TAX, fys[-1]), _fy(gaap, PRETAX, fys[-1])) if fys else (None, None)
+        tax, pre = (t, True) if t is not None else None, (p, True) if p is not None else None
+    if tax is None or pre is None or pre[0] <= 0:
+        return 0.21
+    return min(max(tax[0] / pre[0], 0.0), 0.35)
+
+
+def set_roic(out: dict, ebit: float) -> None:
+    """ROIC = EBIT x (1 - tax rate) / (net debt + equity)."""
+    out["roic"], out["roic_note"] = None, None
+    if out["invested"] is None or out["invested"] <= 0:
+        out["roic_note"] = "invested capital <= 0"
+        return
+    roic = ebit * (1 - out["tax_rate"]) / out["invested"] * 100
+    if -100 < roic < 200:
+        out["roic"] = round(roic, 1)
+    else:
+        out["roic_note"] = "ROIC out of range; hidden"
+
+
 def compute(facts_json: dict) -> dict:
     gaap = facts_json.get("facts", {}).get("us-gaap", {})
     out = {"schema": SCHEMA, "net_debt": None, "ebitda_ttm": None, "net_debt_ebitda": None,
            "balance_date": None, "note": None,
            "shares_chg_3y": None, "shares_note": None, "sbc_ttm": None, "sbc_note": None, "fcf_ttm": None, "fcf_note": None, "roic": None, "roic_note": None,
-           "f_score": None, "f_signals": 0, "f_note": None}
+           "f_score": None, "f_signals": 0, "f_note": None,
+           "invested": None, "tax_rate": None}
     if not gaap:
         out["note"] = "no US-GAAP data"
         return out
@@ -322,29 +392,31 @@ def compute(facts_json: dict) -> dict:
     anchor = max((x for x in (tot, nc) if x), key=lambda x: x[1], default=None)
     if anchor is None:
         # no long-term debt tagged: treat as zero only if some balance-sheet cash is reported
-        cash0 = _latest_instant(gaap, CASH)
+        cash0 = _latest_cash(gaap)
         if cash0 is None:
             out["note"] = "no debt/cash data"
             return out
         end = cash0[1]
-        debt = 0.0
+        debt = _current_debt(gaap, end)
     else:
         end = anchor[1]
-        if tot and tot[1] == end:
-            debt = tot[0]
-        else:
-            cur = _instant_at(gaap, DEBT_CURRENT, end) or 0.0
-            debt = (nc[0] if nc else 0.0) + cur
-    cash_latest = _latest_instant(gaap, CASH)
+        # "Total" tags often leave out short-term borrowings, so take the larger of the total and the sum of the parts.
+        parts = nc[0] + _current_debt(gaap, end) if nc and nc[1] == end else 0.0
+        debt = max(tot[0] if tot and tot[1] == end else 0.0, parts)
+    cash_latest = _latest_cash(gaap)
     if cash_latest and _days(end, cash_latest[1]) > 120:
         if anchor is not None and anchor[0] == 0:
             # Debt tags went stale but the last value reported was zero (filers stop tagging nil items,
             # e.g. TER after repaying its convertibles): debt-free, so use the latest balance sheet.
             end = cash_latest[1]
-            debt = _instant_at(gaap, DEBT_CURRENT, end) or 0.0
+            debt = _current_debt(gaap, end)
         else:
             out["note"] = "debt not tagged in latest filing"
             return out
+    newest = _newest_period(gaap)
+    if newest and _days(end, newest) > 120:
+        out["note"] = "balance sheet figures out of date"
+        return out
     cash = _instant_at(gaap, CASH, end)
     if cash is None:
         cash = _instant_at(gaap, CASH_FALLBACK, end)
@@ -370,22 +442,12 @@ def compute(facts_json: dict) -> dict:
             out["note"] = "negative EBITDA"
     else:
         out["note"] = "EBITDA inputs missing"
-    # --- ROIC = EBIT x (1 - tax rate) / (net debt + equity) ---
+    # --- ROIC (pipeline.py fills it with Yahoo's operating income when the SEC data has none) ---
     eq = _instant_at(gaap, EQUITY, end)
+    if eq is not None:
+        out["invested"], out["tax_rate"] = round(net_debt + eq), round(_tax_rate(gaap, end), 4)
     if ebit is not None and eq is not None:
-        tax, pre = _ttm(gaap, TAX, end), _ttm(gaap, PRETAX, end)
-        rate = 0.21
-        if tax is not None and pre is not None and pre[0] > 0:
-            rate = min(max(tax[0] / pre[0], 0.0), 0.35)
-        invested = net_debt + eq
-        if invested > 0:
-            roic = ebit[0] * (1 - rate) / invested * 100
-            if -100 < roic < 200:
-                out["roic"] = round(roic, 1)
-            else:
-                out["roic_note"] = "ROIC out of range; hidden"
-        else:
-            out["roic_note"] = "invested capital <= 0"
+        set_roic(out, ebit[0])
     else:
         out["roic_note"] = "no equity/EBIT data"
     if fy_basis:

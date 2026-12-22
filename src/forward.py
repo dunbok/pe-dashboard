@@ -59,11 +59,45 @@ def forward_series(close: pd.Series, quarters: list[tuple[pd.Timestamp, float]],
     return df
 
 
-def av_consistent(av: dict | None, ref_ttm_eps: float | None) -> bool:
+def fix_unscaled_splits(quarters: list[tuple[pd.Timestamp, float]], gaap: list[tuple[pd.Timestamp, float]],
+                        splits: pd.Series | None) -> tuple[list[tuple[pd.Timestamp, float]], list[str]]:
+    """Alpha Vantage normally restates old EPS after a split, but not always: APH's Sep 2026 2-for-1 left every earlier
+    quarter at the old size, which halved its past forward P/Es. The SEC quarters (already split-adjusted) show it: AV / SEC
+    is then larger before the split than after it by the split ratio, in nearly every quarter. Needs 6 quarters before
+    and 1 after. Spin-off "splits" (1.327 and the like) are left alone. Returns (quarters, dates of the splits applied)."""
+    fixed = []
+    if splits is None or not len(splits) or not gaap:
+        return quarters, fixed
+
+    def ratio(end, eps):
+        g = next((v for e, v in gaap if abs((e - end).days) <= 12), None)
+        return eps / g if g and g > 0 and eps > 0 else None
+
+    for day, f in splits.sort_index(ascending=False).items():
+        if f < 1.5 or abs(f * 2 - round(f * 2)) > 0.01:
+            continue
+        rs = [(e, ratio(e, v)) for e, v in quarters]
+        before = [x for e, x in rs if x and e < day][-12:]
+        after = [x for e, x in rs if x and e >= day][:4]
+        if len(before) < 6 or not after:
+            continue
+        base = sorted(after)[len(after) // 2]
+        hits = sum(abs(x / base / f - 1) < 0.2 for x in before)
+        if hits >= 0.8 * len(before):
+            quarters = [(e, v / f if e < day else v) for e, v in quarters]
+            fixed.append(day.date().isoformat())
+    return quarters, fixed
+
+
+def av_consistent(av: dict | None, ref_ttm_eps: float | None, us_filer: bool = False) -> bool:
     """AV EPS for some ADRs is per ordinary share / home currency (e.g. NVO).
-    Reject AV when its last 4 quarters are far from Yahoo's per-listed-share TTM."""
+    Reject AV when its last 4 quarters are far from Yahoo's per-listed-share TTM.
+    A US company reporting in dollars can't have that problem: there a gap only means adjusted EPS is well above GAAP EPS
+    (PANW, LSCC), and the GAAP fallback would then compare an adjusted forward P/E with a GAAP history."""
     if not av or not av.get("quarters"):
         return False
+    if us_filer:
+        return True
     if not ref_ttm_eps or ref_ttm_eps <= 0:
         return True  # nothing to compare against (e.g. loss-making)
     av4 = sum(q["eps"] for q in av["quarters"][-4:])
@@ -71,15 +105,17 @@ def av_consistent(av: dict | None, ref_ttm_eps: float | None) -> bool:
 
 
 def forward_pe(ticker: str, close: pd.Series, av: dict | None, gaap_quarters,
-               fwd_eps_now: float | None, ref_ttm_eps: float | None = None) -> dict:
-    av_ok = av_consistent(av, ref_ttm_eps)
+               fwd_eps_now: float | None, ref_ttm_eps: float | None = None,
+               us_filer: bool = False, splits: pd.Series | None = None) -> dict:
+    av_ok = av_consistent(av, ref_ttm_eps, us_filer)
     if av and av.get("quarters") and not av_ok:
         av = None
         rejected = "AV EPS doesn't match Yahoo's per-share basis; "
     else:
         rejected = ""
     if av_ok:
-        src, quarters = "av", quarters_from_av(av)
+        src = "av"
+        quarters, _ = fix_unscaled_splits(quarters_from_av(av), quarters_from_edgar(gaap_quarters or []), splits)
     elif gaap_quarters:
         src, quarters = "edgar_gaap", quarters_from_edgar(gaap_quarters)
     else:
