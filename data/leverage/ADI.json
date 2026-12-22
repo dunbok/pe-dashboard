@@ -1,6 +1,6 @@
 {
- "schema": 9,
- "net_debt": 5888745000,
+ "schema": 10,
+ "net_debt": 6226315000,
  "ebitda_ttm": null,
  "net_debt_ebitda": null,
  "balance_date": "2026-10-31",
@@ -11,12 +11,14 @@
  "sbc_note": null,
  "fcf_ttm": 5452635000,
  "fcf_note": null,
- "roic": 13.0,
+ "roic": 12.9,
  "roic_note": null,
  "f_score": 7,
  "f_signals": 9,
  "f_note": null,
+ "invested": 40134984000,
+ "tax_rate": 0.1156,
  "ticker": "ADI",
  "latest_filing": "2026-11-24",
- "fetched": "2026-12-08T14:36:20+00:00"
+ "fetched": "2026-12-22T22:16:44+00:00"
 }

@@ -1,5 +1,5 @@
 {
- "schema": 9,
+ "schema": 10,
  "net_debt": 6909441000,
  "ebitda_ttm": 15957058000,
  "net_debt_ebitda": 0.43,
@@ -16,7 +16,9 @@
  "f_score": 7,
  "f_signals": 9,
  "f_note": null,
+ "invested": 36195694000,
+ "tax_rate": 0.1657,
  "ticker": "NFLX",
  "latest_filing": "2026-10-21",
- "fetched": "2026-12-08T14:36:34+00:00"
+ "fetched": "2026-12-22T22:17:00+00:00"
 }

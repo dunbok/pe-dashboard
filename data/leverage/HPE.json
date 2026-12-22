@@ -1,8 +1,8 @@
 {
- "schema": 9,
- "net_debt": 12383000000,
+ "schema": 10,
+ "net_debt": 12892000000,
  "ebitda_ttm": 8020000000,
- "net_debt_ebitda": 1.54,
+ "net_debt_ebitda": 1.61,
  "balance_date": "2026-10-31",
  "note": null,
  "shares_chg_3y": 9.8,
@@ -11,12 +11,14 @@
  "sbc_note": null,
  "fcf_ttm": 3862000000,
  "fcf_note": null,
- "roic": 10.3,
+ "roic": 10.2,
  "roic_note": null,
  "f_score": 7,
  "f_signals": 8,
  "f_note": "F-score out of 8 (one signal unavailable)",
+ "invested": 40448000000,
+ "tax_rate": 0.096,
  "ticker": "HPE",
  "latest_filing": "2026-12-14",
- "fetched": "2026-12-15T08:51:39+00:00"
+ "fetched": "2026-12-22T22:16:52+00:00"
 }

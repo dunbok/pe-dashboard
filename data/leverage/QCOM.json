@@ -1,8 +1,8 @@
 {
- "schema": 9,
- "net_debt": 4939000000,
+ "schema": 10,
+ "net_debt": 7431000000,
  "ebitda_ttm": 10288000000,
- "net_debt_ebitda": 0.48,
+ "net_debt_ebitda": 0.72,
  "balance_date": "2026-09-27",
  "note": null,
  "shares_chg_3y": -4.7,
@@ -11,12 +11,14 @@
  "sbc_note": null,
  "fcf_ttm": 8651000000,
  "fcf_note": null,
- "roic": 24.5,
+ "roic": 22.9,
  "roic_note": null,
  "f_score": 5,
  "f_signals": 9,
  "f_note": null,
+ "invested": 37832000000,
+ "tax_rate": 0.0,
  "ticker": "QCOM",
  "latest_filing": "2026-11-24",
- "fetched": "2026-12-08T14:36:23+00:00"
+ "fetched": "2026-12-22T22:16:47+00:00"
 }

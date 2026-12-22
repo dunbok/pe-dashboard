@@ -1,5 +1,5 @@
 {
- "schema": 9,
+ "schema": 10,
  "net_debt": 14538000000,
  "ebitda_ttm": 11002000000,
  "net_debt_ebitda": 1.32,
@@ -16,7 +16,9 @@
  "f_score": 6,
  "f_signals": 9,
  "f_note": null,
+ "invested": 24601000000,
+ "tax_rate": 0.1492,
  "ticker": "LMT",
  "latest_filing": "2026-10-22",
- "fetched": "2026-12-08T14:36:37+00:00"
+ "fetched": "2026-12-22T22:17:06+00:00"
 }

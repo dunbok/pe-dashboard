@@ -1,5 +1,5 @@
 {
- "schema": 9,
+ "schema": 10,
  "net_debt": 1059600000,
  "ebitda_ttm": null,
  "net_debt_ebitda": null,
@@ -16,7 +16,9 @@
  "f_score": 6,
  "f_signals": 9,
  "f_note": null,
+ "invested": 5172100000,
+ "tax_rate": 0.2295,
  "ticker": "NVT",
  "latest_filing": "2026-10-30",
- "fetched": "2026-12-08T14:36:29+00:00"
+ "fetched": "2026-12-22T22:16:54+00:00"
 }

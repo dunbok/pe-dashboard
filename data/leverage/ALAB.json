@@ -1,5 +1,5 @@
 {
- "schema": 9,
+ "schema": 10,
  "net_debt": -1378243000,
  "ebitda_ttm": 412622000,
  "net_debt_ebitda": -3.34,
@@ -16,7 +16,9 @@
  "f_score": 6,
  "f_signals": 9,
  "f_note": null,
+ "invested": 621225000,
+ "tax_rate": 0.0,
  "ticker": "ALAB",
  "latest_filing": "2026-11-04",
- "fetched": "2026-12-08T14:36:24+00:00"
+ "fetched": "2026-12-22T22:16:47+00:00"
 }

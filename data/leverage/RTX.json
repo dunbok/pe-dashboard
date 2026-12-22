@@ -1,8 +1,8 @@
 {
- "schema": 9,
- "net_debt": 21820000000,
+ "schema": 10,
+ "net_debt": 27499000000,
  "ebitda_ttm": 15676000000,
- "net_debt_ebitda": 1.39,
+ "net_debt_ebitda": 1.75,
  "balance_date": "2026-09-30",
  "note": null,
  "shares_chg_3y": -8.7,
@@ -11,12 +11,14 @@
  "sbc_note": null,
  "fcf_ttm": 9501000000,
  "fcf_note": null,
- "roic": 10.1,
+ "roic": 9.5,
  "roic_note": null,
  "f_score": 7,
  "f_signals": 8,
  "f_note": "F-score out of 8 (one signal unavailable)",
+ "invested": 96749000000,
+ "tax_rate": 0.1872,
  "ticker": "RTX",
  "latest_filing": "2026-10-20",
- "fetched": "2026-12-08T14:36:37+00:00"
+ "fetched": "2026-12-22T22:17:05+00:00"
 }

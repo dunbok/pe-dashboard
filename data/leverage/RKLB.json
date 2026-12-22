@@ -1,6 +1,6 @@
 {
- "schema": 9,
- "net_debt": -4606666000,
+ "schema": 10,
+ "net_debt": -4606239000,
  "ebitda_ttm": -171319000,
  "net_debt_ebitda": null,
  "balance_date": "2026-09-30",
@@ -16,7 +16,9 @@
  "f_score": 5,
  "f_signals": 9,
  "f_note": null,
+ "invested": 1196331000,
+ "tax_rate": 0.21,
  "ticker": "RKLB",
  "latest_filing": "2026-12-17",
- "fetched": "2026-12-17T16:56:13+00:00"
+ "fetched": "2026-12-22T22:17:06+00:00"
 }

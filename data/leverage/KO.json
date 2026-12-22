@@ -1,5 +1,5 @@
 {
- "schema": 9,
+ "schema": 10,
  "net_debt": 28092000000,
  "ebitda_ttm": 16356000000,
  "net_debt_ebitda": 1.72,
@@ -16,7 +16,9 @@
  "f_score": 7,
  "f_signals": 9,
  "f_note": null,
+ "invested": 65464000000,
+ "tax_rate": 0.1736,
  "ticker": "KO",
  "latest_filing": "2026-12-14",
- "fetched": "2026-12-15T08:51:44+00:00"
+ "fetched": "2026-12-22T22:17:13+00:00"
 }

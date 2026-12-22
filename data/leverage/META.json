@@ -1,5 +1,5 @@
 {
- "schema": 9,
+ "schema": 10,
  "net_debt": 1220000000,
  "ebitda_ttm": 104300000000,
  "net_debt_ebitda": 0.01,
@@ -16,7 +16,9 @@
  "f_score": 5,
  "f_signals": 9,
  "f_note": null,
+ "invested": 273606000000,
+ "tax_rate": 0.0458,
  "ticker": "META",
  "latest_filing": "2026-12-08",
- "fetched": "2026-12-09T00:10:02+00:00"
+ "fetched": "2026-12-22T22:16:56+00:00"
 }

@@ -1,5 +1,5 @@
 {
- "schema": 9,
+ "schema": 10,
  "net_debt": null,
  "ebitda_ttm": null,
  "net_debt_ebitda": null,
@@ -16,7 +16,9 @@
  "f_score": null,
  "f_signals": 0,
  "f_note": null,
+ "invested": null,
+ "tax_rate": null,
  "ticker": "SKM",
  "latest_filing": "2026-12-11",
- "fetched": "2026-12-11T15:12:32+00:00"
+ "fetched": "2026-12-22T22:16:35+00:00"
 }
