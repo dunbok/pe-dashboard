@@ -1,5 +1,5 @@
 {
- "schema": 9,
+ "schema": 10,
  "net_debt": 5413000000,
  "ebitda_ttm": null,
  "net_debt_ebitda": null,
@@ -16,7 +16,9 @@
  "f_score": 7,
  "f_signals": 9,
  "f_note": null,
+ "invested": 24598000000,
+ "tax_rate": 0.125,
  "ticker": "TXN",
  "latest_filing": "2026-11-09",
- "fetched": "2026-12-08T14:36:18+00:00"
+ "fetched": "2026-12-22T22:16:43+00:00"
 }

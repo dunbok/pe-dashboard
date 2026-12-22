@@ -1,5 +1,5 @@
 {
- "schema": 9,
+ "schema": 10,
  "net_debt": null,
  "ebitda_ttm": null,
  "net_debt_ebitda": null,
@@ -16,7 +16,9 @@
  "f_score": null,
  "f_signals": 0,
  "f_note": null,
+ "invested": null,
+ "tax_rate": null,
  "ticker": "UMC",
  "latest_filing": "2026-12-16",
- "fetched": "2026-12-17T16:56:10+00:00"
+ "fetched": "2026-12-22T22:16:41+00:00"
 }

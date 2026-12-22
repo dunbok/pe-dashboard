@@ -1,10 +1,10 @@
 {
- "schema": 9,
+ "schema": 10,
  "net_debt": 740803000,
- "ebitda_ttm": 106531000,
- "net_debt_ebitda": 6.95,
+ "ebitda_ttm": null,
+ "net_debt_ebitda": null,
  "balance_date": "2026-10-03",
- "note": null,
+ "note": "EBITDA inputs missing",
  "shares_chg_3y": -1.7,
  "shares_note": null,
  "sbc_ttm": 158144000,
@@ -16,7 +16,9 @@
  "f_score": 6,
  "f_signals": 9,
  "f_note": null,
+ "invested": 2158036000,
+ "tax_rate": 0.2489,
  "ticker": "LSCC",
  "latest_filing": "2026-11-03",
- "fetched": "2026-12-08T14:36:17+00:00"
+ "fetched": "2026-12-22T22:16:42+00:00"
 }

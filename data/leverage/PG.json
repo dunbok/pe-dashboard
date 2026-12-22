@@ -1,5 +1,5 @@
 {
- "schema": 9,
+ "schema": 10,
  "net_debt": 23560000000,
  "ebitda_ttm": 23038000000,
  "net_debt_ebitda": 1.02,
@@ -16,7 +16,9 @@
  "f_score": 6,
  "f_signals": 9,
  "f_note": null,
+ "invested": 78897000000,
+ "tax_rate": 0.2077,
  "ticker": "PG",
  "latest_filing": "2026-11-03",
- "fetched": "2026-12-08T14:36:43+00:00"
+ "fetched": "2026-12-22T22:17:10+00:00"
 }

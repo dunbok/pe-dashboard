@@ -1,5 +1,5 @@
 {
- "schema": 9,
+ "schema": 10,
  "net_debt": -14359000000,
  "ebitda_ttm": 5304200000,
  "net_debt_ebitda": -2.71,
@@ -16,7 +16,9 @@
  "f_score": 5,
  "f_signals": 9,
  "f_note": null,
+ "invested": 2087700000,
+ "tax_rate": 0.1847,
  "ticker": "ANET",
  "latest_filing": "2026-11-04",
- "fetched": "2026-12-08T14:36:25+00:00"
+ "fetched": "2026-12-22T22:16:49+00:00"
 }

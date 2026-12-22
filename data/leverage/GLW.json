@@ -1,5 +1,5 @@
 {
- "schema": 9,
+ "schema": 10,
  "net_debt": 5663000000,
  "ebitda_ttm": null,
  "net_debt_ebitda": null,
@@ -16,7 +16,9 @@
  "f_score": 7,
  "f_signals": 9,
  "f_note": null,
+ "invested": 19334000000,
+ "tax_rate": 0.1678,
  "ticker": "GLW",
  "latest_filing": "2026-12-02",
- "fetched": "2026-12-08T14:36:15+00:00"
+ "fetched": "2026-12-22T22:16:38+00:00"
 }

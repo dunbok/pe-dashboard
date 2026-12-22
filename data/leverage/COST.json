@@ -1,5 +1,5 @@
 {
- "schema": 9,
+ "schema": 10,
  "net_debt": -17037000000,
  "ebitda_ttm": 14880000000,
  "net_debt_ebitda": -1.14,
@@ -11,12 +11,14 @@
  "sbc_note": null,
  "fcf_ttm": 9466000000,
  "fcf_note": null,
- "roic": 134.2,
+ "roic": 133.9,
  "roic_note": null,
  "f_score": 6,
  "f_signals": 9,
  "f_note": null,
+ "invested": 6829000000,
+ "tax_rate": 0.2469,
  "ticker": "COST",
  "latest_filing": "2026-12-16",
- "fetched": "2026-12-17T16:56:14+00:00"
+ "fetched": "2026-12-22T22:17:12+00:00"
 }

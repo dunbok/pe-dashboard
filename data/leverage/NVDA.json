@@ -1,5 +1,5 @@
 {
- "schema": 9,
+ "schema": 10,
  "net_debt": 3282000000,
  "ebitda_ttm": 243280000000,
  "net_debt_ebitda": 0.01,
@@ -16,7 +16,9 @@
  "f_score": 4,
  "f_signals": 9,
  "f_note": null,
+ "invested": 269948000000,
+ "tax_rate": 0.1646,
  "ticker": "NVDA",
  "latest_filing": "2026-12-09",
- "fetched": "2026-12-11T15:12:34+00:00"
+ "fetched": "2026-12-22T22:16:46+00:00"
 }

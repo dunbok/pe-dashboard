@@ -1,14 +1,14 @@
 {
- "schema": 9,
- "net_debt": -10253000,
+ "schema": 10,
+ "net_debt": -10203000,
  "ebitda_ttm": null,
  "net_debt_ebitda": null,
  "balance_date": "2026-09-30",
  "note": "EBITDA inputs missing",
  "shares_chg_3y": 29.3,
  "shares_note": null,
- "sbc_ttm": 180300000,
- "sbc_note": null,
+ "sbc_ttm": null,
+ "sbc_note": "no SBC data",
  "fcf_ttm": 436704000,
  "fcf_note": null,
  "roic": 29.3,
@@ -16,7 +16,9 @@
  "f_score": null,
  "f_signals": 0,
  "f_note": "F-score: data stale",
+ "invested": 1922674000,
+ "tax_rate": 0.007,
  "ticker": "BE",
  "latest_filing": "2026-10-22",
- "fetched": "2026-12-08T14:36:31+00:00"
+ "fetched": "2026-12-22T22:16:56+00:00"
 }

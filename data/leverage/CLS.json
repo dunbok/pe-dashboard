@@ -1,5 +1,5 @@
 {
- "schema": 9,
+ "schema": 10,
  "net_debt": -3142500000,
  "ebitda_ttm": 1689600000,
  "net_debt_ebitda": -1.86,
@@ -16,7 +16,9 @@
  "f_score": 7,
  "f_signals": 9,
  "f_note": null,
+ "invested": 3071500000,
+ "tax_rate": 0.1438,
  "ticker": "CLS",
  "latest_filing": "2026-10-30",
- "fetched": "2026-12-08T14:36:29+00:00"
+ "fetched": "2026-12-22T22:16:53+00:00"
 }

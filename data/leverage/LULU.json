@@ -1,9 +1,9 @@
 {
- "schema": 9,
- "net_debt": -881320000,
- "ebitda_ttm": 828320000,
- "net_debt_ebitda": -1.06,
- "balance_date": "2019-02-03",
+ "schema": 10,
+ "net_debt": -1159872000,
+ "ebitda_ttm": 2366840000,
+ "net_debt_ebitda": -0.49,
+ "balance_date": "2026-11-01",
  "note": null,
  "shares_chg_3y": -7.0,
  "shares_note": null,
@@ -11,12 +11,14 @@
  "sbc_note": null,
  "fcf_ttm": 1305413000,
  "fcf_note": null,
- "roic": 84.6,
+ "roic": 36.0,
  "roic_note": null,
  "f_score": 6,
  "f_signals": 9,
  "f_note": null,
+ "invested": 3555669000,
+ "tax_rate": 0.2927,
  "ticker": "LULU",
  "latest_filing": "2026-12-08",
- "fetched": "2026-12-09T00:10:05+00:00"
+ "fetched": "2026-12-22T22:17:11+00:00"
 }

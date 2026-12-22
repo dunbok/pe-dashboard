@@ -1,5 +1,5 @@
 {
- "schema": 9,
+ "schema": 10,
  "net_debt": 2130000000,
  "ebitda_ttm": 2000413000,
  "net_debt_ebitda": 1.06,
@@ -11,12 +11,14 @@
  "sbc_note": null,
  "fcf_ttm": 783000000,
  "fcf_note": null,
- "roic": 13.8,
+ "roic": 15.2,
  "roic_note": null,
  "f_score": 6,
  "f_signals": 9,
  "f_note": null,
+ "invested": 7937000000,
+ "tax_rate": 0.2301,
  "ticker": "FLEX",
  "latest_filing": "2026-12-18",
- "fetched": "2026-12-18T16:29:40+00:00"
+ "fetched": "2026-12-22T22:16:52+00:00"
 }

@@ -1,6 +1,6 @@
 {
- "schema": 9,
- "net_debt": 5531251000,
+ "schema": 10,
+ "net_debt": 5538592000,
  "ebitda_ttm": 2652159000,
  "net_debt_ebitda": 2.09,
  "balance_date": "2026-09-30",
@@ -16,7 +16,9 @@
  "f_score": 7,
  "f_signals": 8,
  "f_note": "F-score out of 8 (one signal unavailable)",
+ "invested": 13135441000,
+ "tax_rate": 0.2362,
  "ticker": "UHS",
  "latest_filing": "2026-11-24",
- "fetched": "2026-12-08T14:36:40+00:00"
+ "fetched": "2026-12-22T22:17:08+00:00"
 }
