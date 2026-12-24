@@ -154,7 +154,7 @@ def fund_metrics(values: dict[str, float], total: float, cos: dict[str, dict]) -
         out["cover_" + keys[-1]] = round(got * 100, 1)
         if got < EST_COVER:
             return [None] * len(keys)
-        if got < MIN_COVER:
+        if round(got, 2) < MIN_COVER:
             out["est"][name or keys[-1]] = round(got * 100)
         return [sum(use[t] * cos[t][k] for t in ok) / (got * base) for k in keys]
 
@@ -650,7 +650,7 @@ def daily_rows(rows: list[dict], calc: dict, bench: dict | None, day: str) -> li
             ours, yahoo = o["trailing_pe"], o["yahoo_pe"]
             if ours and yahoo and abs(ours / yahoo - 1) > MAX_GAP:
                 # Usually a few holdings with very large losses: we count them, Yahoo does not. Shown, but marked.
-                o["est"]["trailing_pe"] = f"Yahoo says {yahoo:g}, which leaves out companies that lose money"
+                o["est"]["trailing_pe"] = f"Yahoo says {yahoo:g}" + ("" if t == "VXUS" else ", which leaves out companies that lose money")
             for k, cov in [("trailing_pe", c["coverage"]), ("forward_pe", c.get("forward_coverage"))]:
                 if o[k] and cov is not None and cov < MIN_COVER * 100:
                     o["est"][k] = "; ".join(filter(None, [f"covers {cov:.0f}% of the fund", o["est"].get(k)]))

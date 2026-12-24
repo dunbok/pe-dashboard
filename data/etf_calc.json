@@ -613,9 +613,7 @@
    "metrics": {
     "left_out": 0.0,
     "why": null,
-    "est": {
-     "shares_chg_3y": 80
-    },
+    "est": {},
     "cover_shares": 79.9,
     "shares_chg_3y": 5.47263,
     "cover_ebitda": 100.0,
