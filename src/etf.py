@@ -12,7 +12,7 @@ Daily (called by src/run.py): move the weekly figures with the fund's price sinc
 
 Debt, cash flow and quality columns are the holdings' figures added up as if the fund were one company (fund_metrics).
 SPY keeps its existing P/E sources (multpl.com and FactSet, src/benchmark.py). Funds of foreign companies get today's
-figures only, from Yahoo's company data (refresh_foreign); VXUS holds thousands of companies and stays blank.
+figures only, from Yahoo's company data (refresh_foreign); VXUS is worked out from its 1,500 largest companies.
 Rule everywhere: no data -> None. Never a guess.
 """
 from __future__ import annotations
@@ -26,7 +26,7 @@ from datetime import datetime, timezone
 
 import pandas as pd
 
-from . import edgar, etf_holdings as eh, forward, leverage, prices, trailing
+from . import edgar, etf_holdings as eh, forward, leverage, prices, trailing, yahoo_fin
 from .config import DATA, ROOT
 
 CALC_FILE = DATA / "etf_calc.json"
@@ -40,9 +40,11 @@ HOLDINGS_FROM = {"SPY": "IVV", "QQQ": "QQQM"}
 TOP_N = 500                # largest holdings used per report (VTI holds ~3,500; the top 500 are most of its value)
 EPS_CARRY_WEEKS = 26
 MIN_COVER = 0.80           # share of the fund's value that must have earnings data, else that week is blank
-# Funds of foreign companies: no SEC earnings, so today's figures only, from Yahoo's company data. No history.
-FOREIGN_FUNDS = {"EWY": None, "KWEB": None, "HUMN": None, "URNM": "Sprott Uranium Miners ETF", "DRAM": "Roundhill Memory ETF"}
-FOREIGN_TOP = 150
+EST_COVER = 0.50           # today's figures that cover less than MIN_COVER but at least this much are shown, marked as an estimate
+# Funds of foreign companies: no SEC earnings, so today's figures only, from Yahoo's company data. No history: Yahoo keeps
+# only about four years of yearly results.
+FOREIGN_FUNDS = {"EWY": None, "KWEB": None, "HUMN": None, "URNM": "Sprott Uranium Miners ETF", "DRAM": "Roundhill Memory ETF", "VXUS": None}
+FOREIGN_TOP = 1500         # VXUS holds about 8,600 companies; the largest 1,500 are 86% of its value
 SYMBOLS = DATA / "isin_symbols.json"
 MINOR = (".SG", ".DU", ".F", ".BE", ".MU", ".HM", ".HA", ".VI", ".XC", ".XD")   # German/Austrian side listings carry no company data
 CALC_MAX_AGE_DAYS = 21     # older weekly figures are not shown
@@ -83,16 +85,20 @@ def fund_pe(values: dict[str, float], total: float, price0: dict, price: dict, e
     return (pe if good else None), cover
 
 
+# Yahoo quotes these prices in pence or cents but gives the market value in the full currency.
+FULL_CURRENCY = {"GBp": "GBP", "GBX": "GBP", "ILA": "ILS", "ZAc": "ZAR", "KWF": "KWD"}
+STOCKPILES = {"U-UN.TO", "YCA.L"}       # hold uranium itself: no business to measure
 FIN = {"Financial Services": "financial", "Real Estate": "real estate"}    # left out, as on the Stocks tab
 
 
-def company(info: dict, lev: dict | None, cap_fx: float | None) -> dict:
+def company(info: dict, lev: dict | None, cap_fx: float | None, stm: dict | None = None) -> dict:
     """One company's debt, cash flow and quality figures per dollar of its market value, so holdings can be added up.
-    SEC filings first; Yahoo for net debt and EBITDA where SEC has none (foreign companies). y_* = Yahoo's, for the check."""
+    SEC filings first; Yahoo where SEC has none (`stm` = src/yahoo_fin.py). y_* = Yahoo's, for the check."""
     from .pipeline import LEVERAGE_SKIP_TICKERS
 
     cap, lev = _f(info.get("marketCap")), lev or {}
     skip = "finance arm" if info.get("symbol") in LEVERAGE_SKIP_TICKERS else FIN.get(info.get("sector"))
+    skip = "stockpile" if info.get("symbol") in STOCKPILES else skip
     out = {"skip": skip, "f_score": _f(lev.get("f_score")), "shares": _f(lev.get("shares_chg_3y"))}
     if not cap or cap <= 0:
         return out
@@ -100,9 +106,21 @@ def company(info: dict, lev: dict | None, cap_fx: float | None) -> dict:
         for k, src in [("nd", "net_debt"), ("ebitda", "ebitda_ttm"), ("fcf", "fcf_ttm"), ("sbc", "sbc_ttm"), ("nopat", "nopat"), ("invested", "invested")]:
             v = _f(lev.get(src))
             out[k] = None if v is None else v / cap
+    stm, per = stm or {}, cap * cap_fx if cap_fx else None
+    for k, src in [("f_score", "f_score"), ("shares", "shares_chg_3y")]:
+        if out[k] is None:
+            out[k] = _f(stm.get(src))
+    if per:
+        for keys in (("fcf",), ("sbc",), ("nopat", "invested")):      # the two halves of ROIC from the same source
+            if any(out.get(k) is None for k in keys):
+                got = {k: _f(stm.get({"fcf": "fcf_ttm", "sbc": "sbc_ttm"}.get(k, k))) for k in keys}
+                if None not in got.values():
+                    out.update({k: v / per for k, v in got.items()})
     ni, fpe = _f(info.get("netIncomeToCommon")), _f(info.get("forwardPE"))      # used for the foreign funds only
     out["ey"] = ni / (cap * cap_fx) if ni is not None and cap_fx else None
     out["fwd_ey"] = 1 / fpe if fpe and not 0 < fpe < 1 else None      # under 1: Yahoo mixed up two currencies
+    if out["ey"] and out["fwd_ey"] and out["ey"] > 0 and out["fwd_ey"] > max(0.25, 4 * out["ey"]):
+        out["fwd_ey"] = None                    # expected earnings not adjusted for a split (some Japanese companies)
     debt, cash, ebitda = (_f(info.get(k)) for k in ("totalDebt", "totalCash", "ebitda"))
     if cap_fx and None not in (debt, cash, ebitda):
         out["y_nd"], out["y_ebitda"] = (debt - cash) / (cap * cap_fx), ebitda / (cap * cap_fx)
@@ -114,33 +132,48 @@ def company(info: dict, lev: dict | None, cap_fx: float | None) -> dict:
 def fund_metrics(values: dict[str, float], total: float, cos: dict[str, dict]) -> dict:
     """The Stocks tab's debt, cash flow and quality columns for a fund, as if it were one company made of its holdings.
     `values` = USD value of each holding now, `total` = the whole fund. Banks, insurers, card companies, real estate and
-    car makers with a finance arm are left out; each figure needs data for MIN_COVER of what remains, else it is blank."""
+    car makers with a finance arm are left out, except in a real-estate fund; a fund of banks gets only its share count.
+    Each figure needs data for EST_COVER of what remains, and is marked as an estimate below MIN_COVER ("est": % covered)."""
     skipped: dict[str, float] = defaultdict(float)
     for t, v in values.items():
         if cos.get(t, {}).get("skip"):
             skipped[cos[t]["skip"]] += v
+    why = max(skipped, key=skipped.get) if skipped else None
+    whole = total - sum(skipped.values()) < 0.5 * total          # the fund is mostly what we normally leave out
+    if whole:
+        skipped = {k: v for k, v in skipped.items() if k != why}
     base = total - sum(skipped.values())
-    out = {"left_out": round(sum(skipped.values()) / total * 100, 1) if total else None, "why": None}
-    if base < 0.5 * total:
-        return {**out, "why": max(skipped, key=skipped.get)}
-    use = {t: v for t, v in values.items() if t in cos and not cos[t]["skip"]}
+    out = {"left_out": round(sum(skipped.values()) / total * 100, 1) if total else None, "why": why if whole and why != "real estate" else None,
+           "est": {}}
+    use = {t: v for t, v in values.items() if t in cos and cos[t]["skip"] not in skipped}
 
-    def add(*keys):
+    def add(*keys, name=None):
         """[average of each key per dollar held], or None when too little of the fund has all of them."""
         ok = [t for t in use if all(cos[t].get(k) is not None for k in keys)]
-        got = sum(use[t] for t in ok)
-        out["cover_" + keys[-1]] = round(got / base * 100, 1)
-        return [sum(use[t] * cos[t][k] for t in ok) / got for k in keys] if got >= MIN_COVER * base else [None] * len(keys)
+        got = sum(use[t] for t in ok) / base
+        out["cover_" + keys[-1]] = round(got * 100, 1)
+        if got < EST_COVER:
+            return [None] * len(keys)
+        if got < MIN_COVER:
+            out["est"][name or keys[-1]] = round(got * 100)
+        return [sum(use[t] * cos[t][k] for t in ok) / (got * base) for k in keys]
 
+    out["shares_chg_3y"], = add("shares", name="shares_chg_3y")
+    if out["why"]:
+        return out
     out["nd"], out["ebitda"] = add("nd", "ebitda")
     out["y_nd"], out["y_ebitda"] = add("y_nd", "y_ebitda")
+    out["est"].pop("y_ebitda", None)
     out["fcf"], = add("fcf")
-    s = add("fcf", "sbc")[1]
-    out["fcf_sbc"] = None if out["fcf"] is None or s is None else out["fcf"] - s
-    n, i = add("nopat", "invested")
+    # Stock pay: companies without that line in their cash flow statement (Exxon, Samsung) count as zero.
+    has = [t for t in use if cos[t].get("fcf") is not None]
+    out["cover_sbc"] = round(sum(use[t] for t in has if cos[t].get("sbc") is not None) / base * 100, 1)
+    out["fcf_sbc"] = None if out["fcf"] is None else out["fcf"] - sum(use[t] * (cos[t].get("sbc") or 0.0) for t in has) / sum(use[t] for t in has)
+    if out["fcf_sbc"] is not None and out["cover_sbc"] < MIN_COVER * 100:
+        out["est"]["fcf_sbc"] = round(out["cover_sbc"])
+    n, i = add("nopat", "invested", name="roic")
     out["roic"] = n / i * 100 if n is not None and i > 0 else None
     out["f_score"], = add("f_score")
-    out["shares_chg_3y"], = add("shares")
     return out
 
 
@@ -149,23 +182,35 @@ def yield_pe(values: dict[str, float], total: float, cos: dict[str, dict], key: 
     ok = [t for t in values if cos.get(t, {}).get(key) is not None]
     got = sum(values[t] for t in ok)
     y = sum(values[t] * cos[t][key] for t in ok) / got if got else 0
-    return (1 / y if got >= MIN_COVER * total and 1 / PE_MAX <= y <= 0.5 else None), (got / total if total else 0.0)
+    return (1 / y if got >= EST_COVER * total and 1 / PE_MAX <= y <= 0.5 else None), (got / total if total else 0.0)
+
+
+EST_CELLS = {"ebitda": ["ev_ebitda", "net_debt_ebitda"], "fcf": ["fcf_yield", "fcf_yield_sbc"], "fcf_sbc": ["fcf_yield_sbc"],
+             "roic": ["roic"], "f_score": ["f_score"], "shares_chg_3y": ["shares_chg_3y"]}
 
 
 def metric_cells(m: dict | None, move: float) -> dict:
     """Weekly figures -> today's cells. `move` = the fund's price now / at the weekly run; debt and earnings do not move."""
     out = dict.fromkeys(["ev_ebitda", "ev_blank", "net_debt_ebitda", "fcf_yield", "fcf_yield_sbc", "roic", "f_score", "shares_chg_3y"])
+    out.update(est={}, na={})
     if not m:
         return {**out, "ev_blank": "not verified"}
+    for k, cells in EST_CELLS.items():
+        if k in (m.get("est") or {}):
+            out["est"].update(dict.fromkeys(cells, f"covers {m['est'][k]}% of the companies held" if k != "fcf_sbc" else
+                                            f"companies without a stock pay line ({100 - m['est'][k]}% of the fund) count as zero"))
     if m.get("why"):
-        return {**out, "ev_blank": m["why"]}
+        text = "n/a for banks" if m["why"] == "financial" else m["why"]
+        out["na"] = dict.fromkeys(["net_debt_ebitda", "fcf_yield", "fcf_yield_sbc", "roic", "f_score"], text)
+        return {**out, "ev_blank": text, "shares_chg_3y": None if m["shares_chg_3y"] is None else round(m["shares_chg_3y"], 1)}
     rd = lambda v, n=1: None if v is None else round(v, n)
     ev = lambda nd, e: (move + nd) / e if nd is not None and e and e > 0 else None
     ours, yahoo = ev(m["nd"], m["ebitda"]), ev(m["y_nd"], m["y_ebitda"])
     if ours is None:
-        out["ev_blank"] = "no data"
+        out["ev_blank"] = "no data" if m["ebitda"] is None else "loss"
+        out["na"]["net_debt_ebitda"] = out["ev_blank"]
     elif yahoo and abs(ours / yahoo - 1) > MAX_GAP:
-        out["ev_blank"] = "sources disagree"
+        out["ev_blank"] = out["na"]["net_debt_ebitda"] = "sources disagree"
     else:
         out["ev_ebitda"], nd = rd(ours), m["nd"] / m["ebitda"]
         y_nd = m["y_nd"] / m["y_ebitda"] if yahoo else nd
@@ -307,7 +352,7 @@ def _expected(y: str) -> dict:
 
 # ---------------------------------------------------------------- weekly: funds
 def refresh(funds=CALC_FUNDS, log=print) -> dict:
-    from .pipeline import _cap_fx, _fill_roic
+    from .pipeline import _fill_roic
 
     cik_map = edgar.ticker_to_cik()
     names = eh.name_map(json.loads(edgar.TICKER_MAP_CACHE.read_text(encoding="utf-8")))
@@ -391,7 +436,8 @@ def refresh(funds=CALC_FUNDS, log=print) -> dict:
 
     with ThreadPoolExecutor(4) as ex:            # operating income from Yahoo where the SEC data has none, as on the Stocks tab
         lev.update(ex.map(lambda y: (y, _fill_roic(y, lev[y])), [y for y in held if y in lev and (exp[y]["info"] or {}).get("sector") not in FIN]))
-    cos = {y: company(exp[y]["info"], lev.get(y), _cap_fx(exp[y]["info"], fx)) for y in held if exp[y]["info"]}
+    stm = _statements([y for y in held if exp[y]["info"]], lev)
+    cos = {y: company(exp[y]["info"], lev.get(y), _cap_rate(exp[y]["info"], fx), stm.get(y)) for y in held if exp[y]["info"]}
     calc = {"ref_date": today.date().isoformat(), "generated": datetime.now(timezone.utc).isoformat(timespec="seconds"), "funds": {}}
     SERIES_DIR.mkdir(parents=True, exist_ok=True)
     for t, reps in snaps.items():
@@ -433,6 +479,19 @@ def refresh(funds=CALC_FUNDS, log=print) -> dict:
     return calc
 
 
+def _cap_rate(info: dict, fx) -> float | None:
+    from .pipeline import _cap_fx
+
+    return _cap_fx({**info, "currency": FULL_CURRENCY.get(info.get("currency"), info.get("currency"))}, fx)
+
+
+def _statements(ys: list[str], lev: dict[str, dict]) -> dict[str, dict]:
+    """Yahoo's cash flow and quality figures for the companies whose SEC data lacks any of them."""
+    need = [y for y in ys if any((lev.get(y) or {}).get(k) is None for k in ("fcf_ttm", "sbc_ttm", "nopat", "invested", "f_score", "shares_chg_3y"))]
+    with ThreadPoolExecutor(4) as ex:
+        return dict(ex.map(lambda y: (y, yahoo_fin.figures(yahoo_fin.fetch(y))), need))
+
+
 def _symbols(hs: list, names: dict, cik_map: dict) -> dict[str, str]:
     """Holding name -> Yahoo symbol. US-listed companies by the SEC's list, others by ISIN (looked up once, then kept on file)."""
     import yfinance as yf
@@ -461,7 +520,7 @@ def _symbols(hs: list, names: dict, cik_map: dict) -> dict[str, str]:
 
 def refresh_foreign(funds: dict = FOREIGN_FUNDS, log=print) -> dict:
     """Today's P/E, forward P/E, EV/EBITDA and debt for funds of foreign companies, from Yahoo's data on each holding."""
-    from .pipeline import _cap_fx, _info
+    from .pipeline import _info
 
     cik_map, ids, out = edgar.ticker_to_cik(), eh.series_ids(), {}
     names = eh.name_map(json.loads(edgar.TICKER_MAP_CACHE.read_text(encoding="utf-8")))
@@ -469,10 +528,14 @@ def refresh_foreign(funds: dict = FOREIGN_FUNDS, log=print) -> dict:
 
     def fx(cur):
         if cur not in fx_cache:
-            fx_cache[cur] = None if cur == "USD" else prices.fx_to_usd(cur)
+            try:
+                fx_cache[cur] = None if cur == "USD" else prices.fx_to_usd(cur)
+            except Exception:
+                fx_cache[cur] = None
         return fx_cache[cur]
 
     infos: dict = {}
+    stm: dict = {}
     start = (pd.Timestamp.now() - pd.Timedelta(days=270)).date().isoformat()
     for t, full_name in funds.items():
         try:
@@ -481,25 +544,40 @@ def refresh_foreign(funds: dict = FOREIGN_FUNDS, log=print) -> dict:
             tot, hs = sum(h.value for h in hs), sorted(hs, key=lambda h: -h.value)[:FOREIGN_TOP]
             sym = _symbols(hs, names, cik_map)
             now: dict[str, float] = defaultdict(float)
+            new = sorted({y for y in sym.values() if y not in infos})
+            with ThreadPoolExecutor(2) as ex:                   # Yahoo refuses company data asked for any faster
+                got = dict(ex.map(lambda y: (y, _info(y) or {}, time.sleep(0.3))[:2], new))
+            for y in [y for y in new if not got[y]]:
+                time.sleep(1)
+                got[y] = _info(y) or {}
+
+            def close(y):
+                try:
+                    return y, prices._download(y, start)["Close"].dropna()
+                except Exception:
+                    return y, pd.Series(dtype=float)
+
+            with ThreadPoolExecutor(4) as ex:
+                closes = dict(ex.map(close, [y for y in new if got[y]]))
+            infos.update({y: (got[y], closes.get(y, pd.Series(dtype=float))) for y in new})
             for h in hs:
                 y, move = sym.get(h.name), None
                 if y:
-                    if y not in infos:
-                        info = _info(y) or {}
-                        infos[y] = (info, prices._download(y, start)["Close"].dropna() if info else pd.Series(dtype=float))
                     info, px = infos[y]
                     if len(px) and info.get("currency"):
-                        rate = fx(info["currency"])
-                        at = lambda w: _f(px.asof(w)) and px.asof(w) * (1 if info["currency"] == "USD" else rate.asof(w))
+                        cur = FULL_CURRENCY.get(info["currency"], info["currency"])
+                        rate = fx(cur)
+                        at = lambda w: _f(px.asof(w)) and px.asof(w) * (1 if rate is None else rate.asof(w))
                         a, b = _f(at(pd.Timestamp(d))), _f(at(px.index[-1]))
-                        move = b / a if a and b else None
+                        move = b / a if a and b and 0.2 < b / a < 5 else None
                 now[y or "?" + h.name] += h.value * (move or 1)
             total = sum(now.values()) + tot - sum(h.value for h in hs)
             lev = {}
             for y in now:
                 if y in cik_map and infos.get(y, ({},))[0].get("financialCurrency") == "USD":
                     lev[y] = leverage.compute(_merged_facts([cik_map[y]]))
-            cos = {y: company(infos[y][0], lev.get(y), _cap_fx(infos[y][0], fx)) for y in now if y in infos and infos[y][0]}
+            stm.update(_statements([y for y in now if y in infos and infos[y][0] and y not in stm], lev))
+            cos = {y: company(infos[y][0], lev.get(y), _cap_rate(infos[y][0], fx), stm.get(y)) for y in now if y in infos and infos[y][0]}
             pe, cov = yield_pe(now, total, cos, "ey")
             fwd, fcov = yield_pe(now, total, cos, "fwd_ey")
             fwd = fwd if pe else None               # nothing to check it against (URNM: a uranium stockpile and young miners)
@@ -571,10 +649,20 @@ def daily_rows(rows: list[dict], calc: dict, bench: dict | None, day: str) -> li
                 o["hist_years"] = round((pd.Timestamp(day) - pd.Timestamp(c["since"])).days / 365.25, 1)
             ours, yahoo = o["trailing_pe"], o["yahoo_pe"]
             if ours and yahoo and abs(ours / yahoo - 1) > MAX_GAP:
-                # Usually a few very large one-off losses among the holdings. Neither figure can be trusted alone.
-                o.update(dict.fromkeys(["trailing_pe", "tr_5y_mean", "tr_5y_median"]), source="disagree", has_series=False)
+                # Usually a few holdings with very large losses: we count them, Yahoo does not. Shown, but marked.
+                o["est"]["trailing_pe"] = f"Yahoo says {yahoo:g}, which leaves out companies that lose money"
+            for k, cov in [("trailing_pe", c["coverage"]), ("forward_pe", c.get("forward_coverage"))]:
+                if o[k] and cov is not None and cov < MIN_COVER * 100:
+                    o["est"][k] = "; ".join(filter(None, [f"covers {cov:.0f}% of the fund", o["est"].get(k)]))
+            for k, cov in [("trailing_pe", c["coverage"]), ("forward_pe", c.get("forward_coverage"))]:
+                if o[k] is None and cov is not None and cov >= EST_COVER * 100:
+                    o["na"][k] = "almost no profit"
+            if not c.get("since"):
+                o["na"].update(dict.fromkeys([f"{a}_5y_{b}" for a in ("tr", "fwd") for b in ("mean", "median")], "no history"))
         else:
             o["source"] = "stale" if c else "unverified"
+        if o.get("ma20_blank"):
+            o["na"]["ma20_peak_pct"] = o["ma20_blank"]
         out.append(o)
     return out
 

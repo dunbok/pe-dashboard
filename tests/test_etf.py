@@ -5,7 +5,7 @@ from pathlib import Path
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from src import etf, etf_holdings as eh  # noqa: E402
+from src import etf, etf_holdings as eh, yahoo_fin  # noqa: E402
 
 XML = """<edgarSubmission xmlns="http://www.sec.gov/edgar/nport"><formData><genInfo><repPdDate>2026-09-30</repPdDate></genInfo>
 <invstOrSecs>{}</invstOrSecs></formData></edgarSubmission>"""
@@ -57,14 +57,49 @@ def test_fund_metrics_add_up_the_holdings():
     m = etf.fund_metrics({"A": 60, "L": 20, "B": 20}, 100, {"A": a, "L": loss, "B": bank})
     assert m["left_out"] == 20 and abs(m["ebitda"] - (60 * .1 - 20 * .02) / 80) < 1e-9 and m["f_score"] == (60 * 8 + 20 * 2) / 80
     assert abs(m["roic"] - (60 * .06 - 20 * .02) / (60 * .6 + 20 * .2) * 100) < 1e-9
-    assert m["y_ebitda"] is None                                                        # Yahoo covers 60 of 80: too little to check with
-    assert etf.fund_metrics({"B": 100}, 100, {"B": bank})["why"] == "financial"
-    assert etf.fund_metrics({"A": 50}, 100, {"A": a})["fcf"] is None                     # half the fund has no data
+    assert m["est"] == {} and m["cover_y_ebitda"] == 75
+    b = etf.fund_metrics({"B": 100}, 100, {"B": bank})                                  # a fund of banks: share count only
+    assert b["why"] == "financial" and b["shares_chg_3y"] == -3.0 and "fcf" not in b
+    cells = etf.metric_cells(b, 1.0)
+    assert cells["shares_chg_3y"] == -3.0 and cells["roic"] is None and cells["na"]["roic"] == cells["ev_blank"] == "n/a for banks"
+    reit = etf.fund_metrics({"R": 100}, 100, {"R": etf.company({**inf, "sector": "Real Estate"}, lev, 1.0)})
+    assert reit["why"] is None and reit["fcf"] == 0.05                                   # a property fund is measured on its own
+    assert etf.fund_metrics({"A": 45}, 100, {"A": a})["fcf"] is None                     # more than half the fund has no data
+    part = etf.fund_metrics({"A": 60}, 100, {"A": a})
+    assert part["fcf"] == 0.05 and part["est"]["fcf"] == 60 and "roic" in etf.metric_cells(part, 1.0)["est"]      # shown, marked
     one = etf.fund_metrics({"A": 100}, 100, {"A": a})
     c = etf.metric_cells(one, 1.0)
     assert (c["ev_ebitda"], c["net_debt_ebitda"], c["fcf_yield"], c["fcf_yield_sbc"], c["roic"]) == (12.0, 2.0, 5.0, 4.0, 10.0)
     assert etf.metric_cells(one, 2.0)["ev_ebitda"] == 22.0 and etf.metric_cells(one, 2.0)["fcf_yield"] == 2.5   # the price doubled
     assert etf.metric_cells({**one, "y_ebitda": 0.2}, 1.0)["ev_blank"] == "sources disagree"
+
+
+def test_yahoo_statements_fill_what_the_sec_lacks():
+    inf = {"currency": "USD", "marketCap": 100, "sector": "Technology"}
+    stm = {"fcf_ttm": 50, "sbc_ttm": 10, "nopat": 60, "invested": 600, "f_score": 7, "shares_chg_3y": 1.5}
+    c = etf.company(inf, {}, 10.0, stm)                                                 # reports in another currency, 10 to the dollar
+    assert (c["fcf"], c["nopat"], c["invested"], c["f_score"], c["shares"]) == (0.05, 0.06, 0.6, 7, 1.5)
+    c = etf.company(inf, {"fcf_ttm": 5, "nopat": 9, "invested": None}, 1.0, stm)
+    assert c["fcf"] == 0.05 and c["nopat"] == 0.6 and c["invested"] == 6                 # SEC first; ROIC never mixes the two
+    assert etf.company({**inf, "symbol": "U-UN.TO"}, {}, 1.0)["skip"] == "stockpile"
+    split = etf.company({**inf, "netIncomeToCommon": 10, "forwardPE": 1.2}, {}, 1.0)
+    assert split["ey"] == 0.1 and split["fwd_ey"] is None                                # forward P/E 1.2 against a trailing 10
+
+
+def test_yahoo_figures():
+    y = lambda *v: dict(zip(("2022-12-31", "2023-12-31", "2024-12-31", "2025-12-31"), map(float, v)))
+    d = {"annualFreeCashFlow": y(1, 2, 3, 4), "trailingFreeCashFlow": {"2026-09-30": 6.0}, "trailingStockBasedCompensation": {"2019-12-31": 9.0},
+         "annualOperatingIncome": y(1, 1, 1, 100), "annualPretaxIncome": y(1, 1, 1, 100), "annualTaxProvision": y(0, 0, 0, 25),
+         "annualStockholdersEquity": y(1, 1, 1, 500), "annualTotalDebt": y(1, 1, 1, 100), "annualCashCashEquivalentsAndShortTermInvestments": y(0, 0, 0, 50),
+         "annualOrdinarySharesNumber": y(1000, 990, 980, 1100), "annualPreferredSharesNumber": y(140, 140, 140, 140)}
+    real, yahoo_fin.date = yahoo_fin.date, type("D", (__import__("datetime").date,), {"today": classmethod(lambda c: c(2026, 12, 24))})
+    try:
+        f = yahoo_fin.figures(d)
+    finally:
+        yahoo_fin.date = real
+    assert f["fcf_ttm"] == 6 and f["sbc_ttm"] is None                                   # last updated in 2019: ignored
+    assert f["nopat"] == 75 and f["invested"] == 550
+    assert f["shares_chg_3y"] == -4.0                                                   # 2025 count includes the preferred shares
 
 
 def test_reported_eps_is_placed_on_its_quarter():
@@ -80,7 +115,7 @@ def test_foreign_fund_pe():
     assert gm["skip"] == "finance arm" and gm["fwd_ey"] is None
     cos = {"A": {"ey": 0.2}, "B": {"ey": -0.1}, "C": {"ey": None}}
     assert abs(etf.yield_pe({"A": 50, "B": 40, "C": 10}, 100, cos, "ey")[0] - 90 / (10 - 4)) < 1e-9
-    assert etf.yield_pe({"A": 50, "C": 50}, 100, cos, "ey")[0] is None
+    assert etf.yield_pe({"A": 45, "C": 55}, 100, cos, "ey")[0] is None
 
 
 def test_daily_rows():
@@ -92,7 +127,8 @@ def test_daily_rows():
     calc["funds"]["IGV"] = calc["funds"]["XLK"]
     spy, xlk, igv, ewy = etf.daily_rows(rows, calc, {"trailing_pe": 23.6, "forward_pe": 16.9, "fwd_5y_mean": 19.7}, "2026-12-21")
     assert (xlk["trailing_pe"], xlk["forward_pe"], xlk["source"]) == (22.0, 11.0, "calc")
-    assert igv["trailing_pe"] is None and igv["source"] == "disagree" and igv["forward_pe"] == 11.0   # 22 vs Yahoo's 9
+    assert igv["trailing_pe"] == 22.0 and "9" in igv["est"]["trailing_pe"] and igv["forward_pe"] == 11.0   # 22 vs Yahoo's 9: marked
+    assert xlk["est"] == {} and igv["tr_5y_median"] == 24.0
     assert spy["forward_pe"] == 16.9 and spy["fwd_5y_mean"] == 19.7
     assert ewy["trailing_pe"] is None and ewy["source"] == "unverified" and ewy["yahoo_pe"] == 9.0
     assert etf.daily_rows(rows, calc, None, "2027-02-01")[1]["trailing_pe"] is None      # weekly figures too old

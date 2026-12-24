@@ -213,11 +213,15 @@ tr.sec td span { position: sticky; left: 10px; }
       <li><b>Trailing P/E</b> uses SEC earnings of the last four quarters; companies losing money count as negative. <b>Forward P/E</b> uses the earnings analysts expect over the next 12 months.
         The Stocks tab uses the next fiscal year instead, so its forward P/Es run a little lower.</li>
       <li><b>&asymp; Forward P/E history</b> is an estimate, as on the Stocks tab: past prices &divide; the adjusted earnings companies went on to report. SPY uses FactSet's published average instead, with our own median.</li>
-      <li><b>EV / EBITDA, FCF yield, ROIC, F-score, Shares 3y, Net debt / EBITDA</b> leave out banks, insurers, card companies, real estate and GM and Ford, so they are blank for XLF and XLRE.
+      <li><b>EV / EBITDA, FCF yield, ROIC, F-score, Shares 3y, Net debt / EBITDA</b> leave out banks, insurers, card companies, real estate and GM and Ford, as on the Stocks tab. XLRE is the exception: it is all real
+        estate, so compare it only with itself, because property companies normally carry much more debt and earn a lower ROIC. For XLF, a fund of banks, only Shares 3y has a meaning.
+        Where the SEC has no figure, Yahoo's financial statements are used.
         <b>F-score</b> and <b>Shares 3y</b> are averages of the holdings, weighted by size. <b>Red flags</b> counts the fund's own red cells.</li>
       <li><b>Left out</b>: the 10-year columns, because funds' holdings reports only start in late 2019. SPY's 10-year figures are in the S&amp;P 500 row of the Stocks tab.</li>
-      <li><b>Funds of foreign companies</b> (such as EWY and KWEB) use Yahoo's figures for each company, because those companies do not report to the SEC. They have no history.</li>
-      <li><b>Blank</b> = less than 80% of the fund has the data. <b>sources disagree</b> = our figure and Yahoo's differ by more than 25%, so it is not shown. <b>not verified</b> = the fund could not be worked out.</li>
+      <li><b>Funds of foreign companies</b> (such as EWY, KWEB and VXUS) use Yahoo's figures for each company, because those companies do not report to the SEC.
+        They have no P/E history, because Yahoo keeps only about four years of yearly results. VXUS uses its 1,500 largest companies. URNM leaves out the two holdings that are just stores of uranium.</li>
+      <li><b>&asymp;</b> after a figure = an estimate: it covers 50% to 80% of the fund, or many of the companies do not list stock pay separately (counted as zero), or it is a trailing P/E more than 25% away from Yahoo's. Yahoo usually leaves out companies that lose money; we count them.
+        Tap the fund to see which and why. A blank cell says why it is blank.</li>
       <li>Company figures and holdings are refreshed once a week; the fund's price moves the figures every day in between. SPY's P/E comes from the same sources as the S&amp;P 500 row on the Stocks tab
         (multpl.com and FactSet), and its other columns from the holdings of IVV, a fund on the same index. QQQ's come from QQQM, also the same index, because its reports go back further.</li>
     </ul>
@@ -578,7 +582,14 @@ function buildRow(r, columns = COLS) {
         if (num(v) && r.ev_src === "Both") mark("dag", "≠");
         if (!num(v) && !r.ev_nm && r.ev_blank) mark("why", r.ev_blank);   // visible text, because a phone has no hover
       }
-      if (r.isEtf && c.k === "trailing_pe" && !num(v)) { const s = document.createElement("span"); s.className = "why"; s.textContent = ETF_WHY[r.source] || "no data"; td.appendChild(s); }
+      if (r.isEtf && !["ev_ebitda", "ma20_pct"].includes(c.k)) {      // those two show their own reason
+        const from = ETF_FROM[c.k] || [c.k], why = from.map((k) => (r.na || {})[k]).find(Boolean) || (c.k === "trailing_pe" ? ETF_WHY[r.source] || "no data" : null);
+        if (!num(v) && why && !(c.k === "trailing_pe" && r.tr_nm)) { const s = document.createElement("span"); s.className = "why"; s.textContent = why; td.appendChild(s); }
+      }
+      if (r.isEtf && num(v)) {
+        const est = (ETF_FROM[c.k] || [c.k]).map((k) => (r.est || {})[k]).find(Boolean);
+        if (est) { const s = document.createElement("span"); s.className = "dag"; s.textContent = "≈"; s.title = "Estimate: " + est; td.appendChild(s); }
+      }
       if (c.k === "ma20_pct" && !num(v) && r.ma20_blank) { const s = document.createElement("span"); s.className = "why"; s.textContent = r.ma20_blank; td.appendChild(s); }
       if (c.k === "ma20_peak_pct" && num(v)) {      // when it happened, and how far back the prices go: visible, because a phone has no hover
         const s = document.createElement("small"); s.className = "when";
@@ -624,7 +635,9 @@ window.addEventListener("resize", () => applyFrozen($("#etfs").hidden ? "#t" : "
 
 /* ---------- ETF section ---------- */
 let ETFS = [], etfSortK = null, etfDir = 1;
-const ETF_WHY = { unverified: "not verified", disagree: "sources disagree", stale: "out of date" };
+const ETF_WHY = { unverified: "not verified", stale: "out of date" };
+// Columns worked out on this page: an estimate or a blank in any of their parts carries over.
+const ETF_FROM = { tr_vs_5y_median_pct: ["trailing_pe", "tr_5y_median"], fwd_vs_5y_median_pct: ["forward_pe", "fwd_5y_median"] };
 function showTab(etf) {
   ["#stocks", "#stocks2"].forEach((s) => { $(s).hidden = etf; });
   $("#etfs").hidden = !etf;
@@ -636,9 +649,9 @@ function etfDetail(r) {
   if (r.source === "spy") out.push("P/E: multpl.com, read " + d(r.pe_as_of) + ". Forward P/E: FactSet, " + d(r.forward_as_of) +
     (num(r.fwd_5y_mean) ? "; its 5-year average is " + r.fwd_5y_mean + " and its 10-year average " + r.fwd_10y_mean : "") + ".");
   if (r.source === "calc") out.push("P/E worked out from earnings that cover " + r.coverage + "% of the fund; its history starts " + d(r.since) + ".");
-  if (r.source === "foreign") out.push("P/E, EV / EBITDA and debt worked out from Yahoo's data on each company held, covering " + r.coverage + "% of the fund. Foreign companies do not report to the SEC, so there is no history.");
-  if (["calc", "foreign", "disagree"].includes(r.source) && !num(r.trailing_pe)) out.push(num(r.calc_pe) ? "No trailing P/E shown: our calculation (" + r.calc_pe + ") and Yahoo's figure (" + r.yahoo_pe +
-    ") are too far apart, usually because a few holdings had very large losses. The forward P/E is not affected by past one-off losses." : "No trailing P/E: too little earnings data.");
+  if (r.source === "foreign") out.push("P/E and the other figures worked out from Yahoo's data on each company held, covering " + r.coverage + "% of the fund. Foreign companies do not report to the SEC, and Yahoo keeps only about four years of yearly results, so there is no history.");
+  const est = Object.entries(r.est || {});
+  if (est.length) out.push("Marked ≈ because they are estimates: " + est.map(([k, t]) => ((ETF_COLS.find((c) => c.k === k) || {}).label || k) + " (" + t + ")").join("; ") + ".");
   if (r.source === "stale") out.push("Most figures are blank because the weekly calculation is out of date.");
   if (r.source === "unverified") out.push("Only the price figures are shown: this fund holds foreign companies whose figures could not be worked out" + (num(r.yahoo_pe) ? ", and Yahoo's P/E (" + r.yahoo_pe + ") could not be confirmed." : "."));
   if (r.holdings_date) out.push("Holdings as reported for " + r.holdings_date + ", company figures as of " + d(r.as_of) + ".");
