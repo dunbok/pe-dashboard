@@ -1,6 +1,6 @@
 {
  "symbol": "CRWD",
- "fetched": "2026-11-24",
+ "fetched": "2026-12-24",
  "quarters": [
   {
    "end": "2019-01-31",
@@ -218,6 +218,13 @@
    "time": "post-market",
    "eps": 0.01,
    "est": 0.05
+  },
+  {
+   "end": "2026-10-31",
+   "reported": "2026-11-23",
+   "time": "pre-market",
+   "eps": 0.34,
+   "est": 0.0
   }
  ]
 }
