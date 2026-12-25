@@ -1,10 +1,10 @@
 {
- "schema": 8,
+ "schema": 10,
  "net_debt": -3871000000,
- "ebitda_ttm": 1962000000,
- "net_debt_ebitda": -1.97,
+ "ebitda_ttm": null,
+ "net_debt_ebitda": null,
  "balance_date": "2026-09-26",
- "note": null,
+ "note": "EBITDA inputs missing",
  "shares_chg_3y": 9.9,
  "shares_note": null,
  "sbc_ttm": 2432000000,
@@ -16,7 +16,9 @@
  "f_score": 6,
  "f_signals": 9,
  "f_note": null,
+ "invested": 111043000000,
+ "tax_rate": 0.21,
  "ticker": "INTC",
  "latest_filing": "2026-10-30",
- "fetched": "2026-12-08T12:46:43+00:00"
+ "fetched": "2026-12-25T00:10:01+00:00"
 }

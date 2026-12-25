@@ -1,7 +1,7 @@
 {
  "calls": {
-  "count": 3,
-  "date": "2026-12-24"
+  "count": 7,
+  "date": "2026-12-25"
  },
  "tickers": {
   "AAPL": {
@@ -49,6 +49,11 @@
    "last_reported": "2026-10-28",
    "status": "ok"
   },
+  "APP": {
+   "fetched": "2026-12-25",
+   "last_reported": "2026-11-04",
+   "status": "ok"
+  },
   "ARM": {
    "fetched": "2026-12-24",
    "last_reported": "2026-11-04",
@@ -82,6 +87,11 @@
   "BE": {
    "fetched": "2026-11-18",
    "last_reported": "2026-10-22",
+   "status": "ok"
+  },
+  "BMY": {
+   "fetched": "2026-12-25",
+   "last_reported": "2026-10-29",
    "status": "ok"
   },
   "CAT": {
@@ -167,6 +177,11 @@
   "FN": {
    "fetched": "2026-12-11",
    "last_reported": "2026-11-02",
+   "status": "ok"
+  },
+  "FTNT": {
+   "fetched": "2026-12-25",
+   "last_reported": "2026-10-28",
    "status": "ok"
   },
   "GE": {
@@ -379,6 +394,11 @@
    "last_reported": "2026-11-18",
    "status": "ok"
   },
+  "PFE": {
+   "fetched": "2026-12-25",
+   "last_reported": "2026-11-03",
+   "status": "ok"
+  },
   "PG": {
    "fetched": "2026-11-19",
    "last_reported": "2026-10-22",
@@ -434,6 +454,11 @@
    "last_reported": "2026-10-29",
    "status": "ok"
   },
+  "SOXX": {
+   "fetched": "2026-12-25",
+   "last_reported": null,
+   "status": "no_data"
+  },
   "SPCX": {
    "fetched": "2026-12-07",
    "last_reported": "2026-10-20",
@@ -452,6 +477,11 @@
   "TER": {
    "fetched": "2026-11-16",
    "last_reported": "2026-10-27",
+   "status": "ok"
+  },
+  "TGT": {
+   "fetched": "2026-12-25",
+   "last_reported": "2026-11-18",
    "status": "ok"
   },
   "TSEM": {
@@ -477,6 +507,11 @@
   "TXN": {
    "fetched": "2026-11-17",
    "last_reported": "2026-10-21",
+   "status": "ok"
+  },
+  "U": {
+   "fetched": "2026-12-25",
+   "last_reported": "2026-11-05",
    "status": "ok"
   },
   "UBER": {

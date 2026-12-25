@@ -71,6 +71,10 @@
   "quoteType": "EQUITY",
   "ts": 1797412827.1505876
  },
+ "APP": {
+  "quoteType": "EQUITY",
+  "ts": 1798157289.1054392
+ },
  "ARM": {
   "quoteType": "EQUITY",
   "ts": 1797412827.1505876
@@ -98,6 +102,10 @@
  "BE": {
   "quoteType": "EQUITY",
   "ts": 1797412827.1505876
+ },
+ "BMY": {
+  "quoteType": "EQUITY",
+  "ts": 1798157289.1054392
  },
  "CAT": {
   "quoteType": "EQUITY",
@@ -167,6 +175,10 @@
   "quoteType": "EQUITY",
   "ts": 1797412827.1505876
  },
+ "FTNT": {
+  "quoteType": "EQUITY",
+  "ts": 1798157289.1054392
+ },
  "GE": {
   "quoteType": "EQUITY",
   "ts": 1797412827.1505876
@@ -205,7 +217,7 @@
  },
  "INTC": {
   "quoteType": "EQUITY",
-  "ts": 1794807362.5580869
+  "ts": 1798157289.1054392
  },
  "INTU": {
   "quoteType": "EQUITY",
@@ -335,6 +347,10 @@
   "quoteType": "EQUITY",
   "ts": 1797412827.1505876
  },
+ "PFE": {
+  "quoteType": "EQUITY",
+  "ts": 1798157289.1054392
+ },
  "PG": {
   "quoteType": "EQUITY",
   "ts": 1797412827.1505876
@@ -363,6 +379,10 @@
   "quoteType": "EQUITY",
   "ts": 1797412827.1505876
  },
+ "SHOP.TO": {
+  "quoteType": "EQUITY",
+  "ts": 1798157289.1054392
+ },
  "SKHY": {
   "quoteType": "EQUITY",
   "ts": 1797412827.1505876
@@ -379,6 +399,10 @@
   "quoteType": "EQUITY",
   "ts": 1794807362.5580869
  },
+ "SOXX": {
+  "quoteType": "ETF",
+  "ts": 1798157289.1054392
+ },
  "SPCX": {
   "quoteType": "EQUITY",
   "ts": 1797412827.1505876
@@ -394,6 +418,10 @@
  "TER": {
   "quoteType": "EQUITY",
   "ts": 1797412827.1505876
+ },
+ "TGT": {
+  "quoteType": "EQUITY",
+  "ts": 1798157289.1054392
  },
  "TSEM": {
   "quoteType": "EQUITY",
@@ -414,6 +442,10 @@
  "TXN": {
   "quoteType": "EQUITY",
   "ts": 1797412827.1505876
+ },
+ "U": {
+  "quoteType": "EQUITY",
+  "ts": 1798157289.1054392
  },
  "UBER": {
   "quoteType": "EQUITY",
