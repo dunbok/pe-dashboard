@@ -635,7 +635,7 @@ window.addEventListener("resize", () => applyFrozen($("#etfs").hidden ? "#t" : "
 
 /* ---------- ETF section ---------- */
 let ETFS = [], etfSortK = null, etfDir = 1;
-const ETF_WHY = { unverified: "not verified", stale: "out of date" };
+const ETF_WHY = { unverified: "not worked out yet", stale: "out of date" };
 // Columns worked out on this page: an estimate or a blank in any of their parts carries over.
 const ETF_FROM = { tr_vs_5y_median_pct: ["trailing_pe", "tr_5y_median"], fwd_vs_5y_median_pct: ["forward_pe", "fwd_5y_median"] };
 function showTab(etf) {
@@ -653,7 +653,7 @@ function etfDetail(r) {
   const est = Object.entries(r.est || {});
   if (est.length) out.push("Marked ≈ because they are estimates: " + est.map(([k, t]) => ((ETF_COLS.find((c) => c.k === k) || {}).label || k) + " (" + t + ")").join("; ") + ".");
   if (r.source === "stale") out.push("Most figures are blank because the weekly calculation is out of date.");
-  if (r.source === "unverified") out.push("Only the price figures are shown: this fund holds foreign companies whose figures could not be worked out" + (num(r.yahoo_pe) ? ", and Yahoo's P/E (" + r.yahoo_pe + ") could not be confirmed." : "."));
+  if (r.source === "unverified") out.push("Only the price figures are shown: the other figures are worked out once a week, on Saturday, and this fund is new or could not be worked out.");
   if (r.holdings_date) out.push("Holdings as reported for " + r.holdings_date + ", company figures as of " + d(r.as_of) + ".");
   if (num(r.left_out) && r.left_out >= 0.5) out.push("Banks, insurers, card companies, real estate and car makers with a finance arm (" + Math.round(r.left_out) + "% of the fund) are left out of the debt, cash flow and quality columns.");
   return out.join(" ");
@@ -677,7 +677,7 @@ function renderEtfs() {
 }
 const ETF_NAMES = { SPY: "S&P 500", QQQ: "Nasdaq 100", VTI: "Total US market", VXUS: "World outside the US", XLK: "Technology", XLC: "Communication",
   XLI: "Industrials", XLE: "Energy", XLU: "Utilities", XLF: "Financials", XLRE: "Real estate", XLY: "Consumer discretionary", XLP: "Consumer staples",
-  XLV: "Health care", XLB: "Materials", EWY: "South Korea", KWEB: "China internet", DRAM: "Memory chips", SMH: "Semiconductors",
+  XLV: "Health care", XLB: "Materials", EWY: "South Korea", KWEB: "China internet", DRAM: "Memory chips", SMH: "Semiconductors", SOXX: "Semiconductors (PHLX)",
   HUMN: "Humanoid robots", IGV: "Software", URNM: "Uranium miners" };
 $("#tabstocks").addEventListener("click", () => showTab(false));
 $("#tabetfs").addEventListener("click", () => showTab(true));

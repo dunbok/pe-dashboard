@@ -34,7 +34,7 @@ HISTORY = DATA / "etf_pe_history.csv"
 OUT = ROOT / "docs" / "data" / "etfs.json"
 SERIES_DIR = ROOT / "docs" / "data" / "series"
 
-CALC_FUNDS = ["SPY", "QQQ", "VTI", "XLK", "XLC", "XLI", "XLE", "XLU", "XLF", "XLRE", "XLY", "XLP", "XLV", "XLB", "SMH", "IGV"]
+CALC_FUNDS = ["SPY", "QQQ", "VTI", "XLK", "XLC", "XLI", "XLE", "XLU", "XLF", "XLRE", "XLY", "XLP", "XLV", "XLB", "SMH", "SOXX", "IGV"]
 # Same index, better reports: SPY files none of this kind (IVV: also the S&P 500), QQQ only since 2026 (QQQM: also the Nasdaq 100).
 HOLDINGS_FROM = {"SPY": "IVV", "QQQ": "QQQM"}
 TOP_N = 500                # largest holdings used per report (VTI holds ~3,500; the top 500 are most of its value)
@@ -185,6 +185,7 @@ def yield_pe(values: dict[str, float], total: float, cos: dict[str, dict], key: 
     return (1 / y if got >= EST_COVER * total and 1 / PE_MAX <= y <= 0.5 else None), (got / total if total else 0.0)
 
 
+METRICS = ("net_debt_ebitda", "fcf_yield", "fcf_yield_sbc", "roic", "f_score", "shares_chg_3y")
 EST_CELLS = {"ebitda": ["ev_ebitda", "net_debt_ebitda"], "fcf": ["fcf_yield", "fcf_yield_sbc"], "fcf_sbc": ["fcf_yield_sbc"],
              "roic": ["roic"], "f_score": ["f_score"], "shares_chg_3y": ["shares_chg_3y"]}
 
@@ -594,8 +595,15 @@ def refresh_foreign(funds: dict = FOREIGN_FUNDS, log=print) -> dict:
     return out
 
 
+def new_funds() -> list[str]:
+    """ETFs added to the watchlist since the lists above were written, from the latest table."""
+    f = ROOT / "docs" / "data" / "etfs.json"
+    seen = [r["ticker"] for r in json.loads(f.read_text(encoding="utf-8"))["rows"]] if f.exists() else []
+    return [t for t in seen if t not in CALC_FUNDS and t not in FOREIGN_FUNDS]
+
+
 def main() -> int:
-    calc = refresh()
+    calc = refresh(CALC_FUNDS + new_funds())
     if len(calc["funds"]) < 0.8 * len(CALC_FUNDS):
         print(f"[etf] only {len(calc['funds'])} funds worked: keeping last week's figures")
         return 1
@@ -661,6 +669,8 @@ def daily_rows(rows: list[dict], calc: dict, bench: dict | None, day: str) -> li
                 o["na"].update(dict.fromkeys([f"{a}_5y_{b}" for a in ("tr", "fwd") for b in ("mean", "median")], "no history"))
         else:
             o["source"] = "stale" if c else "unverified"
+            why = "out of date" if c else "not worked out yet"
+            o["ev_blank"], o["na"] = why, {k: why for k, v in o.items() if v is None and (k in PE_STATS or k in METRICS or k.endswith("_pe"))}
         if o.get("ma20_blank"):
             o["na"]["ma20_peak_pct"] = o["ma20_blank"]
         out.append(o)

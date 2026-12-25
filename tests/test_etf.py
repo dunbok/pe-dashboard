@@ -131,6 +131,7 @@ def test_daily_rows():
     assert xlk["est"] == {} and igv["tr_5y_median"] == 24.0
     assert spy["forward_pe"] == 16.9 and spy["fwd_5y_mean"] == 19.7
     assert ewy["trailing_pe"] is None and ewy["source"] == "unverified" and ewy["yahoo_pe"] == 9.0
+    assert ewy["na"]["roic"] == ewy["na"]["fwd_5y_mean"] == "not worked out yet"         # an ETF added this week
     assert etf.daily_rows(rows, calc, None, "2027-02-01")[1]["trailing_pe"] is None      # weekly figures too old
     split = [{**rows[1], "price": 30}]
     assert etf.daily_rows(split, calc, None, "2026-12-21")[0]["trailing_pe"] is None     # price jumped like a split
