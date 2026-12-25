@@ -1,9 +1,0 @@
-[etf] SOXX: 29 holdings reports
-[etf] 43 companies
-[etf] adjusted EPS history from Yahoo: 41 of 43
-[etf] expected earnings: 31 of 31; retrying the rest slowly
-[etf] using next fiscal year's estimate instead of the 12-month one: 0
-[etf] still without expected earnings: 0: 
-[etf] no prices: none
-[etf] SOXX: {'ref_price': 143.13, 'trailing_pe': 30.14, 'forward_pe': 13.29, 'forward_fy1_check': 17.69, 'coverage': 93.1, 'forward_coverage': 100.0, 'holdings_date': '2026-09-30', 'reports': 29, 'mean_5y': 39.9, 'median_5y': 41.4, 'mean_all': 37.2, 'median_all': 33.3, 'since': '2020-01-03', 'fwd': {'mean_5y': 21.6, 'median_5y': 20.0, 'mean_all': 20.6, 'median_all': 19.2, 'since': '2019-10-04'}, 'metrics': {'left_out': 0.0, 'why': None, 'est': {}, 'cover_shares': 100.0, 'shares_chg_3y': 2.07549, 'cover_ebitda': 100.0, 'nd': -5e-05, 'ebitda': 0.05691, 'cover_y_ebitda': 100.0, 'y_nd': -0.00034, 'y_ebitda': 0.05749, 'cover_fcf': 100.0, 'fcf': 0.03349, 'cover_sbc': 99.1, 'fcf_sbc': 0.02901, 'cover_invested': 100.0, 'roic': 27.80714, 'cover_f_score': 98.5, 'f_score': 6.71221}, 'missing': [['SKHY', 3.1], ['NXPI', 3.0], ['CBRS', 0.8], ['NVMI', 0.0]], 'missing_forward': []}
-2026-12-23 2026-12-23

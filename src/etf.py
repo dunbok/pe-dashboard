@@ -204,7 +204,7 @@ def metric_cells(m: dict | None, move: float) -> dict:
         text = "n/a for banks" if m["why"] == "financial" else m["why"]
         out["na"] = dict.fromkeys(["net_debt_ebitda", "fcf_yield", "fcf_yield_sbc", "roic", "f_score"], text)
         return {**out, "ev_blank": text, "shares_chg_3y": None if m["shares_chg_3y"] is None else round(m["shares_chg_3y"], 1)}
-    rd = lambda v, n=1: None if v is None else round(v, n)
+    rd = lambda v, n=1: None if v is None else round(v, n) + 0.0        # + 0.0: never "-0.0"
     ev = lambda nd, e: (move + nd) / e if nd is not None and e and e > 0 else None
     ours, yahoo = ev(m["nd"], m["ebitda"]), ev(m["y_nd"], m["y_ebitda"])
     if ours is None:
