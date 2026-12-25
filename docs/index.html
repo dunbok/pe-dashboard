@@ -88,16 +88,11 @@ button.on { border-color: var(--accent); color: var(--accent); }
 .tabs { display: flex; gap: 8px; padding: 6px 16px 4px; }
 .tabs button { padding: 9px 16px; }
 [hidden] { display: none !important; }
-#etfs table { min-width: 0; width: 100%; max-width: 760px; }
-#etfs th { position: static; cursor: default; white-space: normal; vertical-align: bottom; }
-#etfs td { padding: 9px 10px; }
-#etfs td.fund b { display: block; }
-#etfs td small { display: block; color: var(--muted); font-size: 12px; white-space: normal; }
-#etfs td.none { color: var(--muted); font-size: 12px; white-space: normal; }
-#etfs tr.sec td { text-align: left; background: var(--panel); color: var(--muted); font-size: 12px; font-weight: 600; padding: 5px 10px; }
+#etfs td.name { max-width: none; }
+tr.sec td { text-align: left; background: var(--panel); color: var(--muted); font-size: 12px; font-weight: 600; padding: 5px 10px; }
+tr.sec td span { position: sticky; left: 10px; }
 #etfs tbody tr { cursor: pointer; } #etfs tbody tr.sec { cursor: default; }
 #ddetail { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
-@media (max-width: 600px) { #etfs th, #etfs td { padding-left: 6px; padding-right: 6px; } #etfs th:first-child, #etfs td:first-child { padding-left: 14px; } }
 @media (max-width: 600px) { .nstag .long { display: none; } td, th { padding: 6px 7px; } td.name { max-width: 120px; } }
 </style>
 </head>
@@ -203,26 +198,32 @@ button.on { border-color: var(--accent); color: var(--accent); }
 </div>
 
 <section id="etfs" hidden>
-  <div class="legend">Tap a fund for its price, sources and P/E chart. The stock filters do not apply here.</div>
-  <table>
-    <thead><tr><th class="left">Fund</th><th>P/E now</th><th>P/E vs 5-year average</th><th>Forward P/E</th></tr></thead>
-    <tbody id="etfbody"></tbody>
-  </table>
+  <div class="legend">Same columns as the Stocks tab, for the fund as a whole. Tap a column to sort; tap a fund for its sources and P/E chart. The stock filters do not apply here.</div>
+  <div class="wrap">
+    <table id="te">
+      <thead><tr class="groups"></tr><tr class="cols"></tr></thead>
+      <tbody id="etfbody"></tbody>
+    </table>
+  </div>
   <div class="notes">
     <h2>Where these numbers come from</h2>
     <ul>
-      <li><b>P/E now</b> = what all the fund's holdings are worth &divide; what they earned over the last four quarters. Worked out here from the
-        fund's own holdings reports to the SEC and each company's SEC earnings. Companies losing money count as negative earnings.</li>
-      <li><b>P/E vs 5-year average</b> compares that with the same calculation for every week of the last five years.
-        <span class="g">Green</span> = cheaper than its average, <span class="r">red</span> = more expensive.</li>
-      <li><b>Forward P/E</b> uses the earnings analysts expect over the next 12 months. There is no free record of past forward P/Es for funds,
-        so this page saves its own from now on. SPY is the exception: FactSet publishes its 5- and 10-year averages.</li>
-      <li>Earnings and holdings are refreshed once a week; the fund's price moves the figures every day in between.
-        Figures are blank when earnings data covers less than 80% of the fund.</li>
-      <li><b>SPY</b> uses the same sources as the S&amp;P 500 row on the Stocks page (multpl.com and FactSet).</li>
-      <li><b>sources disagree</b>: our P/E and Yahoo's differ by more than 25%, so neither is shown. Tap the fund to see both.</li>
-      <li><b>not verified</b>: funds holding mostly foreign companies. The only free figure is Yahoo's, and it could not be confirmed
-        (for South Korea it was far from the fund manager's own number), so it is left out.</li>
+      <li>Every column treats the fund as <b>one big company made of its holdings</b>: add up what the holdings are worth, earn, owe and so on, each in
+        proportion to how much the fund owns, then calculate as on the Stocks tab. Colours mean the same too. Holdings come from the fund's own reports to the SEC.</li>
+      <li><b>Trailing P/E</b> uses SEC earnings of the last four quarters; companies losing money count as negative. <b>Forward P/E</b> uses the earnings analysts expect over the next 12 months.
+        The Stocks tab uses the next fiscal year instead, so its forward P/Es run a little lower.</li>
+      <li><b>&asymp; Forward P/E history</b> is an estimate, as on the Stocks tab: past prices &divide; the adjusted earnings companies went on to report. SPY uses FactSet's published average instead, with our own median.</li>
+      <li><b>EV / EBITDA, FCF yield, ROIC, F-score, Shares 3y, Net debt / EBITDA</b> leave out banks, insurers, card companies, real estate and GM and Ford, as on the Stocks tab. XLRE is the exception: it is all real
+        estate, so compare it only with itself, because property companies normally carry much more debt and earn a lower ROIC. For XLF, a fund of banks, only Shares 3y has a meaning.
+        Where the SEC has no figure, Yahoo's financial statements are used.
+        <b>F-score</b> and <b>Shares 3y</b> are averages of the holdings, weighted by size. <b>Red flags</b> counts the fund's own red cells.</li>
+      <li><b>Left out</b>: the 10-year columns, because funds' holdings reports only start in late 2019. SPY's 10-year figures are in the S&amp;P 500 row of the Stocks tab.</li>
+      <li><b>Funds of foreign companies</b> (such as EWY, KWEB and VXUS) use Yahoo's figures for each company, because those companies do not report to the SEC.
+        They have no P/E history, because Yahoo keeps only about four years of yearly results. VXUS uses its 1,500 largest companies. URNM leaves out the two holdings that are just stores of uranium.</li>
+      <li><b>&asymp;</b> after a figure = an estimate: it covers 50% to 80% of the fund, or many of the companies do not list stock pay separately (counted as zero), or it is a trailing P/E more than 25% away from Yahoo's. Yahoo usually leaves out companies that lose money; we count them.
+        Tap the fund to see which and why. A blank cell says why it is blank.</li>
+      <li>Company figures and holdings are refreshed once a week; the fund's price moves the figures every day in between. SPY's P/E comes from the same sources as the S&amp;P 500 row on the Stocks tab
+        (multpl.com and FactSet), and its other columns from the holdings of IVV, a fund on the same index. QQQ's come from QQQM, also the same index, because its reports go back further.</li>
     </ul>
   </div>
 </section>
@@ -247,7 +248,7 @@ button.on { border-color: var(--accent); color: var(--accent); }
     <span><i style="border-color:var(--trail)"></i>Trailing P/E</span>
     <span class="stockkey"><i style="border-color:var(--fwd)"></i>&asymp; Forward P/E (estimate)</span>
     <span><i style="border-top-style:dashed;border-color:var(--muted)"></i>5y median</span>
-    <span class="stockkey"><i style="border-top-style:dotted;border-color:var(--muted)"></i>10y median</span>
+    <span class="stockkey y10"><i style="border-top-style:dotted;border-color:var(--muted)"></i>10y median</span>
   </div>
 </dialog>
 
@@ -290,7 +291,10 @@ function columnGroups(cols) {
   cols.forEach((c) => { const g = out[out.length - 1]; if (g && g.name === c.group) g.cols.push(c); else out.push({ name: c.group, cols: [c] }); });
   return out;
 }
-columnGroups(COLS).forEach((g) => { g.cols[g.cols.length - 1].edge = true; });   // a line after the last column of each group
+const withEdges = (cols) => { columnGroups(cols).forEach((g) => { g.cols[g.cols.length - 1].edge = true; }); return cols; };   // a line after the last column of each group
+withEdges(COLS);
+// The ETF tab: the same columns without the 10-year ones. Funds' holdings reports only start in late 2019.
+const ETF_COLS = withEdges(COLS.filter((c) => !c.k.includes("10y")).map((c) => ({ ...c, edge: false, group: c.group === "Stock" ? "Fund" : c.group })));
 // % difference of current P/E from its own median (negative = cheaper than usual)
 const pctVs = (cur, med) => (typeof cur === "number" && typeof med === "number" && med > 0)
   ? Math.round((cur / med - 1) * 1000) / 10 : null;
@@ -350,9 +354,9 @@ function fmt(col, v, row) {
   return String(v);
 }
 
-function buildHeader() {
-  const g = $("tr.groups"), c = $("tr.cols");
-  columnGroups(COLS).forEach(({ name, cols }) => {
+function buildHeader(table, columns, onSort) {
+  const g = $(table + " tr.groups"), c = $(table + " tr.cols");
+  columnGroups(columns).forEach(({ name, cols }) => {
     // Only Ticker is frozen on a phone, so it needs a heading cell of its own: a heading shared with Name would stay stuck over both.
     const parts = cols[0].k === "ticker" ? [cols.slice(0, 1), cols.slice(1)].filter((p) => p.length) : [cols];
     parts.forEach((part, i) => {
@@ -364,18 +368,36 @@ function buildHeader() {
       g.appendChild(th);
     });
   });
-  COLS.forEach((col) => {
+  columns.forEach((col) => {
     const th = document.createElement("th");
     th.textContent = col.label;
     if (col.left) th.classList.add("left");
     if (col.sticky) th.classList.add("sticky");
     if (col.edge) th.classList.add("edge");
     th.dataset.k = col.k;
-    th.addEventListener("click", () => {
-      if (sortK === col.k) sortDir = -sortDir; else { sortK = col.k; sortDir = col.type === "str" ? 1 : (col.type === "pct" && !col.plain ? 1 : -1); }
-      render();
-    });
+    th.addEventListener("click", () => onSort(col));
     c.appendChild(th);
+  });
+}
+
+const firstDir = (col) => (col.type === "str" ? 1 : (col.type === "pct" && !col.plain ? 1 : -1));
+function sortStocks(col) {
+  if (sortK === col.k) sortDir = -sortDir; else { sortK = col.k; sortDir = firstDir(col); }
+  render();
+}
+function sortRows(list, col, dir) {
+  list.sort((a, b) => {
+    const x = a[col.k], y = b[col.k];
+    const nx = x === null || x === undefined, ny = y === null || y === undefined;
+    if (nx || ny) return nx === ny ? 0 : nx ? 1 : -1;        // blanks always last
+    const d = col.type === "str" ? String(x).localeCompare(String(y)) : x - y;
+    return d * dir;
+  });
+}
+function markSorted(table, k, dir) {
+  document.querySelectorAll(table + " tr.cols th").forEach((th) => {
+    th.classList.toggle("sorted", th.dataset.k === k);
+    th.classList.toggle("desc", th.dataset.k === k && dir < 0);
   });
 }
 
@@ -492,18 +514,8 @@ function render() {
   $("#gatehidden").hidden = !$("#gate").checked || !hid;
   $("#gatehidden").textContent = hid + " more " + (hid === 1 ? "stock matches" : "stocks match") + " your other filters but " + (hid === 1 ? "is" : "are") +
     " hidden by the quality filter: " + [hid - noData && (hid - noData) + " missed a limit", noData && noData + " had no quality data"].filter(Boolean).join(", ") + ".";
-  const col = COLS.find((c) => c.k === sortK);
-  list.sort((a, b) => {
-    const x = a[sortK], y = b[sortK];
-    const nx = x === null || x === undefined, ny = y === null || y === undefined;
-    if (nx || ny) return nx === ny ? 0 : nx ? 1 : -1;        // blanks always last
-    const d = col.type === "str" ? String(x).localeCompare(String(y)) : x - y;
-    return d * sortDir;
-  });
-  document.querySelectorAll("tr.cols th").forEach((th) => {
-    th.classList.toggle("sorted", th.dataset.k === sortK);
-    th.classList.toggle("desc", th.dataset.k === sortK && sortDir < 0);
-  });
+  sortRows(list, COLS.find((c) => c.k === sortK), sortDir);
+  markSorted("#t", sortK, sortDir);
   const tb = $("#main");
   tb.textContent = "";
   list.forEach((r) => tb.appendChild(buildRow(r)));
@@ -511,7 +523,7 @@ function render() {
   const nPass = list.filter((r) => gateStatus(r) === "pass").length;
   $("#count").textContent = list.length + " of " + rows.length + " stocks" +
     ($("#gate").checked ? " · " + nPass + " pass, " + (list.length - nPass) + " not scored" : "");
-  applyFrozen();
+  applyFrozen("#t");
 }
 
 // The SPY benchmark row is pinned above the stocks: never sorted or filtered away.
@@ -523,12 +535,12 @@ function renderBench() {
   tb.appendChild(tr);
 }
 
-function buildRow(r) {
+function buildRow(r, columns = COLS) {
   {
     const tr = document.createElement("tr");
-    if (r.has_series) tr.classList.add("chartable");
+    if (r.has_series || r.isEtf) tr.classList.add("chartable");
     { const t = [r.note, r.lev_note && "Debt: " + r.lev_note].filter(Boolean).join(" | "); if (t) tr.title = t; }
-    for (const c of COLS) {
+    for (const c of columns) {
       const td = document.createElement("td");
       const v = r[c.k];
       td.textContent = fmt(c, v, r);
@@ -536,7 +548,7 @@ function buildRow(r) {
       if (c.sticky) td.classList.add("sticky");
       if (c.edge) td.classList.add("edge");
       if (c.k === "ticker") td.classList.add("ticker");
-      if (c.k === "ticker" && gateStatus(r) === "unscored") {
+      if (c.k === "ticker" && !r.isEtf && gateStatus(r) === "unscored") {
         const s = document.createElement("span"); s.className = "nstag"; s.textContent = gateChecked(r).length + " of " + GATE.length;
         const w = document.createElement("span"); w.className = "long"; w.textContent = " checked"; s.appendChild(w);   // dropped on phones: keeps the frozen column narrow
         s.title = "Not scored on quality: no data for " + GATE.filter(([k]) => !num(r[k])).map(([k]) => GATE_LABELS[k]).join(", "); td.appendChild(s);
@@ -570,6 +582,14 @@ function buildRow(r) {
         if (num(v) && r.ev_src === "Both") mark("dag", "≠");
         if (!num(v) && !r.ev_nm && r.ev_blank) mark("why", r.ev_blank);   // visible text, because a phone has no hover
       }
+      if (r.isEtf && !["ev_ebitda", "ma20_pct"].includes(c.k)) {      // those two show their own reason
+        const from = ETF_FROM[c.k] || [c.k], why = from.map((k) => (r.na || {})[k]).find(Boolean) || (c.k === "trailing_pe" ? ETF_WHY[r.source] || "no data" : null);
+        if (!num(v) && why && !(c.k === "trailing_pe" && r.tr_nm)) { const s = document.createElement("span"); s.className = "why"; s.textContent = why; td.appendChild(s); }
+      }
+      if (r.isEtf && num(v)) {
+        const est = (ETF_FROM[c.k] || [c.k]).map((k) => (r.est || {})[k]).find(Boolean);
+        if (est) { const s = document.createElement("span"); s.className = "dag"; s.textContent = "≈"; s.title = "Estimate: " + est; td.appendChild(s); }
+      }
       if (c.k === "ma20_pct" && !num(v) && r.ma20_blank) { const s = document.createElement("span"); s.className = "why"; s.textContent = r.ma20_blank; td.appendChild(s); }
       if (c.k === "ma20_peak_pct" && num(v)) {      // when it happened, and how far back the prices go: visible, because a phone has no hover
         const s = document.createElement("small"); s.className = "when";
@@ -587,74 +607,77 @@ function buildRow(r) {
       if (c.k === "trailing_pe" && v !== null && r.trailing_eps_src === "Yahoo") td.title = "From Yahoo trailing EPS";
       if ((c.k === "trailing_pe" && r.tr_nm) || (c.k === "forward_pe" && r.fwd_nm))
         td.title = "Not meaningful: P/E is " + (c.k === "trailing_pe" ? r.tr_nm : r.fwd_nm).toFixed(0) + " because earnings are tiny (above " + NM_PE + ")";
-      if (v !== null && r.fwd_hist_src === "edgar_gaap" && (c.est || c.k.startsWith("fwd_vs_"))) {
+      if (v !== null && !r.isEtf && r.fwd_hist_src === "edgar_gaap" && (c.est || c.k.startsWith("fwd_vs_"))) {
         const s = document.createElement("span"); s.className = "dag"; s.textContent = "‡";
         s.title = "Forward history uses GAAP EPS (Alpha Vantage backfill pending). GAAP is usually below adjusted EPS, so these P/Es and medians run high.";
         td.appendChild(s);
       }
       tr.appendChild(td);
     }
-    if (r.has_series) tr.addEventListener("click", () => openChart(r));
+    if (r.has_series || r.isEtf) tr.addEventListener("click", () => openChart(r));
     return tr;
   }
 }
 
 // Each frozen column sticks at the combined width of the frozen columns before it.
-function applyFrozen() {
-  const heads = [...document.querySelectorAll("tr.cols th.sticky")], groups = [...document.querySelectorAll("tr.groups th.sticky")];
+function applyFrozen(table) {
+  const heads = [...document.querySelectorAll(table + " tr.cols th.sticky")], groups = [...document.querySelectorAll(table + " tr.groups th.sticky")];
   const lefts = []; let x = 0;
   heads.forEach((h) => { lefts.push(x); x += h.getBoundingClientRect().width; });
   const put = (cells) => cells.forEach((el, i) => { el.style.left = lefts[i] + "px"; });
   put(heads); put(groups);
   // Width of what is really frozen: every sticky column on a computer, only Ticker on a phone.
   const frozen = heads.filter((h, i) => i === 0 || getComputedStyle(h).left !== "auto").reduce((w, h) => w + h.getBoundingClientRect().width, 0);
-  $("#t").style.setProperty("--frozen", frozen + "px");
-  document.querySelectorAll("#t tbody tr").forEach((tr) => put([...tr.querySelectorAll("td.sticky")]));
+  $(table).style.setProperty("--frozen", frozen + "px");
+  document.querySelectorAll(table + " tbody tr").forEach((tr) => put([...tr.querySelectorAll("td.sticky")]));
 }
-window.addEventListener("resize", applyFrozen);
+window.addEventListener("resize", () => applyFrozen($("#etfs").hidden ? "#t" : "#te"));
 
 /* ---------- ETF section ---------- */
-let ETFS = [];
+let ETFS = [], etfSortK = null, etfDir = 1;
+const ETF_WHY = { unverified: "not worked out yet", stale: "out of date" };
+// Columns worked out on this page: an estimate or a blank in any of their parts carries over.
+const ETF_FROM = { tr_vs_5y_median_pct: ["trailing_pe", "tr_5y_median"], fwd_vs_5y_median_pct: ["forward_pe", "fwd_5y_median"] };
 function showTab(etf) {
   ["#stocks", "#stocks2"].forEach((s) => { $(s).hidden = etf; });
   $("#etfs").hidden = !etf;
   [["#tabstocks", !etf], ["#tabetfs", etf]].forEach(([s, on]) => { $(s).classList.toggle("on", on); $(s).setAttribute("aria-pressed", on); });
-  if (!etf) applyFrozen();
+  applyFrozen(etf ? "#te" : "#t");
 }
 function etfDetail(r) {
-  const price = "Price " + nf0.format(r.price) + ". ", d = (x) => x || "unknown date";
-  if (r.source === "calc") return price + "Calculated from holdings reported for " + d(r.holdings_date) + " and earnings as of " + d(r.as_of) +
-    "; earnings data covers " + r.coverage + "% of the fund. History starts " + d(r.since) + ".";
-  if (r.source === "spy") return price + "P/E: multpl.com, read " + d(r.as_of) + ". Forward P/E: FactSet, " + d(r.forward_as_of) +
-    (num(r.fwd_mean) ? "; its 5-year average is " + r.fwd_mean + " and its 10-year average " + r.fwd_10y_mean : "") + ".";
-  if (r.source === "disagree") return price + "No P/E shown: our calculation (" + r.calc_pe + ") and Yahoo's figure (" + r.yahoo_pe +
-    ") are too far apart, usually because a few holdings had very large one-off losses. The forward P/E is not affected by those.";
-  if (r.source === "stale") return price + "P/E is blank because the weekly calculation is out of date.";
-  return price + "No P/E shown: this fund mostly holds foreign companies, and Yahoo's figure" + (num(r.yahoo_pe) ? " (" + r.yahoo_pe + ")" : "") + " could not be confirmed.";
+  const d = (x) => x || "unknown date", out = ["Price " + nf0.format(r.price) + "."];
+  if (r.source === "spy") out.push("P/E: multpl.com, read " + d(r.pe_as_of) + ". Forward P/E: FactSet, " + d(r.forward_as_of) +
+    (num(r.fwd_5y_mean) ? "; its 5-year average is " + r.fwd_5y_mean + " and its 10-year average " + r.fwd_10y_mean : "") + ".");
+  if (r.source === "calc") out.push("P/E worked out from earnings that cover " + r.coverage + "% of the fund; its history starts " + d(r.since) + ".");
+  if (r.source === "foreign") out.push("P/E and the other figures worked out from Yahoo's data on each company held, covering " + r.coverage + "% of the fund. Foreign companies do not report to the SEC, and Yahoo keeps only about four years of yearly results, so there is no history.");
+  const est = Object.entries(r.est || {});
+  if (est.length) out.push("Marked ≈ because they are estimates: " + est.map(([k, t]) => ((ETF_COLS.find((c) => c.k === k) || {}).label || k) + " (" + t + ")").join("; ") + ".");
+  if (r.source === "stale") out.push("Most figures are blank because the weekly calculation is out of date.");
+  if (r.source === "unverified") out.push("Only the price figures are shown: the other figures are worked out once a week, on Saturday, and this fund is new or could not be worked out.");
+  if (r.holdings_date) out.push("Holdings as reported for " + r.holdings_date + ", company figures as of " + d(r.as_of) + ".");
+  if (num(r.left_out) && r.left_out >= 0.5) out.push("Banks, insurers, card companies, real estate and car makers with a finance arm (" + Math.round(r.left_out) + "% of the fund) are left out of the debt, cash flow and quality columns.");
+  return out.join(" ");
 }
+function sortEtfs(col) {
+  if (etfSortK === col.k) etfDir = -etfDir; else { etfSortK = col.k; etfDir = firstDir(col); }
+  renderEtfs(); applyFrozen("#te");
+}
+// Until a column is tapped, funds stand in the watchlist's order under its section names.
 function renderEtfs() {
-  const tb = $("#etfbody"); tb.textContent = ""; let sec = null;
-  const add = (tr, cls, text, small) => { const td = document.createElement("td"); td.className = cls; td.textContent = text;
-    if (small) { const s = document.createElement("small"); s.textContent = small; td.appendChild(s); } tr.appendChild(td); return td; };
-  ETFS.forEach((r) => {
-    if (r.section !== sec) { sec = r.section; const h = document.createElement("tr"); h.className = "sec"; add(h, "", sec || "").colSpan = 4; tb.appendChild(h); }
-    const tr = document.createElement("tr"), blank = r.source === "unverified" ? "not verified" : r.source === "disagree" ? "sources disagree" : "no data";
-    const f = add(tr, "left fund", ""), b = document.createElement("b"); b.textContent = r.ticker; f.appendChild(b);
-    const n = document.createElement("small"); n.textContent = ETF_NAMES[r.ticker] || r.name || ""; f.appendChild(n);
-    add(tr, num(r.trailing_pe) ? "" : "none", num(r.trailing_pe) ? r.trailing_pe.toFixed(1) : blank);
-    const v = pctVs(r.trailing_pe, r.tr_mean);
-    const c = add(tr, num(v) ? "" : "none", num(v) ? (v > 0 ? "+" : "") + Math.round(v) + "%" : ["unverified", "disagree"].includes(r.source) ? "" : r.since && r.source === "calc" ? "history from " + r.since.slice(0, 4) : "no data", num(v) ? "average " + r.tr_mean.toFixed(1) : "");
-    c.style.background = pctColor(v);
-    const fv = pctVs(r.forward_pe, r.fwd_mean);
-    add(tr, num(r.forward_pe) ? "" : "none", num(r.forward_pe) ? r.forward_pe.toFixed(1) : r.source === "unverified" ? "" : "no data",
-      num(fv) ? (fv > 0 ? "+" : "") + Math.round(fv) + "% vs 5y" : "").style.background = pctColor(fv);
-    tr.addEventListener("click", () => openChart({ ...r, isEtf: true, tr_5y_median: r.tr_median, tr_10y_median: null, fwd_5y_median: null, fwd_10y_median: null }));
-    tb.appendChild(tr);
+  const tb = $("#etfbody"), list = ETFS.slice(); let sec = null; tb.textContent = "";
+  if (etfSortK) sortRows(list, ETF_COLS.find((c) => c.k === etfSortK), etfDir);
+  markSorted("#te", etfSortK, etfDir);
+  list.forEach((r) => {
+    if (!etfSortK && r.section !== sec) {
+      sec = r.section; const h = document.createElement("tr"), td = document.createElement("td"), s = document.createElement("span");
+      h.className = "sec"; td.colSpan = ETF_COLS.length; s.textContent = sec || ""; td.appendChild(s); h.appendChild(td); tb.appendChild(h);
+    }
+    tb.appendChild(buildRow(r, ETF_COLS));
   });
 }
 const ETF_NAMES = { SPY: "S&P 500", QQQ: "Nasdaq 100", VTI: "Total US market", VXUS: "World outside the US", XLK: "Technology", XLC: "Communication",
   XLI: "Industrials", XLE: "Energy", XLU: "Utilities", XLF: "Financials", XLRE: "Real estate", XLY: "Consumer discretionary", XLP: "Consumer staples",
-  XLV: "Health care", XLB: "Materials", EWY: "South Korea", KWEB: "China internet", DRAM: "Memory chips", SMH: "Semiconductors",
+  XLV: "Health care", XLB: "Materials", EWY: "South Korea", KWEB: "China internet", DRAM: "Memory chips", SMH: "Semiconductors", SOXX: "Semiconductors (PHLX)",
   HUMN: "Humanoid robots", IGV: "Software", URNM: "Uranium miners" };
 $("#tabstocks").addEventListener("click", () => showTab(false));
 $("#tabetfs").addEventListener("click", () => showTab(true));
@@ -663,7 +686,7 @@ $("#tabetfs").addEventListener("click", () => showTab(true));
 async function openChart(r) {
   current = r;
   $("#ddetail").hidden = !r.isEtf; $("#ddetail").textContent = r.isEtf ? etfDetail(r) : "";
-  document.querySelectorAll(".stockkey").forEach((k) => { k.hidden = !!r.isEtf; });
+  document.querySelectorAll(".stockkey.y10").forEach((k) => { k.hidden = !!r.isEtf; });
   const plain = r.isEtf && !r.has_series;      // a fund without history: details only
   $("#chart").style.display = plain ? "none" : ""; $("#dlg .key").hidden = plain; $("#r5").hidden = $("#r10").hidden = plain;
   if (plain) { series = null; $("#dtitle").textContent = r.ticker; $("#dsub").textContent = r.name || ""; $("#tip").textContent = ""; $("#dlg").showModal(); return; }
@@ -740,7 +763,7 @@ $("#dlg").addEventListener("click", (e) => { if (e.target === $("#dlg")) $("#dlg
 
 /* ---------- boot ---------- */
 async function boot() {
-  buildHeader();
+  buildHeader("#t", COLS, sortStocks);
   try {
     const res = await fetch("data/latest.json", { cache: "no-store" });
     DATA = await res.json();
@@ -764,7 +787,11 @@ async function boot() {
     if (e && e.date === DATA.date && e.rows.length) {
       ETFS = e.rows; const own = new Set(ETFS.map((r) => r.ticker));
       rows = rows.filter((r) => !own.has(r.ticker));
-      renderEtfs(); $("#tabs").hidden = false;
+      ETFS.forEach((r) => {
+        r.isEtf = true; r.name = ETF_NAMES[r.ticker] || r.name; addDerived(r);
+        if (!Object.keys(BANDS).some((k) => num(r[k]))) r.red_flags = null;      // nothing to check is not the same as no flags
+      });
+      buildHeader("#te", ETF_COLS, sortEtfs); renderEtfs(); $("#tabs").hidden = false;
     }
   } catch (e) {}
   rows.forEach(addDerived);

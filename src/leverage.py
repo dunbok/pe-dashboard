@@ -360,6 +360,7 @@ def _tax_rate(gaap: dict, end: str) -> float:
 def set_roic(out: dict, ebit: float) -> None:
     """ROIC = EBIT x (1 - tax rate) / (net debt + equity)."""
     out["roic"], out["roic_note"] = None, None
+    out["nopat"] = None if out["invested"] is None else round(ebit * (1 - out["tax_rate"]))
     if out["invested"] is None or out["invested"] <= 0:
         out["roic_note"] = "invested capital <= 0"
         return
@@ -376,7 +377,7 @@ def compute(facts_json: dict) -> dict:
            "balance_date": None, "note": None,
            "shares_chg_3y": None, "shares_note": None, "sbc_ttm": None, "sbc_note": None, "fcf_ttm": None, "fcf_note": None, "roic": None, "roic_note": None,
            "f_score": None, "f_signals": 0, "f_note": None,
-           "invested": None, "tax_rate": None}
+           "invested": None, "tax_rate": None, "nopat": None}      # invested and nopat: the two halves of ROIC, added up for funds (src/etf.py)
     if not gaap:
         out["note"] = "no US-GAAP data"
         return out
