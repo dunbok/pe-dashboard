@@ -1,6 +1,6 @@
 {
  "symbol": "FLEX",
- "fetched": "2026-12-18",
+ "fetched": "2026-12-30",
  "quarters": [
   {
    "end": "1996-03-31",
@@ -846,15 +846,15 @@
    "end": "2026-06-30",
    "reported": "2026-07-29",
    "time": "pre-market",
-   "eps": 0.86,
-   "est": 0.86
+   "eps": 1.0,
+   "est": 0.9183
   },
   {
    "end": "2026-09-30",
    "reported": "2026-10-28",
    "time": "pre-market",
-   "eps": 1.09,
-   "est": 0.97
+   "eps": 1.18,
+   "est": 1.0583
   }
  ]
 }

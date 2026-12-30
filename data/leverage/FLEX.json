@@ -18,7 +18,8 @@
  "f_note": null,
  "invested": 7937000000,
  "tax_rate": 0.2301,
+ "nopat": 1206433300,
  "ticker": "FLEX",
- "latest_filing": "2026-12-18",
- "fetched": "2026-12-22T22:16:52+00:00"
+ "latest_filing": "2026-12-29",
+ "fetched": "2026-12-30T13:14:33+00:00"
 }

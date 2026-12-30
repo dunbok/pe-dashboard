@@ -18,7 +18,8 @@
  "f_note": null,
  "invested": 538569000000,
  "tax_rate": 0.1806,
+ "nopat": 128626134400,
  "ticker": "GOOG",
- "latest_filing": "2026-11-24",
- "fetched": "2026-12-22T22:16:58+00:00"
+ "latest_filing": "2026-12-29",
+ "fetched": "2026-12-30T13:14:34+00:00"
 }
